@@ -21,6 +21,7 @@
 
 #ifndef EMSESP_STANDALONE
 #include "esp_ota_ops.h"
+#include "esp_flash.h"
 #include "rom/rtc.h"
 #include "littlefs_compat.h"
 #endif
@@ -2107,6 +2108,25 @@ void EMSESP::start() {
 
 #ifndef EMSESP_STANDALONE
     LOG_INFO("EMS-ESP version %s", EMSESP_APP_VERSION);
+    {
+        // the size in the image header, a 4MB build on a 16MB chip reports 4MB
+        const uint32_t flash_kb    = ESP.getFlashChipSize() / 1024;
+        uint32_t       physical_kb = 0;
+        if (esp_flash_get_physical_size(esp_flash_default_chip, &physical_kb) == ESP_OK) {
+            physical_kb /= 1024;
+        }
+        const std::string platform = system_.platform_name();
+        const bool        official = System::official_build();
+        char              chip[24] = "";
+        if (physical_kb && physical_kb != flash_kb) {
+            snprintf(chip, sizeof(chip), ", chip %luMB", (unsigned long)(physical_kb / 1024));
+        }
+        if (official) {
+            LOG_INFO("Platform %s%s, official build (signed)", platform.c_str(), chip);
+        } else {
+            LOG_WARNING("Platform %s%s, custom build (not signed by EMS-ESP)", platform.c_str(), chip);
+        }
+    }
     LOG_DEBUG("Boot partition %s, Active partition %s", esp_ota_get_boot_partition()->label, esp_ota_get_running_partition()->label);
 #else
     LOG_INFO("EMS-ESP version %s", EMSESP_APP_VERSION);

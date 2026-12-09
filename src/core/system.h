@@ -158,6 +158,8 @@ class System {
     static bool uploadFirmwareURL(const char * url = nullptr, bool allow_custom = false);
     // the running firmware is signed by EMS-ESP, checked once
     static bool official_build();
+    // same as the firmware filenames, e.g. ESP32-16MB+ (+ is PSRAM)
+    std::string platform_name();
 
     void button_init();
     void commands_init();

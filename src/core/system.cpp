@@ -2977,16 +2977,8 @@ bool System::command_info(const char * value, const int8_t id, JsonObject output
     node["uptimeSec"]   = uuid::get_uptime_sec();
     node["resetReason"] = EMSESP::system_.reset_reason(0) + " / " + EMSESP::system_.reset_reason(1);
 #ifndef EMSESP_STANDALONE
-    node["platform"] = EMSESP_PLATFORM;
-    {
-        // same as the firmware filenames, e.g. ESP32-16MB+ (+ is PSRAM)
-        const uint32_t flash_kb = ESP.getFlashChipSize() / 1024;
-        node["emsesp_platform"] = std::string(EMSESP_PLATFORM)
-                                  + (flash_kb >= 32768   ? "-32MB"
-                                     : flash_kb >= 16384 ? "-16MB"
-                                                         : "-4MB")
-                                  + (EMSESP::system_.PSram() ? "+" : "");
-    }
+    node["platform"]        = EMSESP_PLATFORM;
+    node["emsesp_platform"] = EMSESP::system_.platform_name();
     node["cpuType"]         = ESP.getChipModel();
     node["arduino"]         = ARDUINO_VERSION;
     node["sdk"]             = ESP.getSdkVersion();
@@ -4158,6 +4150,19 @@ bool System::official_build() {
     return official == 1;
 #else
     return false;
+#endif
+}
+
+std::string System::platform_name() {
+#ifndef EMSESP_STANDALONE
+    const uint32_t flash_kb = ESP.getFlashChipSize() / 1024;
+    return std::string(EMSESP_PLATFORM)
+           + (flash_kb >= 32768   ? "-32MB"
+              : flash_kb >= 16384 ? "-16MB"
+                                  : "-4MB")
+           + (psram_ ? "+" : "");
+#else
+    return EMSESP_PLATFORM;
 #endif
 }
 
