@@ -35,6 +35,10 @@ class EMSdevice {
   public:
     virtual ~EMSdevice() = default; // destructor of base class must always be virtual because it's a polymorphic class
 
+    // save values kept in NVS, called before a restart
+    virtual void store_nvs() {
+    }
+
     // Raw function pointer + EMSdevice* context, instead of std::function.
     // Each std::function<void(...)> typically heap-allocates its capture (a few
     // bytes for the [&] closure) on libstdc++ ESP32 builds. With hundreds of
@@ -476,6 +480,7 @@ class EMSdevice {
 
     // keep fetching telegrams the bus master doesn't recognise for this long after boot, then give up (in seconds) - 10 minutes
     static constexpr uint32_t FETCH_RETRY_DURATION_SEC = 600;
+    static constexpr uint16_t BROADCAST_HOLD_SEC       = 120; // skip the fetch while a full broadcast is this recent
 
     // a polled device that sends nothing for this long is reported offline (in ms) - 5 minutes
     static constexpr uint32_t DEVICE_OFFLINE_TIMEOUT = 300000;
@@ -637,18 +642,22 @@ class EMSdevice {
 
     struct TelegramFunction {
         const uint16_t           telegram_type_id_;   // it's type_id
+        uint16_t                 broadcast_sec_;      // uptime (s, wrapping) of the last broadcast starting at offset 0
         const char *             telegram_type_name_; // e.g. RC20Message
         bool                     fetch_;              // if this type_id be queried automatically
         bool                     received_;
         uint8_t                  length_;
+        uint8_t                  broadcast_end_; // bytes covered by broadcasts since broadcast_sec_
         const process_function_p process_function_;
 
         TelegramFunction(uint16_t telegram_type_id, const char * telegram_type_name, bool fetch, bool received, uint8_t length, const process_function_p process_function)
             : telegram_type_id_(telegram_type_id)
+            , broadcast_sec_(0)
             , telegram_type_name_(telegram_type_name)
             , fetch_(fetch)
             , received_(received)
             , length_(length)
+            , broadcast_end_(0)
             , process_function_(process_function) {
         }
     };

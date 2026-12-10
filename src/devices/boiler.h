@@ -27,6 +27,12 @@ class Boiler : public EMSdevice {
   public:
     Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const char * version, const char * name, uint8_t flags, uint8_t brand);
 
+    void store_nvs() override {
+        if (!isHeatPump() && model() != EMSdevice::EMS_DEVICE_FLAG_HIU) {
+            store_energy();
+        }
+    }
+
   private:
     static uuid::log::Logger logger_;
 

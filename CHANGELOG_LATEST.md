@@ -83,6 +83,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Fixed
 
+- a restart logged `Command nompower: -1 failed (out of range 0 to 254)` and didn't save the boiler's calculated energy (`nrgheat`, `nrgww`) first, so up to an hour of it was lost. The save before a restart no longer goes through the `nompower` command, which the new min/max check refused
 - EMS bus status could switch from `connected` to `connecting` on a busy bus with occasional incomplete telegrams, and while it did, telegrams were ignored and nothing was sent. Once the bus is connected, a single incomplete telegram no longer counts against it [#3576](https://github.com/emsesp/EMS-ESP32/issues/3576)
 - heat pump `fanspd` always showed 0% on older air/water heat pumps such as the Nefit Enviline and Buderus WLW196i AR, which don't send the outdoor fan speed. It now only appears once the heat pump reports a fan speed above 0. On CS5800i/CS6800i and WLW176i/WLW186i it is shown as before [#3574](https://github.com/emsesp/EMS-ESP32/issues/3574)
 - RC30 (product 67) offered `program` "own 2" and `switchtime2`, but it stores only one own program and answers RC35Timer2 (0x42) with an empty payload. Both are gone on this model, and "own 2" is gone on the Moduline 400 too; `switchtime1` and the RC35 and ES73 are unchanged [#3573](https://github.com/emsesp/EMS-ESP32/issues/3573)
@@ -132,6 +133,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- System Log buffer: when full, the oldest notice, info or debug line is dropped first, so errors and warnings stay longer and the Status overview counts match what the log shows
 - Devices page and `show devices`: a device that reports no brand (most thermostats, mixers and modules) shows the boiler's brand. The API, MQTT, fault code packs and Customizations still use the device's own brand [#2482](https://github.com/emsesp/EMS-ESP32/discussions/2482)
 - `thermostat/hc*/remotetemp` is a stateful temperature number (Home Assistant gets state and command topics); `-1` turns remote room-temperature emulation off
 - remote timeout (Application Settings) is measured in minutes; default when enabled is 5 minutes
@@ -188,3 +190,4 @@ A full list of breaking changes can be found in this [discussion](https://github
 - the log shows when the EMS bus is lost (no poll to EMS-ESP for 30 seconds) and when it's connected again, so a `connecting` bus status can be found in the log [#3576](https://github.com/emsesp/EMS-ESP32/issues/3576)
 - `Invalid source` is logged as trace instead of a warning, and counted as an incomplete telegram. Tx retries are logged as trace, so they are also in the log of release builds
 - a background read that fails after 3 retries is logged as trace instead of an error, as it is read again with the next fetch. It is still counted in the read quality. Failed writes, reads asked for with `read` or a raw `send`, and reads that check a write are still logged as an error
+- the log at boot shows the platform as in the firmware file name (e.g. `ESP32-16MB+`, `+` is PSRAM) and whether the firmware is an official build signed by EMS-ESP or a custom build, which is logged as a warning. If the flash chip is larger or smaller than the firmware was built for, its size is shown too
