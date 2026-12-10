@@ -31,6 +31,86 @@ uint8_t  Roomctrl::type_[HCS]         = {RemoteType::NONE, RemoteType::NONE, Rem
 uint32_t Roomctrl::timeout_           = 0;
 
 std::atomic<uint8_t> Roomctrl::timeouts_{0};
+std::atomic<uint8_t> Roomctrl::restored_{0};
+
+namespace {
+
+struct SavedRemotes {
+    uint32_t magic;
+    uint8_t  type[4];
+    int16_t  temp[4];
+    uint8_t  hum[4];
+    uint32_t check;
+};
+
+constexpr uint32_t SAVED_REMOTES_MAGIC = 0x524D5443;
+
+uint32_t saved_checksum(const SavedRemotes & s) {
+    uint32_t c = s.magic;
+    for (uint8_t i = 0; i < 4; i++) {
+        c = c * 31 + s.type[i];
+        c = c * 31 + static_cast<uint16_t>(s.temp[i]);
+        c = c * 31 + s.hum[i];
+    }
+    return c;
+}
+
+// survives restarts, panics and watchdog resets but not a power cycle or a changed RAM layout, hence the magic and checksum
+#ifndef EMSESP_STANDALONE
+RTC_NOINIT_ATTR SavedRemotes saved_remotes_;
+#else
+SavedRemotes saved_remotes_;
+#endif
+
+bool forgotten_ = false; // after a factory reset nothing is saved until the restart
+
+} // namespace
+
+void Roomctrl::save() {
+    if (forgotten_) {
+        return;
+    }
+    for (uint8_t hc = 0; hc < HCS; hc++) {
+        saved_remotes_.type[hc] = type_[hc];
+        saved_remotes_.temp[hc] = remotetemp_[hc];
+        saved_remotes_.hum[hc]  = remotehum_[hc];
+    }
+    saved_remotes_.magic = SAVED_REMOTES_MAGIC;
+    saved_remotes_.check = saved_checksum(saved_remotes_);
+}
+
+void Roomctrl::forget() {
+    forgotten_           = true;
+    saved_remotes_.magic = 0;
+}
+
+void Roomctrl::received(const uint8_t hc) {
+    if (hc < HCS) {
+        restored_.fetch_and(static_cast<uint8_t>(~(1 << hc)));
+    }
+}
+
+void Roomctrl::restore() {
+    if (saved_remotes_.magic != SAVED_REMOTES_MAGIC || saved_remotes_.check != saved_checksum(saved_remotes_)) {
+        return;
+    }
+
+    for (uint8_t hc = 0; hc < HCS; hc++) {
+        const uint8_t t = saved_remotes_.type[hc];
+        if (saved_remotes_.temp[hc] == EMS_VALUE_INT16_NOTSET
+            || (t != RC20 && t != FB10 && t != RC100H && t != SENSOR && t != RC200 && t != RC100 && t != RT800 && t != RC120RF)) {
+            continue;
+        }
+        type_[hc]         = t;
+        remotetemp_[hc]   = saved_remotes_.temp[hc];
+        remotehum_[hc]    = saved_remotes_.hum[hc];
+        receive_time_[hc] = uuid::get_uptime(); // the remote timeout still switches it off if no new value arrives
+        send_time_[hc]    = uuid::get_uptime() - SEND_INTERVAL;
+        sendtype_[hc]     = SendType::TEMP;
+        restored_.fetch_or(1 << hc);
+        EMSESP::logger().info("Remote for hc%d restored after restart (%d.%d°C)", hc + 1, remotetemp_[hc] / 10, abs(remotetemp_[hc] % 10));
+    }
+}
 
 /**
   * set the temperature,
@@ -49,6 +129,7 @@ void Roomctrl::set_remotetemp(const uint8_t type, const uint8_t hc, const int16_
         switch_off_[hc] = true;
         send_time_[hc]  = uuid::get_uptime() - SEND_INTERVAL; // send now
         sendtype_[hc]   = SendType::TEMP;
+        save();
         return;
     }
 
@@ -64,6 +145,7 @@ void Roomctrl::set_remotetemp(const uint8_t type, const uint8_t hc, const int16_
     type_[hc]         = type;
     remotetemp_[hc]   = temp;
     receive_time_[hc] = uuid::get_uptime();
+    save();
 }
 
 // set humidity for RC100H emulation
@@ -78,6 +160,7 @@ void Roomctrl::set_remotehum(const uint8_t type, const uint8_t hc, const int8_t 
     }
 
     remotehum_[hc] = hum;
+    save();
 }
 
 uint8_t Roomctrl::get_hc(uint8_t addr) {
@@ -114,12 +197,20 @@ void Roomctrl::send(uint8_t addr) {
         return;
     }
 
-    if (!switch_off_[hc] && timeout_ && (uuid::get_uptime() - receive_time_[hc]) > timeout_) {
+    // a value restored after a restart is only kept if remotetemp is sent again, even with the remote timeout off
+    const bool restore_expired = (restored_.load() & (1 << hc)) && uuid::get_uptime() > RESTORE_TIMEOUT;
+    if (!switch_off_[hc] && ((timeout_ && (uuid::get_uptime() - receive_time_[hc]) > timeout_) || restore_expired)) {
         remotetemp_[hc] = EMS_VALUE_INT16_NOTSET;
         switch_off_[hc] = true;
         sendtype_[hc]   = SendType::TEMP;
         timeouts_.fetch_or(1 << hc);
-        EMSESP::logger().warning("remotetemp timeout hc%d, stop sending roomtemperature to thermostat", hc);
+        restored_.fetch_and(static_cast<uint8_t>(~(1 << hc)));
+        save();
+        if (restore_expired) {
+            EMSESP::logger().warning("remotetemp hc%d restored after restart but not sent again, stop sending roomtemperature to thermostat", hc + 1);
+        } else {
+            EMSESP::logger().warning("remotetemp timeout hc%d, stop sending roomtemperature to thermostat", hc);
+        }
     }
 
     if (switch_off_[hc] || (uuid::get_uptime() - send_time_[hc]) > SEND_INTERVAL) { // check interval
@@ -152,6 +243,7 @@ void Roomctrl::send(uint8_t addr) {
         if (remotehum_[hc] == EMS_VALUE_UINT8_NOTSET && switch_off_[hc]) {
             switch_off_[hc] = false;
             type_[hc]       = RemoteType::NONE;
+            save();
         }
     } else {
         // acknowledge every poll

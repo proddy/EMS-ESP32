@@ -133,6 +133,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - telegrams were lost when the echo of EMS-ESP's own poll reply was received as part of the next telegram (`Incomplete Rx` starting with EMS-ESP's bus ID). The extra byte is now removed
 - Dashboard: the boiler `reset` command asks for confirmation before it is sent. The options that can't be undone (history, burner starts, factory) show a stronger warning and always ask, also after "Don't ask again"
 - Dashboard: the Heating tile showed "Burner Off" on heat pumps, which have no burner. The burner status is now only shown for devices that have one [#3590](https://github.com/emsesp/EMS-ESP32/issues/3590)
+- an emulated remote (e.g. CR10H) took 1 to 5 minutes to come back after EMS-ESP restarted, and the heat pump raised A11/3071 in the meantime. The remote's type and last `remotetemp`/`remotehum` now survive a restart (not a power cut or factory reset) and it answers its polls straight away, also during the first minute when EMS-ESP waits for a KM200. If no new `remotetemp` arrives within 5 minutes of the restart, the remote is switched off, also when the remote timeout is off. On the RC300 family a `remotetemp` or `remotehum` sent before the thermostat's `control` is known is kept and applied once it is, and `control` is read as soon as the heating circuit is found [#3539](https://github.com/emsesp/EMS-ESP32/discussions/3539)
 
 ## Changed
 

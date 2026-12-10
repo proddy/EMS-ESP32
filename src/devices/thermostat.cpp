@@ -566,6 +566,14 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
 
     if (hc_num <= hpmode_typeids.size()) {
         toggle_fetch(hpmode_typeids[hc_num - 1], toggle_);
+        // control tells which remote to emulate, don't wait for the next scheduled fetch (#3539)
+        EMSESP::send_read_request(hpmode_typeids[hc_num - 1], device_id());
+    }
+
+    // a remote restored after a restart shows its value until the next remotetemp arrives
+    if (hc_num <= 4 && Roomctrl::is_remote(hc_num - 1)) {
+        new_hc->remotetemp = Roomctrl::remotetemp(hc_num - 1);
+        new_hc->remotehum  = Roomctrl::remotehum(hc_num - 1);
     }
 
     if (isRC300()) {
@@ -1982,8 +1990,14 @@ void Thermostat::process_HPMode(const std::shared_ptr<const Telegram> & telegram
         return;
     }
 
+    const uint8_t control = hc->control;
     has_update(telegram, hc->control, 3);
     has_update(telegram, hc->hpmode, 5);
+
+    // a remotetemp set before control was known, or the remote changed on the thermostat (#3539)
+    if (hc->control != control && hc->remotetemp != HeatingCircuit::REMOTETEMP_OFF) {
+        apply_remote(hc);
+    }
 }
 
 // 0x416, see #3315
@@ -2868,6 +2882,7 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
         return false;
     }
 
+    Roomctrl::received(hc->hc());
     int16_t bus_temp;
     if (f > 100 || f < 0) {
         hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
@@ -2882,23 +2897,51 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC35 || model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N) {
         Roomctrl::set_remotetemp(Roomctrl::RC20, hc->hc(), bus_temp); // RC20
     } else if (isRC300() || model() == EMSdevice::EMS_DEVICE_FLAG_RC100) {
-        if (hc->control == 1 || hc->control == 0) {
-            Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), bus_temp);  // RC200
-        } else if (hc->control == 3) {                                      // RC100H(3)
-            Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), bus_temp); // RC100H
-        } else if (hc->control == 2) {                                      // RC100(2)
-            Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), bus_temp);  // RC100
-        } else if (hc->control == 5) {
-            Roomctrl::set_remotetemp(Roomctrl::RC120RF, hc->hc(), bus_temp);
-        } else if (hc->control == 6) {
-            Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), bus_temp);
-        } else {
-            hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-            Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET); // unknown remote set, switch off
-            return false;
-        }
+        return apply_remote(hc);
     }
 
+    return true;
+}
+
+// RC300/RC100: hand remotetemp and remotehum to the room controller emulation, as the remote set in control (0x0291)
+bool Thermostat::apply_remote(const std::shared_ptr<HeatingCircuit> & hc) {
+    const int16_t bus_temp = (hc->remotetemp == HeatingCircuit::REMOTETEMP_OFF) ? EMS_VALUE_INT16_NOTSET : hc->remotetemp;
+
+    uint8_t type;
+    switch (hc->control) {
+    case 0: // no remote fitted, emulate an RC200
+    case 1:
+        type = Roomctrl::RC200;
+        break;
+    case 2:
+        type = Roomctrl::RC100;
+        break;
+    case 3:
+        type = Roomctrl::RC100H;
+        break;
+    case 5:
+        type = Roomctrl::RC120RF;
+        break;
+    case 6:
+        type = Roomctrl::RT800;
+        break;
+    case EMS_VALUE_UINT8_NOTSET:
+        // control isn't read yet, process_HPMode applies the values. A remote restored after a restart keeps its type (#3539)
+        type = Roomctrl::type(hc->hc());
+        if (type == Roomctrl::NONE) {
+            return true;
+        }
+        break;
+    default:
+        hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
+        Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET); // unknown remote set, switch off
+        return false;
+    }
+
+    Roomctrl::set_remotetemp(type, hc->hc(), bus_temp);
+    if (bus_temp != EMS_VALUE_INT16_NOTSET && (type == Roomctrl::RC100H || type == Roomctrl::RC120RF || type == Roomctrl::RT800)) {
+        Roomctrl::set_remotehum(type, hc->hc(), hc->remotehum);
+    }
     return true;
 }
 
@@ -2927,7 +2970,14 @@ bool Thermostat::set_remotehum(const char * value, const int8_t id) {
         hc->remotehum = h;
     }
 
-    if (hc->control == 3) {
+    if (hc->control == EMS_VALUE_UINT8_NOTSET && (isRC300() || model() == EMSdevice::EMS_DEVICE_FLAG_RC100)) {
+        // control isn't read yet, process_HPMode applies the value. A remote restored after a restart keeps its type (#3539)
+        const uint8_t type = Roomctrl::type(hc->hc());
+        if (type == Roomctrl::RC100H || type == Roomctrl::RC120RF || type == Roomctrl::RT800) {
+            Roomctrl::set_remotehum(type, hc->hc(), hc->remotehum);
+        }
+        return true;
+    } else if (hc->control == 3) {
         Roomctrl::set_remotehum(Roomctrl::RC100H, hc->hc(), hc->remotehum); // RC100H
         return true;
     } else if (hc->control == 5) {

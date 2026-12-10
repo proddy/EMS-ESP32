@@ -3574,6 +3574,7 @@ bool System::command_format(const char * value, const int8_t id) {
 
     EMSESP::nvs_.remove(EMSESP_NVS_JWT_KEY);
     EMSESP::nvs_.remove(EMSESP_NVS_TOKENS_RESET);
+    Roomctrl::forget();
 
 // in debug we also remove all the NVS keys
 #ifdef EMSESP_DEBUG

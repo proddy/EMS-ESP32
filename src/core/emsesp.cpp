@@ -1907,6 +1907,10 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 
         if (wait_km_) {
             if (poll_id != EMSdevice::EMS_DEVICE_ID_MODEM && (uuid::get_uptime_sec() - connect_time) < EMS_WAIT_KM_TIMEOUT) {
+                // a remote restored after a restart answers its own polls, else the thermostat raises an error (#3539)
+                if (rxservice_.bus_connected()) {
+                    Roomctrl::send(poll_id);
+                }
                 return;
             }
 
@@ -2099,6 +2103,7 @@ void EMSESP::start() {
     esp32React.begin();
 
     webSettingsService.begin(); // load EMS-ESP application settings
+    Roomctrl::restore();        // re-arm the emulated remotes from before a restart
     esp32React.getNetworkSettingsService()->read([&](NetworkSettings & networkSettings) { system_.hostname(networkSettings.hostname.c_str()); });
     system_.syslog_init(); // queue boot diagnostics until the network is ready
 

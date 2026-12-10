@@ -567,6 +567,7 @@ class Thermostat : public EMSdevice {
     // set functions - these use the id/hc
     bool        set_mode(const char * value, const int8_t id);
     bool        set_control(const char * value, const int8_t id);
+    bool        apply_remote(const std::shared_ptr<HeatingCircuit> & hc);
     bool        set_holiday(const char * value, const int8_t id, const bool vacation = false);
     inline bool set_vacation(const char * value, const int8_t id) {
         return set_holiday(value, id, true);
