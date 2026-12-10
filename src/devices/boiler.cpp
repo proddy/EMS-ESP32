@@ -1250,6 +1250,8 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
             DeviceValueTAG::TAG_DHW1, &emStartTemp_, DeviceValueType::UINT8, FL_(emStartTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emStartTemp), 32, 48);
         register_device_value(
             DeviceValueTAG::TAG_DHW1, &emT7StopTemp_, DeviceValueType::UINT8, FL_(emT7StopTemp), DeviceValueUOM::DEGREES, MAKE_CF_CB(set_emT7StopTemp), 48, 63);
+        // installer setting, set by the controller. Read only until it's known that a direct write sticks, #3592
+        register_device_value(DeviceValueTAG::TAG_DEVICE_DATA, &dhwTank_, DeviceValueType::BOOL, FL_(dhwTank), DeviceValueUOM::NONE);
     }
 
     // fetch some initial data
@@ -1873,6 +1875,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     // has_update(telegram, pumpType_, 11);   // guess, RC300 manual: power controlled, pressure controlled 1-4?
     // CS6800: Src.CHPumpPostPurgeTime, Src.AirPurgeMode, auto-fill pressures. #3504
     if (model() == EMSdevice::EMS_DEVICE_FLAG_CS6800) {
+        has_update(telegram, dhwTank_, 11);        // 0/1, #3592
         has_update(telegram, pumpDelay_, 12);      // minutes, 0..60
         has_update(telegram, airPurgeMode_, 21);   // 0=off, 1=auto, 2=on
         has_update(telegram, minSysPress_, 31);    // bar x10, 2..10

@@ -299,6 +299,7 @@ class Boiler : public EMSdevice {
     uint8_t  airPurgeMode_;    // 0xE6/21, #3504
     uint8_t  minSysPress_;     // 0xE6/31, bar x10
     uint8_t  targetSysPress_;  // 0xE6/32, bar x10
+    uint8_t  dhwTank_;         // 0xE6/11, #3592
     uint8_t  auxHeaterOnly_;
     uint8_t  auxHeaterOff_;
     uint8_t  auxHeaterStatus_;
