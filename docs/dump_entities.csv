@@ -237,6 +237,7 @@ device name,device type,product id,shortname,fullname,type [options...] \| (min/
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emstoptemp,EM stop temp,uint8 (>=48<=63),C,true,number.boiler_dhw_EM_stop_temp,number.boiler_dhw_emstoptemp,6,9,1,79,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emstarttemp,EM start temp,uint8 (>=32<=48),C,true,number.boiler_dhw_EM_start_temp,number.boiler_dhw_emstarttemp,6,9,1,80,1
 "CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhw.emt7stoptemp,EM T7 stop temp,uint8 (>=48<=63),C,true,number.boiler_dhw_EM_T7_stop_temp,number.boiler_dhw_emt7stoptemp,6,9,1,81,1
+"CS5800i, CS6800i, WLW176i, WLW186i",boiler,8,dhwtank,dhw tank installed,boolean, ,false,binary_sensor.boiler_dhw_tank_installed,binary_sensor.boiler_dhwtank,6,0,1,311,1
 "Greenstar 2000",boiler,11,reset,reset,cmd [-\|maintenance\|error\|history\|message\|hp error\|burner starts\|factory] (>=0<=0), ,true,sensor.boiler_reset,sensor.boiler_reset,6,0,1,0,1
 "Greenstar 2000",boiler,11,chimneysweeper,chimney sweeper,cmd [off\|on] (>=0<=0), ,true,sensor.boiler_chimney_sweeper,sensor.boiler_chimneysweeper,6,0,1,1,1
 "Greenstar 2000",boiler,11,heatingoff,force heating off,boolean (>=0<=0), ,true,switch.boiler_force_heating_off,switch.boiler_heatingoff,6,0,1,2,1

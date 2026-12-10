@@ -311,6 +311,7 @@ uint8
 | dhw.emstarttemp | EM start temp | uint8 (&gt;=32&lt;=48) | C | true | DHW | 80 | 1 | 1 |
 uint8
 | dhw.emt7stoptemp | EM T7 stop temp | uint8 (&gt;=48&lt;=63) | C | true | DHW | 81 | 1 | 1 |
+| dhwtank | dhw tank installed | boolean |   | false | DEVICE_DATA | 311 | 1 | 1 |
 
 ### Greenstar 2000
 
