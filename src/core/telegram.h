@@ -234,6 +234,17 @@ class EMSbus {
         return clean_rx_ >= (connected ? 1 : EMS_BUS_MIN_CLEAN_RX);
     }
 
+    // true once a trusted poll has connected the bus since the start
+    static bool bus_was_connected() {
+        return last_bus_activity_ != 0;
+    }
+
+    // noise can pass the CRC by chance, so while the bus is not connected a valid telegram is only kept when the bus
+    // was connected before and the last few telegrams were all valid. Missing polls to EMS-ESP don't mean the bus is gone #3576
+    static bool rx_trusted(bool connected) {
+        return connected || (bus_was_connected() && clean_rx_ >= EMS_BUS_MIN_CLEAN_RX);
+    }
+
     // a poll to our bus id was received, mask is the bus type the poll implies
     static void poll_received(uint32_t timestamp, uint8_t mask) {
         if (!poll_trusted(bus_connected())) {

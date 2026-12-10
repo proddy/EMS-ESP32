@@ -211,12 +211,16 @@ void RxService::add(uint8_t * data, uint8_t length) {
 
     // until a trusted poll has confirmed the bus, assume it's just noise on an unconnected line and ignore it
     // a noise frame can pass the CRC by chance, so even valid looking telegrams are dropped
-    if (!bus_connected()) {
+    const bool connected = bus_connected();
+    if (!connected) {
         if (data[length - 1] != crc || !(data[0] & 0x7F)) {
             rx_error();
-        } else {
-            rx_valid();
+            return;
         }
+        rx_valid();
+    }
+
+    if (!rx_trusted(connected)) {
         return;
     }
 

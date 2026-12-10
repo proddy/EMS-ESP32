@@ -1896,7 +1896,9 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         }
         uint8_t         poll_id      = (first_value ^ 0x80 ^ mask);
         static uint32_t connect_time = 0;
-        if (!rxservice_.bus_connected()) {
+        // only wait for a KM200 at the start. Waiting again after each lost bus leaves our polls unanswered for a minute,
+        // so the master polls EMS-ESP even less and the bus is lost again #3576
+        if (!rxservice_.bus_connected() && !EMSbus::bus_was_connected()) {
             wait_km_     = true;
             connect_time = uuid::get_uptime_sec();
         }

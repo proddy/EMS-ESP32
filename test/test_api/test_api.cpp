@@ -638,6 +638,26 @@ void poll_trust_test() {
     }
 }
 
+// once the bus was connected, valid telegrams are still processed while no poll to EMS-ESP comes in
+// but not right after an incomplete one, as that may be noise on a disconnected line, see https://github.com/emsesp/EMS-ESP32/issues/3576
+void rx_trust_test() {
+    delay(1000 * 1000UL); // standalone uptime is esp_timer_get_time() in us, and a timestamp of 0 means never connected
+    uuid::set_uptime();
+    EMSbus::poll_received(uuid::get_uptime(), EMSbus::ems_mask());
+    TEST_ASSERT_TRUE(EMSbus::bus_was_connected());
+
+    EMSbus::rx_error();
+    TEST_ASSERT_TRUE(EMSbus::rx_trusted(true));
+    TEST_ASSERT_FALSE(EMSbus::rx_trusted(false));
+
+    EMSbus::rx_valid();
+    EMSbus::rx_valid();
+    TEST_ASSERT_FALSE(EMSbus::rx_trusted(false));
+
+    EMSbus::rx_valid();
+    TEST_ASSERT_TRUE(EMSbus::rx_trusted(false));
+}
+
 // a polled device that stays silent is reported offline, and is back online with its next telegram
 // moves the clock forward, so must run last
 void device_status_test() {
@@ -768,6 +788,7 @@ int main() {
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
+    RUN_TEST(rx_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
 
