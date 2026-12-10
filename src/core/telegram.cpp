@@ -839,7 +839,7 @@ void TxService::retry_tx(const uint8_t operation, const uint8_t * data, const ui
               (operation == Telegram::Operation::TX_WRITE) ? "Write" : "Read",
               retry_count_,
               telegram_last_->to_string().c_str(),
-              Helpers::data_to_hex(data, length - 1).c_str());
+              Helpers::data_to_hex(data, length > 1 ? length - 1 : length).c_str()); // a single byte (e.g. a poll) has no CRC
 
     bool skip_retry = false;
     {

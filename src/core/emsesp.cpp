@@ -1877,9 +1877,12 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         }
 
         // if Tx wasn't successful, retry or just give up
+        // a telegram that isn't the reply, e.g. a boiler broadcast, is still processed below (#3549)
         if (!tx_successful) {
             txservice_.retry_tx(tx_state, data, length);
-            return;
+            if (length == 1) {
+                return;
+            }
         }
     }
 
