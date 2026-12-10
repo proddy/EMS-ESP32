@@ -200,13 +200,13 @@ packages:
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/parser@7.29.17':
-    resolution: {integrity: sha512-I+0olVqWMm9bimQJc/5B3jn1nivNDXtnMtDVs07XdHzZLcWa2N/mlCTPmAsQg95QcKoXSuFD2Yz4fwdtoyk7DQ==}
+  '@babel/parser@7.29.18':
+    resolution: {integrity: sha512-4FReFlhYgNWMP0TtJaRKdaaARKakI6Gy6j47eOX5fEqVDO3UyftaxM9vHWvGLgWcX88sYJ8w+3ofHuBTrrpXDA==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/types@7.29.17':
-    resolution: {integrity: sha512-kzo3lZUbI0gARA4QvhmOTH/aws2SrZ880ECQRIjPPSrdfBM0bZCkj1U7UN2fB0GNeXayqCiLVXa2+1jAhn377Q==}
+  '@babel/types@7.29.18':
+    resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
@@ -263,8 +263,8 @@ packages:
     engines: {node: '>=6'}
     hasBin: true
 
-  minimatch@11.0.11:
-    resolution: {integrity: sha512-GGZfWn3zoRfFgA8C/jQuw2NYC9NRF8T9NpQARab2t1QDZg5zTnfOMtq/1RzIVv0/L5AAdtEZOguGVfQYCws6bQ==}
+  minimatch@11.0.12:
+    resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
     engines: {node: 20 || >=22}
 
   parse-imports-exports@0.2.4:
@@ -282,8 +282,8 @@ snapshots:
 
   '@babel/generator@7.29.17':
     dependencies:
-      '@babel/parser': 7.29.17
-      '@babel/types': 7.29.17
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
       jsesc: 3.1.0
@@ -292,11 +292,11 @@ snapshots:
 
   '@babel/helper-validator-identifier@7.29.17': {}
 
-  '@babel/parser@7.29.17':
+  '@babel/parser@7.29.18':
     dependencies:
-      '@babel/types': 7.29.17
+      '@babel/types': 7.29.18
 
-  '@babel/types@7.29.17':
+  '@babel/types@7.29.18':
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
@@ -320,10 +320,10 @@ snapshots:
   '@trivago/prettier-plugin-sort-imports@6.1.0(prettier@3.10.2)':
     dependencies:
       '@babel/generator': 7.29.17
-      '@babel/parser': 7.29.17
-      '@babel/types': 7.29.17
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
       javascript-natural-sort: 0.7.1
-      minimatch: 11.0.11
+      minimatch: 11.0.12
       parse-imports-exports: 0.2.4
       prettier: 3.10.2
 
@@ -339,7 +339,7 @@ snapshots:
 
   jsesc@3.1.0: {}
 
-  minimatch@11.0.11:
+  minimatch@11.0.12:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.4

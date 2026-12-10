@@ -410,8 +410,9 @@ class EMSdevice {
     void         publish_all_values();
     void         mqtt_ha_entity_config_create();
     const char * telegram_type_name(const std::shared_ptr<const Telegram> & telegram);
-    void         fetch_values();
+    void         fetch_values(const bool scheduled = false);
     void         toggle_fetch(uint16_t telegram_id, bool toggle);
+    void         slow_fetch(uint16_t telegram_id);
     bool         is_fetch(uint16_t telegram_id, uint8_t len = 0) const;
     bool         is_received(uint16_t telegram_id) const;
     bool         has_telegram_id(uint16_t id) const;
@@ -481,6 +482,7 @@ class EMSdevice {
     // keep fetching telegrams the bus master doesn't recognise for this long after boot, then give up (in seconds) - 10 minutes
     static constexpr uint32_t FETCH_RETRY_DURATION_SEC = 600;
     static constexpr uint16_t BROADCAST_HOLD_SEC       = 120; // skip the fetch while a full broadcast is this recent
+    static constexpr uint8_t  SLOW_FETCH_CYCLES        = 10;  // slow telegrams are fetched every 10th scheduled fetch (~10 minutes)
 
     // a polled device that sends nothing for this long is reported offline (in ms) - 5 minutes
     static constexpr uint32_t DEVICE_OFFLINE_TIMEOUT = 300000;
@@ -633,8 +635,9 @@ class EMSdevice {
     uint8_t      brand_        = Brand::NO_BRAND;
     bool         active_       = true;
 
-    bool ha_config_done_ = false;
-    bool has_update_     = false;
+    bool    ha_config_done_ = false;
+    bool    has_update_     = false;
+    uint8_t fetch_cycle_    = 0;
 
     uint32_t last_rx_          = 0;
     bool     online_           = true;
@@ -644,8 +647,9 @@ class EMSdevice {
         const uint16_t           telegram_type_id_;   // it's type_id
         uint16_t                 broadcast_sec_;      // uptime (s, wrapping) of the last broadcast starting at offset 0
         const char *             telegram_type_name_; // e.g. RC20Message
-        bool                     fetch_;              // if this type_id be queried automatically
-        bool                     received_;
+        bool                     fetch_ : 1;          // if this type_id be queried automatically
+        bool                     received_ : 1;
+        bool                     slow_ : 1; // settings, fetched only every SLOW_FETCH_CYCLES
         uint8_t                  length_;
         uint8_t                  broadcast_end_; // bytes covered by broadcasts since broadcast_sec_
         const process_function_p process_function_;
@@ -656,6 +660,7 @@ class EMSdevice {
             , telegram_type_name_(telegram_type_name)
             , fetch_(fetch)
             , received_(received)
+            , slow_(false)
             , length_(length)
             , broadcast_end_(0)
             , process_function_(process_function) {

@@ -204,7 +204,7 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
             // register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_RC300Set2));
             register_telegram_type(set2_typeids[i], "RC300Set2", false, MAKE_PF_CB(process_PID), 4);
             register_telegram_type(hp_typeids[i], "HPSet", false, MAKE_PF_CB(process_HPSet), 6);
-            register_telegram_type(hpmode_typeids[i], "HPMode", true, MAKE_PF_CB(process_HPMode), 6);
+            register_telegram_type(hpmode_typeids[i], "HPMode", false, MAKE_PF_CB(process_HPMode), 6);
         }
 
         register_telegram_type(0x2F5, "RC300WWmode", true, MAKE_PF_CB(process_RC300WWmode), 21);
@@ -239,6 +239,19 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
         }
         register_telegram_type(0x614, "RCauxHeaterMode", true, MAKE_PF_CB(process_auxHeaterMode));
         register_telegram_type(0x67B, "RC300Pool", true, MAKE_PF_CB(process_RC300Pool), 2);
+
+        // settings, changes on the thermostat itself show up within ~10 minutes (#3549)
+        for (uint8_t i = 0; i < monitor_size; i++) {
+            slow_fetch(summer_typeids[i]);
+            slow_fetch(curve_typeids[i]);
+            slow_fetch(summer2_typeids[i]);
+        }
+        for (uint8_t i = 0; i < set2_size; i++) {
+            slow_fetch(set2_typeids[i]);
+        }
+        for (const uint16_t type_id : {0x240, 0x241, 0xBB, 0x23E, 0x269, 0x43F, 0x470}) {
+            slow_fetch(type_id);
+        }
 
         // weekly switch program, 84 bytes: 7 days * 6 points * (mode, time). #3520 #1594
         // program A/B and level/absolute pick which telegram is fetched; the others are only decoded if they match
@@ -547,8 +560,12 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
         toggle_fetch(summer2_typeids[hc_num - 1], toggle_);
     }
 
-    if (hp_typeids.size()) {
+    if (hc_num <= hp_typeids.size()) {
         toggle_fetch(hp_typeids[hc_num - 1], toggle_);
+    }
+
+    if (hc_num <= hpmode_typeids.size()) {
+        toggle_fetch(hpmode_typeids[hc_num - 1], toggle_);
     }
 
     if (isRC300()) {
@@ -1452,6 +1469,43 @@ bool Thermostat::store_switchraw(uint8_t * raw, const std::shared_ptr<const Tele
     return true;
 }
 
+// time bytes stay 0xFE until their block arrives
+bool Thermostat::switchraw_complete(const uint8_t * raw) const {
+    for (uint8_t i = 1; i < 84; i += 2) {
+        if (raw[i] == 0xFE) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// the programs are read once, so the shown day has to follow the clock from here
+void Thermostat::refresh_switchdays() {
+    for (const auto & hc : heating_circuits_) {
+        if (!hc || hc->switch_type_ == 0 || !switchraw_complete(hc->switchraw_)) {
+            continue;
+        }
+        char text[sizeof(hc->switchtime1)];
+        if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), hc->switch_absolute_)) {
+            has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
+        }
+    }
+
+    auto dhw = dhw_circuit(0);
+    if (dhw == nullptr) {
+        return;
+    }
+
+    char text[64];
+    if (switchraw_complete(dhw->wwSwitchRaw_) && render_switchday(text, sizeof(text), dhw->wwSwitchRaw_, switch_day(dhw->wwSwitchDay_), false)) {
+        has_update(dhw->wwSwitchTime_, text, sizeof(dhw->wwSwitchTime_));
+    }
+    if (switchraw_complete(dhw->wwCircRaw_) && render_switchday(text, sizeof(text), dhw->wwCircRaw_, switch_day(dhw->wwCircSwitchDay_), false)) {
+        has_update(dhw->wwCircSwitchTime_, text, sizeof(dhw->wwCircSwitchTime_));
+    }
+}
+
 // all 7 days from switchraw_ for the Home schedule card - no EMS write, no switchday_ change
 bool Thermostat::switch_program_toJson(JsonObject output, int8_t hc_id) const {
     if (!isRC300()) {
@@ -1632,6 +1686,11 @@ void Thermostat::process_RC300Timer(const std::shared_ptr<const Telegram> & tele
     if (render_switchday(text, sizeof(text), hc->switchraw_, switch_day(hc->switchday_), absolute)) {
         has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
     }
+
+    // our writes update switchraw_ directly, a program change re-enables it in select_switchprog
+    if (switchraw_complete(hc->switchraw_)) {
+        toggle_fetch(telegram->type_id, false);
+    }
 }
 
 // 0x02FF hot water, 0x0309 circulation. Same 84-byte layout, levels only
@@ -1653,6 +1712,10 @@ void Thermostat::process_RC300wwTimer(const std::shared_ptr<const Telegram> & te
     char shown[64];
     if (render_switchday(shown, sizeof(shown), raw, day, false)) {
         has_update(text, shown, len);
+    }
+
+    if (switchraw_complete(raw)) {
+        toggle_fetch(telegram->type_id, false);
     }
 }
 
@@ -2212,6 +2275,10 @@ void Thermostat::process_RC30Vacation(const std::shared_ptr<const Telegram> & te
 void Thermostat::process_RCTime(const std::shared_ptr<const Telegram> & telegram) {
     if (telegram->offset > 0 || telegram->message_length < 8) {
         return;
+    }
+
+    if (isRC300()) {
+        refresh_switchdays();
     }
 
     if (model() == EMSdevice::EMS_DEVICE_FLAG_EASY) {

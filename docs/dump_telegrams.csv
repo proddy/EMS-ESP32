@@ -100,10 +100,10 @@ telegram_type_id,name,is_fetched
 0x0241,RC300Settings,fetched
 0x0267,RC300Floordry, 
 0x0269,RC300Holiday,fetched
-0x0291,HPMode,fetched
-0x0292,HPMode,fetched
-0x0293,HPMode,fetched
-0x0294,HPMode,fetched
+0x0291,HPMode, 
+0x0292,HPMode, 
+0x0293,HPMode, 
+0x0294,HPMode, 
 0x029B,RC300Curves,fetched
 0x029C,RC300Curves, 
 0x029D,RC300Curves, 

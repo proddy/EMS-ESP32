@@ -1867,8 +1867,8 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 // not for response to raw send commands without read_id set
                 if ((response_id_ == 0 || read_id_ > 0) && (txservice_.read_next_tx(data[3], length) > 0)) {
                     read_next_ = true;
-                    txservice_.send(); // read next part withing same poll or:
-                    // txservice_.send_poll(); // close the bus, next request in new poll
+                    // close the bus, the next part goes in our next poll so the master can send its broadcasts in between (#3549)
+                    txservice_.send_poll();
                 } else {
                     read_next_ = false;
                     txservice_.send_poll(); // close the bus
@@ -1970,18 +1970,25 @@ void EMSESP::remote_timeouts() {
 
 // fetch devices one by one
 void EMSESP::scheduled_fetch_values() {
-    static uint8_t no = 0;
-    if (no || (uuid::get_uptime() - last_fetch_ > EMS_FETCH_FREQUENCY)) {
+    static uint8_t  no       = 0;
+    static uint32_t interval = EMS_FETCH_FREQUENCY;
+    if (no || (uuid::get_uptime() - last_fetch_ > interval)) {
         if (!no) {
             last_fetch_ = uuid::get_uptime();
             no          = 1;
+            // a fixed cycle drifts slowly against the devices' own broadcast cycles and collides with them for minutes at a time (#3549)
+#ifndef EMSESP_STANDALONE
+            interval = EMS_FETCH_FREQUENCY - EMS_FETCH_JITTER + (esp_random() % (2 * EMS_FETCH_JITTER + 1));
+#else
+            interval = EMS_FETCH_FREQUENCY - EMS_FETCH_JITTER + (rand() % (2 * EMS_FETCH_JITTER + 1));
+#endif
         }
 
         if (txservice_.tx_queue_empty()) {
             uint8_t i = 0;
             for (const auto & emsdevice : emsdevices) {
                 if (++i >= no) {
-                    emsdevice->fetch_values();
+                    emsdevice->fetch_values(true);
                     no++;
                     return;
                 }
@@ -2124,7 +2131,7 @@ void EMSESP::start() {
         if (official) {
             LOG_INFO("Platform %s%s, official build (signed)", platform.c_str(), chip);
         } else {
-            LOG_WARNING("Platform %s%s, custom build (not signed by EMS-ESP)", platform.c_str(), chip);
+            LOG_INFO("Platform %s%s, custom build (not signed by EMS-ESP)", platform.c_str(), chip);
         }
     }
     LOG_DEBUG("Boot partition %s, Active partition %s", esp_ota_get_boot_partition()->label, esp_ota_get_running_partition()->label);

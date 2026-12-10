@@ -423,18 +423,33 @@ std::string EMSdevice::to_string_short() {
 }
 
 // for each telegram that has the fetch value set (true) do a read request
-void EMSdevice::fetch_values() {
+// scheduled fetches read slow telegrams only every SLOW_FETCH_CYCLES, all others read everything
+void EMSdevice::fetch_values(const bool scheduled) {
     if (!active_) {
         return;
+    }
+
+    bool slow_due = true;
+    if (scheduled) {
+        if (++fetch_cycle_ >= SLOW_FETCH_CYCLES) {
+            fetch_cycle_ = 0;
+        }
+        slow_due = (fetch_cycle_ == 0);
     }
 #if defined(EMSESP_DEBUG)
     EMSESP::logger().debug("Fetching values for deviceID 0x%02X", device_id());
 #endif
 
+    const auto now = static_cast<uint16_t>(uuid::get_uptime_sec());
     for (const auto & tf : telegram_functions_) {
-        if (tf.fetch_) {
-            read_command(tf.telegram_type_id_, 0, tf.length_);
+        if (!tf.fetch_ || (tf.slow_ && !slow_due)) {
+            continue;
         }
+        // the device broadcast all of it recently, no need to ask
+        if (tf.length_ && tf.broadcast_end_ >= tf.length_ && static_cast<uint16_t>(now - tf.broadcast_sec_) < BROADCAST_HOLD_SEC) {
+            continue;
+        }
+        read_command(tf.telegram_type_id_, 0, tf.length_);
     }
 }
 
@@ -495,6 +510,15 @@ void EMSdevice::toggle_fetch(uint16_t telegram_id, bool toggle) {
     for (auto & tf : telegram_functions_) {
         if (tf.telegram_type_id_ == telegram_id) {
             tf.fetch_ = toggle;
+        }
+    }
+}
+
+// settings that rarely change: fetch at start and on request, then only every SLOW_FETCH_CYCLES
+void EMSdevice::slow_fetch(uint16_t telegram_id) {
+    for (auto & tf : telegram_functions_) {
+        if (tf.telegram_type_id_ == telegram_id) {
+            tf.slow_ = true;
         }
     }
 }
@@ -1881,7 +1905,7 @@ void EMSdevice::dump_devicevalue_info() {
 #if defined(EMSESP_STANDALONE)
 void EMSdevice::dump_telegram_info(std::vector<TelegramFunctionDump> & telegram_functions_dump) {
     for (auto & tf : telegram_functions_) {
-        telegram_functions_dump.emplace_back(tf.telegram_type_id_, tf.telegram_type_name_, tf.fetch_);
+        telegram_functions_dump.emplace_back(tf.telegram_type_id_, tf.telegram_type_name_, static_cast<bool>(tf.fetch_));
     }
 }
 #endif
@@ -2718,7 +2742,21 @@ bool EMSdevice::handle_telegram(const std::shared_ptr<const Telegram> & telegram
                 return false;
             }
 
+            // an empty reply to the read of the next block: the telegram ends here, so stop asking for more
+            if (telegram->message_length == 0 && telegram->offset > 0 && telegram->offset < tf.length_ && telegram->dest == EMSbus::ems_bus_id()) {
+                tf.length_ = telegram->offset;
+            }
+
             if (telegram->message_length > 0) {
+                if (telegram->dest == 0) {
+                    uint8_t end = (telegram->offset + telegram->message_length > 0xFF) ? 0xFF : telegram->offset + telegram->message_length;
+                    if (telegram->offset == 0) {
+                        tf.broadcast_sec_ = static_cast<uint16_t>(uuid::get_uptime_sec());
+                        tf.broadcast_end_ = end;
+                    } else if (telegram->offset <= tf.broadcast_end_ && end > tf.broadcast_end_) {
+                        tf.broadcast_end_ = end;
+                    }
+                }
                 tf.received_ = true;
                 tf.process_function_(this, telegram);
             }

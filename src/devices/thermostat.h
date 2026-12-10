@@ -557,6 +557,8 @@ class Thermostat : public EMSdevice {
     bool     switchprog_hc(uint16_t type_id, uint8_t & hc_num, bool & absolute) const;
     uint8_t  switch_day(uint8_t selected) const;
     bool     store_switchraw(uint8_t * raw, const std::shared_ptr<const Telegram> & telegram) const;
+    bool     switchraw_complete(const uint8_t * raw) const;
+    void     refresh_switchdays();
     bool     render_switchday(char * out, size_t len, const uint8_t * raw, uint8_t day, bool absolute) const;
     bool     parse_switch_day(const char * s, uint8_t & day) const;
     bool     parse_switch_time(const char * s, uint8_t & tim) const;

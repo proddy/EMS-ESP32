@@ -114,6 +114,11 @@ Boiler::Boiler(uint8_t device_type, int8_t device_id, uint8_t product_id, const 
         register_telegram_type(0x3B, "Energy", false, MAKE_PF_CB(process_Energy));
     }
 
+    // settings and the uptime counter, changes on the boiler itself show up within ~10 minutes (#3549)
+    for (const uint16_t type_id : {0x14, 0x16, 0x33, 0x27, 0xE6, 0xEA, 0xEB, 0x28, 0x492, 0x499}) {
+        slow_fetch(type_id);
+    }
+
     if (model() == EMSdevice::EMS_DEVICE_FLAG_HIU) {
         register_telegram_type(0x772, "HIUSettings", false, MAKE_PF_CB(process_HIUSettings));
         register_telegram_type(0x779, "HIUMonitor", false, MAKE_PF_CB(process_HIUMonitor));
