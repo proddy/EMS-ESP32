@@ -96,6 +96,7 @@ class WebLogService : public uuid::log::Handler {
 
     static void last_to_json(const LastMessage & m, JsonObject root, const char * key);
 
+    void drop_oldest();
     void transmit(const QueuedLogMessage & message);
     void getSetValues(AsyncWebServerRequest * request, JsonVariant json);
 

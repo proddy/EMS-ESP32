@@ -39,18 +39,6 @@ import {
 /** An error or warning younger than this colours the System Log dot. */
 const LOG_RECENT_S = 24 * 3600;
 
-/** When a message was logged, from its age in seconds: the time today, else date and time. */
-const formatAgo = (age: number, locale: string): string => {
-  const when = new Date(Date.now() - age * 1000);
-  const today = new Date().toDateString() === when.toDateString();
-  return when.toLocaleString(
-    locale,
-    today
-      ? { hour: '2-digit', minute: '2-digit' }
-      : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
-  );
-};
-
 const SystemStatus = () => {
   const { LL, locale } = useI18nContext();
   const { me, versions } = useContext(AuthenticatedContext);
@@ -104,15 +92,6 @@ const SystemStatus = () => {
     : recent(data.log_last_warning)
       ? 'warn'
       : 'ok';
-  const latest = [data.log_last_error, data.log_last_warning]
-    .filter((m): m is LogLastMessage => m !== undefined)
-    .sort((a, b) => a.age - b.age)[0];
-  const latestText =
-    latest &&
-    LL.LOG_LATEST({
-      time: formatAgo(latest.age, locale),
-      text: latest.text
-    });
   const join = (...parts: (string | false | undefined)[]) =>
     parts.filter(Boolean).join(' · ');
 
@@ -223,24 +202,12 @@ const SystemStatus = () => {
             color="#40828f"
             title={LL.SYSTEM_LOG()}
             text={
-              hasLogCounts ? (
-                <>
-                  <span className="log-line">{LL.LOG_SINCE_START()}</span>
-                  <span className="log-line">
-                    {join(
-                      LL.NUM_ERRORS({ num: errors }),
-                      LL.NUM_WARNINGS({ num: warnings })
-                    )}
-                  </span>
-                  {latestText && (
-                    <span className="log-latest" title={latestText}>
-                      {latestText}
-                    </span>
-                  )}
-                </>
-              ) : (
-                LL.VIEW_LOG()
-              )
+              hasLogCounts
+                ? join(
+                    LL.NUM_ERRORS({ num: errors }),
+                    LL.NUM_WARNINGS({ num: warnings })
+                  )
+                : LL.VIEW_LOG()
             }
             state={hasLogCounts ? logState : undefined}
           />

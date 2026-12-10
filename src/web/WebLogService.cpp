@@ -80,6 +80,18 @@ void WebLogService::last_to_json(const LastMessage & m, JsonObject root, const c
     out["text"]        = static_cast<const char *>(m.text); // a char array would be stored as a literal: by pointer, full length
 }
 
+// drop the oldest message below WARNING, so errors and warnings stay in the buffer longer.
+// Only when the buffer holds nothing but errors and warnings is the oldest of those dropped
+void WebLogService::drop_oldest() {
+    for (auto it = log_messages_.begin(); it != log_messages_.end(); ++it) {
+        if (it->level_ > uuid::log::Level::WARNING) {
+            log_messages_.erase(it);
+            return;
+        }
+    }
+    log_messages_.pop_front();
+}
+
 size_t WebLogService::num_log_messages() const {
     return log_messages_.size();
 }
@@ -123,7 +135,7 @@ void WebLogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
     // size() is unsigned, so with limit_log_messages_ == 0 this condition is always true
     // and pop_front() would run on an empty deque (undefined behaviour)
     while (!log_messages_.empty() && log_messages_.size() >= limit_log_messages_) {
-        log_messages_.pop_front();
+        drop_oldest();
     }
 
     log_messages_.emplace_back(++log_message_id_, message->uptime_ms, message->level, message->name, message->text.c_str());
@@ -273,7 +285,7 @@ void WebLogService::getSetValues(AsyncWebServerRequest * request, JsonVariant js
     if (limit_log_messages_ > maximum_log_messages_) {
         limit_log_messages_ = maximum_log_messages_;
         while (log_messages_.size() > limit_log_messages_) {
-            log_messages_.pop_front();
+            drop_oldest();
         }
     }
 
