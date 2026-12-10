@@ -37,7 +37,7 @@ class Roomctrl {
         return (hc < 4 && remotetemp_[hc] != EMS_VALUE_INT16_NOTSET);
     }
     static uint8_t type(const uint8_t hc) {
-        return hc < HCS ? type_[hc] : RemoteType::NONE;
+        return hc < HCS ? type_[hc] : static_cast<uint8_t>(RemoteType::NONE);
     }
     static int16_t remotetemp(const uint8_t hc) {
         return hc < HCS ? remotetemp_[hc] : EMS_VALUE_INT16_NOTSET;
