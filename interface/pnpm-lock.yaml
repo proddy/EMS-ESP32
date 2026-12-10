@@ -213,8 +213,8 @@ importers:
         specifier: ^2.10.6
         version: 2.10.6(@babel/core@7.29.17(supports-color@11.0.0))(preact@11.3.0)(supports-color@11.0.0)(vite@8.4.2(@types/node@26.6.11)(terser@5.51.4))
       '@trivago/prettier-plugin-sort-imports':
-        specifier: ^6.1.0
-        version: 6.1.0(prettier@3.10.2)
+        specifier: ^6.1.2
+        version: 6.1.2(prettier@3.10.2)
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -612,14 +612,14 @@ packages:
       rollup:
         optional: true
 
-  '@trivago/prettier-plugin-sort-imports@6.1.0':
-    resolution: {integrity: sha512-UYsX13EZmw8vdDqJRwTkrgRdmVnCZh9M4EXqeaUV26a3/1fViCFxnf5v5+xJJNkXTPX630S7fkH3XxbsRxKOrQ==}
+  '@trivago/prettier-plugin-sort-imports@6.1.2':
+    resolution: {integrity: sha512-655qf8TVMu+KqTYMnw0b+2pDZ4oXDYeyOTvLy5XZjqd7drLb9KgYG/Dcy1+lrMvfvjSEQazakMvP8HN0bznUvA==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@vue/compiler-sfc': 3.x
       prettier: 2.x - 3.x
       prettier-plugin-ember-template-tag: '>= 2.0.0'
-      prettier-plugin-svelte: 3.x
+      prettier-plugin-svelte: 3.x || 4.x
       svelte: 4.x || 5.x
     peerDependenciesMeta:
       '@vue/compiler-sfc':
@@ -1884,7 +1884,7 @@ snapshots:
       estree-walker: 2.0.2
       picomatch: 4.0.7
 
-  '@trivago/prettier-plugin-sort-imports@6.1.0(prettier@3.10.2)':
+  '@trivago/prettier-plugin-sort-imports@6.1.2(prettier@3.10.2)':
     dependencies:
       '@babel/generator': 7.29.17
       '@babel/parser': 7.29.18
