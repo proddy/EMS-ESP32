@@ -609,7 +609,6 @@ const sv: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -940,6 +939,7 @@ const sv: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Uppvärmning', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Kyla', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Ladda ner historik (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Inget att ladda ner ännu. Den första dagen sparas vid midnatt.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Dölj dag', // draft, please review
@@ -957,7 +957,10 @@ const sv: Translation = {
   SYS_ENERGY_ENV: 'Miljö', // draft, please review
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Tillförd värme', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Tillförd energi', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Tillförd värme', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Tillförd kyla', // draft, please review
   SYS_ENERGY_DEFROST: 'Avfrostningsenergi', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Tillförd värme är netto: värmen som tas från värmekretsen vid avfrostning är redan avdragen.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -990,6 +993,8 @@ const sv: Translation = {
   SYS_CURVE_ESTIMATE: 'Uppskattad från kretsens inställningar; termostatens egen kurva kan avvika något. Punkten är framledningstemperaturen den begär nu.', // draft, please review
   SYS_CURVE_LINE: 'Från kretsens inställningar: en rät linje från baspunkten till dimensioneringspunkten. Punkten är framledningstemperaturen termostaten begär nu.', // draft, please review
   SYS_CURVE_DIFF: 'Termostaten begär {0} jämfört med kurvan, t.ex. på grund av rumspåverkan eller en tillfällig ändring.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-dagars EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Period-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
   SYS_HP_MODE_HEAT: 'Värmer vid behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

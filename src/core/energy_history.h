@@ -31,14 +31,14 @@
 
 namespace emsesp {
 
-// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~49 KB fixed ring, ~5.6 KB on 4 MB boards).
+// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~53 KB fixed ring, ~6 KB on 4 MB boards).
 // Values are stored as centi-kWh (0.01 kWh); starts and minutes use the same ×100 scale. Day/month deltas are computed for the API.
 class EnergyHistory {
   public:
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-    static constexpr uint8_t N_COUNTERS = 28;
+    static constexpr uint8_t N_COUNTERS = 30;
 #else
-    static constexpr uint8_t N_COUNTERS = 24; // up to COMP_MIN
+    static constexpr uint8_t N_COUNTERS = 26; // up to COMP_MIN
 #endif
 #ifdef EMSESP_ENERGY_HISTORY_SMALL
     static constexpr uint16_t N_DAYS   = 32;
@@ -75,6 +75,8 @@ class EnergyHistory {
         NRG_DHW,
         METER_HEAT,
         METER_DHW,
+        COMP_COOL, // heat pump cooling, added in file format with 20 counters
+        SUPP_COOL,
         BURN_STARTS, // starts and run minutes from here
         BURN_MIN,
         HEAT_STARTS,
@@ -85,6 +87,7 @@ class EnergyHistory {
         T_MEAN, // outdoor temperature of the day (or month) itself, not a delta
         T_MIN,
         T_MAX
+
     };
 
     static void start(); // call once after LittleFS is mounted

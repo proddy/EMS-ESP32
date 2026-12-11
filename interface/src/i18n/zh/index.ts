@@ -589,7 +589,6 @@ const zh: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -894,6 +893,7 @@ const zh: Translation = {
   SYS_ENERGY_TAB_TOTAL: '总计', // draft, please review
   SYS_ENERGY_TAB_HEATING: '供暖', // draft, please review
   SYS_ENERGY_TAB_GAS: '燃气', // draft, please review
+  SYS_ENERGY_TAB_COOLING: '制冷', // draft, please review
   SYS_ENERGY_DOWNLOAD: '下载历史记录 (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: '暂无可下载的数据。第一天的数据将在午夜保存。', // draft, please review
   SYS_ENERGY_HIDE_DAY: '隐藏这一天', // draft, please review
@@ -911,7 +911,10 @@ const zh: Translation = {
   SYS_ENERGY_ENV: '环境', // draft, please review
   SYS_ENERGY_SOLAR: '太阳能', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: '供热量', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: '供能量', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: '供热量', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: '供冷量', // draft, please review
   SYS_ENERGY_DEFROST: '除霜能量', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: '供热量为净值：除霜时从供暖回路取回的热量已扣除。', // draft, please review
   SYS_ENERGY_CUMULATIVE: '数值为自投运或控制器复位以来的累计值。', // draft, please review
@@ -942,6 +945,8 @@ const zh: Translation = {
   SYS_CURVE_ESTIMATE: '根据回路设置估算；温控器自身的曲线可能略有不同。圆点是它当前请求的供水温度。', // draft, please review
   SYS_CURVE_LINE: '根据回路设置：从基点到设计点的一条直线。圆点是温控器当前请求的供水温度。', // draft, please review
   SYS_CURVE_DIFF: '温控器当前请求的温度相对此曲线 {0}，例如由于房间影响或临时更改。', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7 日制冷能效比 {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: '时段制冷能效比 {0}', // draft, please review
   SYS_HP_OVERVIEW: '热泵', // draft, please review
   SYS_HP_MODE_HEAT: '按需供暖', // draft, please review
   SYS_HP_MODE_IDLE: '待机', // draft, please review

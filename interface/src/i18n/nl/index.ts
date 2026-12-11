@@ -611,7 +611,6 @@ const nl: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -949,6 +948,7 @@ const nl: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totaal', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Verwarming', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Koelen', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Geschiedenis downloaden (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Nog niets om te downloaden. De eerste dag wordt om middernacht opgeslagen.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Dag verbergen', // draft, please review
@@ -966,7 +966,10 @@ const nl: Translation = {
   SYS_ENERGY_ENV: 'Omgeving', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Geleverde energie', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Geleverde warmte', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Geleverde koeling', // draft, please review
   SYS_ENERGY_DEFROST: 'Ontdooi-energie', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'De geleverde warmte is netto: de warmte die bij het ontdooien uit het verwarmingscircuit wordt gehaald, is al afgetrokken.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -999,6 +1002,8 @@ const nl: Translation = {
   SYS_CURVE_ESTIMATE: 'Geschat uit de instellingen van de verwarmingskring; de eigen curve van de thermostaat kan iets afwijken. De stip is de aanvoertemperatuur die hij nu vraagt.', // draft, please review
   SYS_CURVE_LINE: 'Uit de instellingen van de verwarmingskring: een rechte lijn van het voetpunt naar het ontwerppunt. De stip is de aanvoertemperatuur die de thermostaat nu vraagt.', // draft, please review
   SYS_CURVE_DIFF: 'De thermostaat vraagt {0} ten opzichte van deze curve, bijvoorbeeld door ruimte-invloed of een tijdelijke wijziging.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-dagen EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Periode-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
   SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
   SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review

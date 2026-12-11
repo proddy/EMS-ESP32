@@ -602,7 +602,6 @@ const en: BaseTranslation = {
   SCENARIO_NONE: 'No Scenarios Found',
   ADD_SCENARIO: 'Add Scenario',
   EDIT_SCENARIO: 'Edit Scenario',
-  SCENARIO_PREVIEW: 'Preview Today',
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}',
   SCENARIO_RUN_OK: 'Scenario evaluated',
   SCENARIO_DAYS: 'Days',
@@ -927,6 +926,7 @@ const en: BaseTranslation = {
   SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Heating', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Cooling', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Download history (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Nothing to download yet. The first day is stored at midnight.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Hide day', // draft, please review
@@ -944,7 +944,10 @@ const en: BaseTranslation = {
   SYS_ENERGY_ENV: 'Environment', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Heat supplied', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Energy supplied', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Heat supplied', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Cooling supplied', // draft, please review
   SYS_ENERGY_DEFROST: 'Defrost energy', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Heat supplied is net: the heat taken from the heating circuit for defrosting is already deducted.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -977,6 +980,8 @@ const en: BaseTranslation = {
   SYS_CURVE_ESTIMATE: "Estimated from the circuit settings, so the thermostat's own curve can differ a little. The dot is the flow temperature it asks for now.", // draft, please review
   SYS_CURVE_LINE: 'From the circuit settings: a straight line from the base point to the design point. The dot is the flow temperature the thermostat asks for now.', // draft, please review
   SYS_CURVE_DIFF: 'The thermostat asks for {0} compared to this curve, e.g. because of room influence or a temporary change.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-day EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Period EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
   SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

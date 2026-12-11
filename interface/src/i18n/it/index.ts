@@ -613,7 +613,6 @@ const it: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -950,6 +949,7 @@ const it: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totale', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Riscaldamento', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Raffrescamento', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Scarica storico (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Ancora niente da scaricare. Il primo giorno viene salvato a mezzanotte.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Nascondi giorno', // draft, please review
@@ -967,7 +967,10 @@ const it: Translation = {
   SYS_ENERGY_ENV: 'Ambiente', // draft, please review
   SYS_ENERGY_SOLAR: 'Solare', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Calore fornito', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Energia fornita', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Calore fornito', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Freddo fornito', // draft, please review
   SYS_ENERGY_DEFROST: 'Energia di sbrinamento', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Il calore fornito è netto: il calore prelevato dal circuito di riscaldamento per lo sbrinamento è già detratto.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -1000,6 +1003,8 @@ const it: Translation = {
   SYS_CURVE_ESTIMATE: 'Stimata dalle impostazioni del circuito; la curva del termostato può differire leggermente. Il punto è la temperatura di mandata richiesta ora.', // draft, please review
   SYS_CURVE_LINE: 'Dalle impostazioni del circuito: una retta dal punto base al punto di progetto. Il punto è la temperatura di mandata richiesta ora dal termostato.', // draft, please review
   SYS_CURVE_DIFF: "Il termostato richiede {0} rispetto a questa curva, ad es. per l'influenza ambiente o una modifica temporanea.", // draft, please review
+  SYS_ENERGY_EER_WEEK: 'EER su 7 giorni {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'EER del periodo {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review
   SYS_HP_MODE_HEAT: 'Riscalda a richiesta', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

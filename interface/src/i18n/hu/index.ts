@@ -614,7 +614,6 @@ const hu: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -953,6 +952,7 @@ const hu: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Összesen', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Fűtés', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gáz', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Hűtés', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Előzmények letöltése (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Még nincs mit letölteni. Az első nap éjfélkor kerül mentésre.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Nap elrejtése', // draft, please review
@@ -970,7 +970,10 @@ const hu: Translation = {
   SYS_ENERGY_ENV: 'Környezet', // draft, please review
   SYS_ENERGY_SOLAR: 'Szolár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Leadott hő', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Leadott energia', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Leadott hő', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Leadott hűtés', // draft, please review
   SYS_ENERGY_DEFROST: 'Leolvasztási energia', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'A leadott hő nettó érték: a leolvasztáshoz a fűtőkörből elvont hő már le van vonva.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -1003,6 +1006,8 @@ const hu: Translation = {
   SYS_CURVE_ESTIMATE: 'A kör beállításaiból becsülve; a termosztát saját görbéje kissé eltérhet. A pont az éppen kért előremenő hőmérséklet.', // draft, please review
   SYS_CURVE_LINE: 'A kör beállításaiból: egyenes az alappontból a méretezési pontig. A pont a termosztát által éppen kért előremenő hőmérséklet.', // draft, please review
   SYS_CURVE_DIFF: 'A termosztát {0} értéket kér ehhez a görbéhez képest, pl. a helyiség befolyása vagy ideiglenes módosítás miatt.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7 napos EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Időszak EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
   SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
   SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review

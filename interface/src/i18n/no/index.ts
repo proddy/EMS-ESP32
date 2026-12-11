@@ -610,7 +610,6 @@ const no: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -941,6 +940,7 @@ const no: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Totalt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Oppvarming', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gass', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Kjøling', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Last ned historikk (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Ingenting å laste ned ennå. Den første dagen lagres ved midnatt.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Skjul dag', // draft, please review
@@ -958,7 +958,10 @@ const no: Translation = {
   SYS_ENERGY_ENV: 'Miljø', // draft, please review
   SYS_ENERGY_SOLAR: 'Sol', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Tilført varme', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Tilført energi', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Tilført varme', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Tilført kjøling', // draft, please review
   SYS_ENERGY_DEFROST: 'Avrimingsenergi', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Tilført varme er netto: varmen som hentes fra varmekretsen ved avriming, er allerede trukket fra.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -991,6 +994,8 @@ const no: Translation = {
   SYS_CURVE_ESTIMATE: 'Beregnet ut fra kretsens innstillinger; termostatens egen kurve kan avvike litt. Prikken er turtemperaturen den ber om nå.', // draft, please review
   SYS_CURVE_LINE: 'Fra kretsens innstillinger: en rett linje fra basispunktet til dimensjoneringspunktet. Prikken er turtemperaturen termostaten ber om nå.', // draft, please review
   SYS_CURVE_DIFF: 'Termostaten ber om {0} i forhold til denne kurven, f.eks. på grunn av rompåvirkning eller en midlertidig endring.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-dagers EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Periode-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Varmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Varmer ved behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Ventemodus', // draft, please review

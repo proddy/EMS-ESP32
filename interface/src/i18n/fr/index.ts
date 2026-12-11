@@ -618,7 +618,6 @@ const fr: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -961,6 +960,7 @@ const fr: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Total', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Chauffage', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gaz', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Refroidissement', // draft, please review
   SYS_ENERGY_DOWNLOAD: "Télécharger l'historique (CSV)", // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: "Rien à télécharger pour l'instant. Le premier jour est enregistré à minuit.", // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Masquer le jour', // draft, please review
@@ -978,7 +978,10 @@ const fr: Translation = {
   SYS_ENERGY_ENV: 'Environnement', // draft, please review
   SYS_ENERGY_SOLAR: 'Solaire', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Chaleur fournie', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Énergie fournie', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Chaleur fournie', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Froid fourni', // draft, please review
   SYS_ENERGY_DEFROST: 'Énergie de dégivrage', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'La chaleur fournie est nette : la chaleur reprise au circuit de chauffage pour le dégivrage est déjà déduite.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -1011,6 +1014,8 @@ const fr: Translation = {
   SYS_CURVE_ESTIMATE: 'Estimée à partir des réglages du circuit ; la courbe du thermostat peut légèrement différer. Le point est la température de départ demandée maintenant.', // draft, please review
   SYS_CURVE_LINE: "D'après les réglages du circuit : une droite du point de base au point de dimensionnement. Le point est la température de départ demandée maintenant par le thermostat.", // draft, please review
   SYS_CURVE_DIFF: "Le thermostat demande {0} par rapport à cette courbe, p. ex. à cause de l'influence de la pièce ou d'un changement temporaire.", // draft, please review
+  SYS_ENERGY_EER_WEEK: 'EER sur 7 jours {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'EER de la période {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Pompe à chaleur', // draft, please review
   SYS_HP_MODE_HEAT: 'Chauffe à la demande', // draft, please review
   SYS_HP_MODE_IDLE: 'Veille', // draft, please review

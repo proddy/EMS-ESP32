@@ -4,9 +4,9 @@ EMS-ESP stores the energy counters of the heating system once a day, at local mi
 
 ## What is stored
 
-The history is a fixed-size file on the gateway (`/energy_history.bin`, about 49 KB) with up to 366 days and 60 months. Boards with 4 MB flash have a 64 KB filesystem and keep 32 days and 24 months (about 5.6 KB) and no outdoor temperatures, to save flash; a file with other sizes, for example after moving a file between boards, is recreated. It needs the clock to be set (NTP or the thermostat), and is only created once one of the counters below has a value. If none is found, the log says once "No energy counters found, history idle".
+The history is a fixed-size file on the gateway (`/energy_history.bin`, about 53 KB) with up to 366 days and 60 months. Boards with 4 MB flash have a 64 KB filesystem and keep 32 days and 24 months (about 6 KB) and no outdoor temperatures, to save flash; a file with other sizes, for example after moving a file between boards, is recreated. It needs the clock to be set (NTP or the thermostat), and is only created once one of the counters below has a value. If none is found, the log says once "No energy counters found, history idle".
 
-Each day stores the cumulative value of 25 counters (in 0.01 kWh; starts, minutes and degree days use the same 0.01 steps), plus the day's outdoor mean, minimum and maximum. A bar is the difference between two stored days, so the history keeps working when the gateway is off for a while: the bar after a gap covers all missed days and is marked with `g`.
+Each day stores the cumulative value of 27 counters (in 0.01 kWh; starts, minutes and degree days use the same 0.01 steps), plus the day's outdoor mean, minimum and maximum. A bar is the difference between two stored days, so the history keeps working when the gateway is off for a while: the bar after a gap covers all missed days and is marked with `g`.
 
 The first reading is stored right away as the end of the day before, so Today keeps counting across a restart, and the first day bar covers the part of the day after the history started. A month is stored at the first midnight of the next month. Until then the month view shows the running month, from the last stored month (or the start of the history) to the live counters.
 
@@ -30,6 +30,8 @@ The first reading is stored right away as the end of the day before, so Today ke
 | `nrg_dhw` | boiler `dhw/nrg` | as above |
 | `meter_heat` | boiler `meterheat` | not on heat pump boilers |
 | `meter_dhw` | boiler `dhw/meter` | as above |
+| `compr_cool` | boiler `nrgconscompcooling` | compressor energy for cooling |
+| `supp_cool` | boiler `nrgsuppcooling` | cooling energy supplied |
 | `burn_starts` | boiler `burnstarts` | burner starts; not on heat pump boilers |
 | `burn_min` | boiler `burnworkmin` | burner minutes; not on heat pump boilers |
 | `heat_starts` | boiler `heatstarts` | burner starts for heating; hot water is `burn_starts` minus this |
@@ -41,7 +43,7 @@ The first reading is stored right away as the end of the day before, so Today ke
 | `t_min` | as above | lowest reading of the day (or month) |
 | `t_max` | as above | highest reading of the day (or month) |
 
-The heat pump module counters are only used when the boiler doesn't have that counter itself. A file from an older version with fewer counters is upgraded in place on the first boot; the new slots start empty. A counter that wasn't reported when a day was stored has no value for that day, instead of a spike of its lifetime total.
+The heat pump module counters are only used when the boiler doesn't have that counter itself. A file from an older version with fewer counters is upgraded in place on the first boot; the new slots start empty. Files from dev builds that stored starts right after `meter_dhw` (21 to 28 counters, before the cooling slots) can't be upgraded and are recreated. A counter that wasn't reported when a day was stored has no value for that day, instead of a spike of its lifetime total.
 
 ## Starts and short cycling
 
@@ -91,7 +93,7 @@ The Web UI reads the same data from `GET /rest/energyHistory?period=day|month|ye
 | `days`, `months` | how many days and months are stored |
 | `points[].d` | end date of the bar (`YYYYMMDD`, local time); for months the last day of that month |
 | `points[].p` | date of the previous stored sample, where the bar starts |
-| `points[].v` | kWh per slot for that bar; starts and minutes for the six slots after `meter_dhw`, then degree days and the outdoor mean, minimum and maximum in °C (`null` without readings) |
+| `points[].v` | kWh per slot for that bar; starts and minutes for the six slots after `supp_cool`, then degree days and the outdoor mean, minimum and maximum in °C (`null` without readings) |
 | `points[].cop` | supplied heat divided by compressor and booster electricity, when there was electricity use |
 | `points[].g` | the bar covers more than one day (days were missed), or a month bar isn't exactly one calendar month |
 | `points[].s` | month bar that starts mid-month, because the history started then (month view only) |

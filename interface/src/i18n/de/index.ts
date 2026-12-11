@@ -617,7 +617,6 @@ const de: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -961,6 +960,7 @@ const de: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Gesamt', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Heizen', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Gas', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Kühlen', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Verlauf herunterladen (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Noch nichts zum Herunterladen. Der erste Tag wird um Mitternacht gespeichert.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Tag ausblenden', // draft, please review
@@ -978,7 +978,10 @@ const de: Translation = {
   SYS_ENERGY_ENV: 'Umwelt', // draft, please review
   SYS_ENERGY_SOLAR: 'Solar', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Abgegebene Wärme', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Abgegebene Energie', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Abgegebene Wärme', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Abgegebene Kälte', // draft, please review
   SYS_ENERGY_DEFROST: 'Abtauenergie', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Die abgegebene Wärme ist netto: Die beim Abtauen aus dem Heizkreis entnommene Wärme ist darin schon abgezogen.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -1011,6 +1014,8 @@ const de: Translation = {
   SYS_CURVE_ESTIMATE: 'Aus den Einstellungen des Heizkreises geschätzt, die Kurve des Thermostats kann etwas abweichen. Der Punkt ist die Vorlauftemperatur, die es gerade anfordert.', // draft, please review
   SYS_CURVE_LINE: 'Aus den Einstellungen des Heizkreises: eine Gerade vom Fußpunkt zum Auslegungspunkt. Der Punkt ist die Vorlauftemperatur, die das Thermostat gerade anfordert.', // draft, please review
   SYS_CURVE_DIFF: 'Das Thermostat fordert {0} gegenüber dieser Kurve an, z. B. durch Raumeinfluss oder eine vorübergehende Änderung.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-Tage-EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'Zeitraum-EER {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Heizt bei Bedarf', // draft, please review
   SYS_HP_MODE_IDLE: 'Bereitschaft', // draft, please review

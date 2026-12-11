@@ -77,6 +77,9 @@ static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "nrg"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "meterheat"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "meter"},
+    // heat pump cooling
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgconscompcooling"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "nrgsuppcooling"},
     // starts and run minutes: burner (gas), heating only, compressor (heat pump)
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "burnstarts"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "burnworkmin"},
@@ -153,6 +156,8 @@ static const char * const SLOT_ID[EnergyHistory::N_COUNTERS] = {
     "nrg_dhw",
     "meter_heat",
     "meter_dhw",
+    "compr_cool",
+    "supp_cool",
     "burn_starts",
     "burn_min",
     "heat_starts",
@@ -395,7 +400,9 @@ bool EnergyHistory::load() {
         LittleFS.remove(FILE_PATH);
         return false;
     }
-    if (header_.magic == FILE_MAGIC && header_.version == FILE_VER && header_.n_counters && header_.n_counters < N_COUNTERS) {
+    // 21-28 counters come from dev builds that stored starts at slot 18, before cooling took slots 18-19: can't be padded
+    const bool old_layout = header_.n_counters > SUPP_COOL + 1 && header_.n_counters <= 28;
+    if (header_.magic == FILE_MAGIC && header_.version == FILE_VER && header_.n_counters && header_.n_counters < N_COUNTERS && !old_layout) {
         if (migrate_file(f, header_)) {
             return load();
         }
@@ -585,7 +592,8 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
             }
             // a heat pump boiler registers nrgheat/nrg and meterheat/meter as heat supplied and electricity, not burner energy,
             // and has no burner, so its burner starts and minutes are skipped too
-            if (i >= NRG_HEAT && i <= HEAT_MIN && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
+            const bool burner_slot = (i >= NRG_HEAT && i <= METER_DHW) || (i >= BURN_STARTS && i <= HEAT_MIN);
+            if (burner_slot && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
                 continue;
             }
             if (emsdevice->get_value_centi_kwh(src.short_name, src.tag, centi)) {

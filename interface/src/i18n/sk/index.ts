@@ -610,7 +610,6 @@ const sk: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -947,6 +946,7 @@ const sk: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Celkom', // draft, please review
   SYS_ENERGY_TAB_HEATING: 'Vykurovanie', // draft, please review
   SYS_ENERGY_TAB_GAS: 'Plyn', // draft, please review
+  SYS_ENERGY_TAB_COOLING: 'Chladenie', // draft, please review
   SYS_ENERGY_DOWNLOAD: 'Stiahnuť históriu (CSV)', // draft, please review
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Zatiaľ nie je čo stiahnuť. Prvý deň sa uloží o polnoci.', // draft, please review
   SYS_ENERGY_HIDE_DAY: 'Skryť deň', // draft, please review
@@ -964,7 +964,10 @@ const sk: Translation = {
   SYS_ENERGY_ENV: 'Prostredie', // draft, please review
   SYS_ENERGY_SOLAR: 'Solár', // draft, please review
   SYS_ENERGY_COP: 'COP', // draft, please review
-  SYS_ENERGY_SUPPLIED: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_EER: 'EER', // draft, please review
+  SYS_ENERGY_SUPPLIED: 'Dodaná energia', // draft, please review
+  SYS_ENERGY_SUPPLIED_HEAT: 'Dodané teplo', // draft, please review
+  SYS_ENERGY_SUPPLIED_COOL: 'Dodaný chlad', // draft, please review
   SYS_ENERGY_DEFROST: 'Energia na odmrazovanie', // draft, please review
   SYS_ENERGY_DEFROST_NOTE: 'Dodané teplo je čisté: teplo odobraté z vykurovacieho okruhu pri odmrazovaní je už odpočítané.', // draft, please review
   SYS_ENERGY_CUMULATIVE:
@@ -997,6 +1000,8 @@ const sk: Translation = {
   SYS_CURVE_ESTIMATE: 'Odhadnutá z nastavení okruhu; vlastná krivka termostatu sa môže mierne líšiť. Bodka je teplota prívodu, ktorú práve požaduje.', // draft, please review
   SYS_CURVE_LINE: 'Z nastavení okruhu: priamka od základného bodu k návrhovému bodu. Bodka je teplota prívodu, ktorú termostat práve požaduje.', // draft, please review
   SYS_CURVE_DIFF: 'Termostat požaduje {0} oproti tejto krivke, napr. kvôli vplyvu miestnosti alebo dočasnej zmene.', // draft, please review
+  SYS_ENERGY_EER_WEEK: '7-dňové EER {0}', // draft, please review
+  SYS_ENERGY_EER_RANGE: 'EER obdobia {0}', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Kúri podľa potreby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovosť', // draft, please review

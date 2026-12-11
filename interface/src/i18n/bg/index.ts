@@ -599,7 +599,6 @@ const bg: Translation = {
   SCENARIO_NONE: 'No Scenarios Found', // DeepL
   ADD_SCENARIO: 'Add Scenario', // DeepL
   EDIT_SCENARIO: 'Edit Scenario', // DeepL
-  SCENARIO_PREVIEW: 'Preview Today', // DeepL
   SCENARIO_PREVIEW_TITLE: 'Preview - {date}', // DeepL
   SCENARIO_RUN_OK: 'Scenario evaluated', // DeepL
   SCENARIO_DAYS: 'Days', // DeepL
@@ -929,6 +928,7 @@ const bg: Translation = {
   SYS_ENERGY_TAB_TOTAL: 'Общо',
   SYS_ENERGY_TAB_HEATING: 'Отопление',
   SYS_ENERGY_TAB_GAS: 'Газ',
+  SYS_ENERGY_TAB_COOLING: 'Охлаждане',
   SYS_ENERGY_DOWNLOAD: 'Изтегляне на историята (CSV)',
   SYS_ENERGY_DOWNLOAD_EMPTY: 'Все още няма какво да се изтегли. Първият ден се записва в полунощ.',
   SYS_ENERGY_HIDE_DAY: 'Скриване на деня',
@@ -946,7 +946,10 @@ const bg: Translation = {
   SYS_ENERGY_ENV: 'Околна среда',
   SYS_ENERGY_SOLAR: 'Солар',
   SYS_ENERGY_COP: 'COP',
-  SYS_ENERGY_SUPPLIED: 'Отдадена топлина',
+  SYS_ENERGY_EER: 'EER',
+  SYS_ENERGY_SUPPLIED: 'Отдадена енергия',
+  SYS_ENERGY_SUPPLIED_HEAT: 'Отдадена топлина',
+  SYS_ENERGY_SUPPLIED_COOL: 'Отдаден студ',
   SYS_ENERGY_DEFROST: 'Енергия за размразяване',
   SYS_ENERGY_DEFROST_NOTE: 'Отдадената топлина е нетна: топлината, взета от отоплителния кръг за размразяване, вече е извадена.',
   SYS_ENERGY_CUMULATIVE:
@@ -979,6 +982,8 @@ const bg: Translation = {
   SYS_CURVE_ESTIMATE: 'Изчислена приблизително от настройките на кръга; собствената крива на термостата може леко да се различава. Точката е температурата на подаване, която иска в момента.',
   SYS_CURVE_LINE: 'От настройките на кръга: права линия от базовата точка до проектната точка. Точката е температурата на подаване, която термостатът иска в момента.',
   SYS_CURVE_DIFF: 'Термостатът иска {0} спрямо тази крива, напр. заради влияние на помещението или временна промяна.',
+  SYS_ENERGY_EER_WEEK: 'EER за 7 дни {0}',
+  SYS_ENERGY_EER_RANGE: 'EER за периода {0}',
   SYS_HP_OVERVIEW: 'Термопомпа',
   SYS_HP_MODE_HEAT: 'Отопля при нужда',
   SYS_HP_MODE_IDLE: 'Готовност',
