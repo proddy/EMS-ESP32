@@ -980,6 +980,8 @@ const de: Translation = {
     'Der Verlauf beginnt, sobald die Uhr gestellt ist und die ersten Energiezähler gemeldet werden.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-Tage-COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Zeitraum-COP {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh pro Gradtag', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Heizenergie geteilt durch Heizgradtage (15,5 °C minus Tagesmittel der Außentemperatur). Niedriger ist besser; vergleiche Wochen oder Winter.', // draft, please review
   SYS_STARTS: 'Starts & Laufzeit', // draft, please review
   SYS_STARTS_BURNER: 'Brenner', // draft, please review
   SYS_STARTS_TODAY: '{0} Starts heute', // draft, please review

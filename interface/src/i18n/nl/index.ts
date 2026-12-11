@@ -968,6 +968,8 @@ const nl: Translation = {
     'De geschiedenis begint zodra de klok is gezet en de eerste energietellers zijn gemeld.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh per graaddag', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Verwarmingsenergie gedeeld door graaddagen (15,5 °C min het daggemiddelde buiten). Lager is beter; vergelijk weken of winters.', // draft, please review
   SYS_STARTS: 'Starts & looptijd', // draft, please review
   SYS_STARTS_BURNER: 'Brander', // draft, please review
   SYS_STARTS_TODAY: '{0} starts vandaag', // draft, please review

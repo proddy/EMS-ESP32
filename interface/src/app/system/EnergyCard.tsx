@@ -142,7 +142,7 @@ const fmtKwh = (n: number, locale: string): string =>
 const fmtCop = (n: number, locale: string): string =>
   n.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
-const valAt = (v: number[] | undefined, idx: number): number =>
+const valAt = (v: readonly (number | null)[] | undefined, idx: number): number =>
   idx >= 0 && v && typeof v[idx] === 'number' && Number.isFinite(v[idx])
     ? v[idx]
     : 0;
@@ -234,7 +234,24 @@ interface HistBar {
   ymd?: number | undefined;
   /** hidden by an admin */
   excluded?: boolean;
+  /** outdoor mean °C */
+  tmean?: number | undefined;
+  /** heating degree days */
+  hdd?: number | undefined;
+  /** heating energy for kWh per degree day: gas for heating, or heat pump electricity for heating */
+  heatUse?: number | undefined;
 }
+
+/** Indices of the outdoor slots in point.v, -1 when the firmware has none. */
+interface TempSlots {
+  mean: number;
+  hdd: number;
+}
+
+const NO_TEMPS: TempSlots = { mean: -1, hdd: -1 };
+
+/** Less than this many degree days in the range says nothing about the house. */
+const MIN_HDD = 1;
 
 const hasHpCounters = (items: readonly SysItem[]): boolean =>
   !!(
@@ -358,7 +375,8 @@ const pointToBar = (
   gas: boolean,
   period: HistPeriod,
   locale: string,
-  todayLabel: string
+  todayLabel: string,
+  temps: TempSlots = NO_TEMPS
 ): HistBar => {
   const compr = valAt(pt.v, slots.compressor);
   const boost = valAt(pt.v, slots.booster);
@@ -399,7 +417,13 @@ const pointToBar = (
     gap,
     title,
     ymd: pt.t !== 'today' ? pt.d : undefined,
-    excluded: !!pt.x
+    excluded: !!pt.x,
+    tmean: temps.mean >= 0 && !pt.x ? (pt.v?.[temps.mean] ?? undefined) : undefined,
+    hdd: temps.hdd >= 0 ? valAt(pt.v, temps.hdd) : undefined,
+    heatUse: gas
+      ? compr
+      : valAt(pt.v, HIST_SLOTS.heating.compressor) +
+        valAt(pt.v, HIST_SLOTS.heating.booster)
   };
 };
 
@@ -462,6 +486,10 @@ const HistoryChart = ({
   todayLabel,
   hiddenLabel,
   weekCopLabel,
+  perHddLabel,
+  hddHint,
+  outdoorLabel,
+  showTemps,
   onBar
 }: {
   data: EnergyHistory | undefined;
@@ -472,24 +500,37 @@ const HistoryChart = ({
   todayLabel: string;
   hiddenLabel: string;
   weekCopLabel: (cop: string) => string;
+  perHddLabel: (kwh: string) => string;
+  hddHint: string;
+  outdoorLabel: string;
+  /** outdoor row and kWh per degree day (not for hot water) */
+  showTemps: boolean;
   /** tap on a stored day (admin, day view) */
   onBar?: ((b: HistBar) => void) | undefined;
 }) => {
   const points = data?.points ?? [];
+  const counters = data?.counters;
+  const temps: TempSlots = useMemo(
+    () =>
+      showTemps && period !== 'year' && counters
+        ? { mean: counters.indexOf('t_mean'), hdd: counters.indexOf('hdd') }
+        : NO_TEMPS,
+    [showTemps, period, counters]
+  );
 
   const bars: HistBar[] = useMemo(() => {
     if (period === 'year') {
       return yearBarsFromMonths(points, slots, gas);
     }
     const mapped = points.map((pt, idx) =>
-      pointToBar(pt, idx, slots, gas, period, locale, todayLabel)
+      pointToBar(pt, idx, slots, gas, period, locale, todayLabel, temps)
     );
     // day view already limited by API n=; keep a soft cap
     if (period === 'day' && mapped.length > 15) {
       return mapped.slice(-15);
     }
     return mapped;
-  }, [points, slots, gas, period, locale, todayLabel]);
+  }, [points, slots, gas, period, locale, todayLabel, temps]);
 
   // rolling CoP over completed days when viewing days, else over completed months (not Today or the running month)
   const periodCop = useMemo(() => {
@@ -516,6 +557,16 @@ const HistoryChart = ({
     return undefined;
   }, [bars, points, slots, period, gas, locale, todayLabel]);
 
+  // heating energy per degree day over the same completed days (last 7) or months as the CoP
+  const perHdd = useMemo(() => {
+    if (temps.hdd < 0) return undefined;
+    const done = bars.filter((b) => !b.running && !b.excluded);
+    const range = period === 'day' ? done.slice(-7) : done;
+    const hdd = range.reduce((s, b) => s + (b.hdd ?? 0), 0);
+    const use = range.reduce((s, b) => s + (b.heatUse ?? 0), 0);
+    return hdd >= MIN_HDD && use > 0 ? use / hdd : undefined;
+  }, [bars, period, temps]);
+
   const max = Math.max(1, ...bars.map((b) => b.elec + b.env + b.solar));
   const h = 88;
   const gap = 3;
@@ -526,6 +577,7 @@ const HistoryChart = ({
   const width = cols * barW + (cols - 1) * gap;
   const x0 = (cols - n) * (barW + gap);
   const showCops = bars.some((b) => b.cop !== undefined);
+  const showTempRow = bars.some((b) => b.tmean !== undefined);
   // each label is as wide as its bar; the row's left padding is outside the width a % flex-basis refers to
   const colW = `${(barW / (width - x0)) * 100}%`;
   const rowPad = x0 > 0 ? { paddingLeft: `${(x0 / width) * 100}%` } : undefined;
@@ -629,6 +681,35 @@ const HistoryChart = ({
             </span>
           ))}
         </div>
+      )}
+      {showTempRow && (
+        <div className="sys-energy-hist-cops temps" style={rowPad}>
+          {bars.map((b) => (
+            <span
+              key={b.key}
+              style={{ flex: `0 1 ${colW}` }}
+              title={
+                b.tmean !== undefined
+                  ? `${outdoorLabel} ${b.tmean.toLocaleString(locale, { maximumFractionDigits: 1 })} °C`
+                  : ''
+              }
+            >
+              {b.tmean !== undefined
+                ? `${Math.round(b.tmean)}${bars.length > 15 ? '' : '°'}`
+                : ''}
+            </span>
+          ))}
+        </div>
+      )}
+      {perHdd !== undefined && (
+        <p className="sys-energy-hist-summary" title={hddHint}>
+          {perHddLabel(
+            perHdd.toLocaleString(locale, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1
+            })
+          )}
+        </p>
       )}
       {periodCop !== undefined && (
         <p className="sys-energy-hist-summary">
@@ -928,6 +1009,10 @@ export const EnergyCard = ({
                 ? LL.SYS_ENERGY_COP_WEEK(c)
                 : LL.SYS_ENERGY_COP_RANGE(c)
             }
+            perHddLabel={(k) => LL.SYS_ENERGY_PER_HDD(k)}
+            hddHint={LL.SYS_ENERGY_HDD_HINT()}
+            outdoorLabel={LL.SYS_OUTDOOR()}
+            showTemps={active !== 'dhw'}
           />
         ) : (
           <p className="sys-energy-hist-empty">{LL.SYS_ENERGY_HISTORY_EMPTY()}</p>

@@ -1,22 +1,20 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router';
 
+import { readEnergyHistory } from 'api/app';
+
+import { useRequest } from 'alova/client';
 import { StatusDot } from 'components/ui';
 import { useI18nContext } from 'i18n/i18n-react';
-import { usePersistState } from 'utils';
 
 import { activeFaultText } from './Faults';
 import { useFormat } from './ValueRow';
 import { capLabel, findItem } from './model';
 import type { SysItem } from './model';
 
-// Outdoor strip + all-OK line on the Dashboard home page. Today's min/max are kept in this
-// browser for the calendar day (no firmware change); humidity only when a room unit reports it.
+// Outdoor strip + all-OK line on the Dashboard home page. Today's min/max come from the
+// firmware's energy history (sampled since midnight or boot); humidity only when a room unit reports it.
 
-type DayRange = { day: string; min: number; max: number };
-
-const dayKey = (d = new Date()): string =>
-  `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+type DayRange = { min: number; max: number };
 
 const numOf = (item: SysItem | undefined): number | undefined => {
   if (!item) return undefined;
@@ -53,32 +51,25 @@ export const HomeHeader = ({ items }: { items: readonly SysItem[] }) => {
   const humid = humidityItem(items);
   const fault = activeFaultText(items);
 
-  const [range, setRange] = usePersistState<DayRange | null>(
-    null,
-    'outdoor-day-range'
-  );
-
-  useEffect(() => {
-    if (outdoorN === undefined) return;
-    const day = dayKey();
-    if (!range || range.day !== day) {
-      setRange({ day, min: outdoorN, max: outdoorN });
-      return;
-    }
-    if (outdoorN < range.min || outdoorN > range.max) {
-      setRange({
-        day,
-        min: Math.min(range.min, outdoorN),
-        max: Math.max(range.max, outdoorN)
-      });
-    }
-  }, [outdoorN, range, setRange]);
+  const { data: history } = useRequest(() => readEnergyHistory('day', 1), {
+    immediate: !!outdoor
+  });
+  const todayPt = history?.points?.find((p) => p.t === 'today');
+  const iMin = history?.counters?.indexOf('t_min') ?? -1;
+  const iMax = history?.counters?.indexOf('t_max') ?? -1;
+  const lo = iMin >= 0 ? todayPt?.v?.[iMin] : undefined;
+  const hi = iMax >= 0 ? todayPt?.v?.[iMax] : undefined;
+  // the live value can be newer than the last 10-minute sample
+  const range: DayRange | null =
+    typeof lo === 'number' && typeof hi === 'number'
+      ? {
+          min: outdoorN === undefined ? lo : Math.min(lo, outdoorN),
+          max: outdoorN === undefined ? hi : Math.max(hi, outdoorN)
+        }
+      : null;
 
   // a range only says something once the temperature has moved today
-  const today =
-    range && range.day === dayKey() && r1(range.min) !== r1(range.max)
-      ? range
-      : null;
+  const today = range && r1(range.min) !== r1(range.max) ? range : null;
   const show =
     outdoor ||
     humid ||

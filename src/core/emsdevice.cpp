@@ -1888,10 +1888,14 @@ void EMSdevice::dump_devicevalue_info() {
                 Serial.print(-dv.numeric_operator);
             Serial.print(",");
 
+#ifndef NO_EMSESP_FEATURE_MODBUS
             Serial.printf("%d", EMSESP::modbus_->getRegisterOffset(dv)); // modbus offset
             Serial.print(",");
 
             Serial.printf("%d", EMSESP::modbus_->getRegisterCount(dv)); // modbus count
+#else
+            Serial.print("0,0");
+#endif
 
             // /modbus specific infos
 
@@ -1950,6 +1954,39 @@ bool EMSdevice::get_value_centi_kwh(const char * short_name, int8_t tag, uint32_
             kwh = 0;
         }
         centi_kwh = (uint32_t)(kwh * 100.0 + 0.5);
+        return true;
+    }
+    return false;
+}
+
+bool EMSdevice::get_value_deci(const char * short_name, int8_t tag, int16_t & deci) const {
+    for (const auto & dv : devicevalues_) {
+        if (!dv.short_name || strcmp(dv.short_name, short_name) != 0 || (tag >= 0 && dv.tag != tag) || !dv.hasValue()) {
+            continue;
+        }
+        double v = 0;
+        switch (dv.type) {
+        case DeviceValueType::INT8:
+            v = *(int8_t *)(dv.value_p);
+            break;
+        case DeviceValueType::UINT8:
+            v = *(uint8_t *)(dv.value_p);
+            break;
+        case DeviceValueType::INT16:
+            v = *(int16_t *)(dv.value_p);
+            break;
+        case DeviceValueType::UINT16:
+            v = *(uint16_t *)(dv.value_p);
+            break;
+        default:
+            continue;
+        }
+        if (dv.numeric_operator > 0) {
+            v /= dv.numeric_operator;
+        } else if (dv.numeric_operator < 0) {
+            v *= -dv.numeric_operator;
+        }
+        deci = (int16_t)lround(v * 10);
         return true;
     }
     return false;

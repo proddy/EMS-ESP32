@@ -966,6 +966,8 @@ const tr: Translation = {
     'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: 'Derece gün başına {0} kWh', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Isıtma enerjisinin ısıtma derece günlerine bölümü (15,5 °C eksi günlük dış ortalama). Düşük olması iyidir; haftaları veya kışları karşılaştırın.', // draft, please review
   SYS_STARTS: 'Başlatmalar ve çalışma süresi', // draft, please review
   SYS_STARTS_BURNER: 'Brülör', // draft, please review
   SYS_STARTS_TODAY: 'Bugün {0} başlatma', // draft, please review

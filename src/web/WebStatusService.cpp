@@ -294,6 +294,16 @@ void WebStatusService::systemStatus(AsyncWebServerRequest * request) {
 #else
     root["feature_price"] = false;
 #endif
+#ifndef NO_EMSESP_FEATURE_MAIL
+    root["feature_mail"] = true;
+#else
+    root["feature_mail"] = false;
+#endif
+#ifndef NO_EMSESP_FEATURE_MODBUS
+    root["feature_modbus"] = true;
+#else
+    root["feature_modbus"] = false;
+#endif
 
 #ifndef EMSESP_STANDALONE
 

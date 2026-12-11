@@ -24,13 +24,22 @@
 
 #include <vector>
 
+// outdoor mean/min/max and heating degree days; left out on 4 MB boards to save flash
+#ifndef EMSESP_ENERGY_HISTORY_SMALL
+#define EMSESP_ENERGY_HISTORY_OUTDOOR
+#endif
+
 namespace emsesp {
 
-// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~43 KB fixed ring, ~6 KB on 4 MB boards).
+// Midnight snapshots of heat-pump and boiler energy counters on LittleFS (~49 KB fixed ring, ~5.6 KB on 4 MB boards).
 // Values are stored as centi-kWh (0.01 kWh); starts and minutes use the same ×100 scale. Day/month deltas are computed for the API.
 class EnergyHistory {
   public:
-    static constexpr uint8_t N_COUNTERS = 24;
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    static constexpr uint8_t N_COUNTERS = 28;
+#else
+    static constexpr uint8_t N_COUNTERS = 24; // up to COMP_MIN
+#endif
 #ifdef EMSESP_ENERGY_HISTORY_SMALL
     static constexpr uint16_t N_DAYS   = 32;
     static constexpr uint16_t N_MONTHS = 24;
@@ -43,6 +52,8 @@ class EnergyHistory {
     static constexpr uint32_t     MISSING    = 0xFFFFFFFF; // counter not reported when sampled
     static constexpr uint32_t     EXCLUDED   = 0x80000000; // top bit of a day's ymd: hidden by the user (dates need 25 bits)
     static constexpr const char * FILE_PATH  = "/energy_history.bin";
+    static constexpr uint32_t     TEMP_ZERO  = 10000; // stored outdoor temperature = 0.1 °C + TEMP_ZERO, so MISSING stays free
+    static constexpr int16_t      HDD_BASE   = 155;   // heating degree day base, 0.1 °C
 
     // counter slots (fixed order for the file format)
     enum Slot : uint8_t {
@@ -69,7 +80,11 @@ class EnergyHistory {
         HEAT_STARTS,
         HEAT_MIN,
         COMP_STARTS,
-        COMP_MIN
+        COMP_MIN,
+        HDD,    // cumulative heating degree days (0.01 K·day), a counter like the others; first slot not read from a device
+        T_MEAN, // outdoor temperature of the day (or month) itself, not a delta
+        T_MIN,
+        T_MAX
     };
 
     static void start(); // call once after LittleFS is mounted
@@ -108,6 +123,13 @@ class EnergyHistory {
     static bool month_gap(uint32_t prev, uint32_t cur);
     // a stored sample of a file with old_n counters, with the newer slots set to MISSING
     static void widen_sample(const uint8_t * raw, uint8_t old_n, Sample & out);
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    // mean of the day means, lowest and highest outdoor temperature of the stored days in month ym (YYYYMM),
+    // plus extra_n samples summing to extra_sum (today); false when there is nothing
+    static bool month_temps(uint32_t ym, Sample & out, int32_t extra_sum = 0, uint16_t extra_n = 0, int16_t extra_min = 0, int16_t extra_max = 0);
+    // add an outdoor temperature reading (0.1 °C) to today's running mean, min and max
+    static void add_outdoor(int16_t deci);
+#endif
 
 #if defined(EMSESP_TEST)
     // replace the history with these day and month samples, oldest first (RAM rings in standalone)
@@ -135,6 +157,10 @@ class EnergyHistory {
     static bool     write_month(uint16_t index, const Sample & s);
     static bool     read_month(uint16_t index, Sample & s);
     static bool     read_counters(Sample & out, const Sample * fallback = nullptr);
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    static void sample_outdoor();
+    static void fill_outdoor(Sample & s, const Sample * prev, bool day_end); // day_end: close the day; else live so far
+#endif
     static bool     clock_ok(); // true when local time looks set (year >= 2020)
     static uint32_t ymd_today();
     static uint32_t ymd_yesterday();

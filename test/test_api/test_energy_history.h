@@ -189,6 +189,88 @@ void energy_history_widen_starts_test() {
     TEST_ASSERT_EQUAL_INT(2, seen);
 }
 
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+static void eh_temps(EnergyHistory::Sample & s, int16_t mean, int16_t lo, int16_t hi, uint32_t hdd) {
+    s.c[EnergyHistory::T_MEAN] = EnergyHistory::TEMP_ZERO + mean;
+    s.c[EnergyHistory::T_MIN]  = EnergyHistory::TEMP_ZERO + lo;
+    s.c[EnergyHistory::T_MAX]  = EnergyHistory::TEMP_ZERO + hi;
+    s.c[EnergyHistory::HDD]    = hdd;
+}
+
+// day bars carry the day's own outdoor temperatures (negative ones too) and the degree days as a difference;
+// a day without readings sends null, and degree days missing in the older sample give no spike
+void energy_history_outdoor_test() {
+    EnergyHistory::Sample d1 = eh_sample(20261201, 100);
+    EnergyHistory::Sample d2 = eh_sample(20261202, 200);
+    EnergyHistory::Sample d3 = eh_sample(20261203, 300);
+    EnergyHistory::Sample d4 = eh_sample(20261204, 400);
+    eh_temps(d2, -25, -61, 12, 5000);   // HDD missing in d1 (older file)
+    eh_temps(d3, 35, -10, 80, 6200);    // 12.0 K·day
+    eh_temps(d4, 160, 120, 210, 6200);  // above the base: no degree days
+    d4.c[EnergyHistory::T_MEAN] = EnergyHistory::MISSING; // no readings that day
+    d4.c[EnergyHistory::T_MIN]  = EnergyHistory::MISSING;
+    d4.c[EnergyHistory::T_MAX]  = EnergyHistory::MISSING;
+    const EnergyHistory::Sample days[] = {d1, d2, d3, d4};
+    EnergyHistory::test_set(days, 4, nullptr, 0);
+    JsonDocument doc;
+    JsonObject   out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "day");
+    int       seen   = 0;
+    JsonArray points = out["points"];
+    for (JsonObject pt : points) {
+        if (pt["t"].is<const char *>()) {
+            continue;
+        }
+        JsonArray      v = pt["v"];
+        const uint32_t d = pt["d"];
+        if (d == 20261202) {
+            seen++;
+            TEST_ASSERT_TRUE(v[(size_t)EnergyHistory::HDD].as<double>() == 0);
+            TEST_ASSERT_FLOAT_WITHIN(0.001f, -2.5f, v[(size_t)EnergyHistory::T_MEAN].as<float>());
+            TEST_ASSERT_FLOAT_WITHIN(0.001f, -6.1f, v[(size_t)EnergyHistory::T_MIN].as<float>());
+            TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.2f, v[(size_t)EnergyHistory::T_MAX].as<float>());
+        } else if (d == 20261203) {
+            seen++;
+            TEST_ASSERT_FLOAT_WITHIN(0.001f, 12.0f, v[(size_t)EnergyHistory::HDD].as<float>());
+            TEST_ASSERT_FLOAT_WITHIN(0.001f, 3.5f, v[(size_t)EnergyHistory::T_MEAN].as<float>());
+        } else if (d == 20261204) {
+            seen++;
+            TEST_ASSERT_TRUE(v[(size_t)EnergyHistory::HDD].as<double>() == 0);
+            TEST_ASSERT_TRUE(v[(size_t)EnergyHistory::T_MEAN].isNull());
+        }
+    }
+    TEST_ASSERT_EQUAL_INT(3, seen);
+}
+
+// a month's outdoor temperatures: mean of the day means, lowest min, highest max; days of other months
+// and days without readings are left out, and today can be added as one more day
+void energy_history_month_temps_test() {
+    EnergyHistory::Sample d0 = eh_sample(20261130, 100);
+    EnergyHistory::Sample d1 = eh_sample(20261201, 200);
+    EnergyHistory::Sample d2 = eh_sample(20261202, 300);
+    EnergyHistory::Sample d3 = eh_sample(20261203, 400);
+    eh_temps(d0, -100, -150, -50, 0);
+    eh_temps(d1, 20, -30, 60, 0);
+    eh_temps(d2, 40, 10, 90, 0);
+    const EnergyHistory::Sample days[] = {d0, d1, d2, d3};
+    EnergyHistory::test_set(days, 4, nullptr, 0);
+
+    EnergyHistory::Sample m{};
+    TEST_ASSERT_TRUE(EnergyHistory::month_temps(202612, m));
+    TEST_ASSERT_EQUAL_INT32(30, (int32_t)m.c[EnergyHistory::T_MEAN] - (int32_t)EnergyHistory::TEMP_ZERO);
+    TEST_ASSERT_EQUAL_INT32(-30, (int32_t)m.c[EnergyHistory::T_MIN] - (int32_t)EnergyHistory::TEMP_ZERO);
+    TEST_ASSERT_EQUAL_INT32(90, (int32_t)m.c[EnergyHistory::T_MAX] - (int32_t)EnergyHistory::TEMP_ZERO);
+
+    TEST_ASSERT_TRUE(EnergyHistory::month_temps(202612, m, -60, 1, -80, -20));
+    TEST_ASSERT_EQUAL_INT32(0, (int32_t)m.c[EnergyHistory::T_MEAN] - (int32_t)EnergyHistory::TEMP_ZERO);
+    TEST_ASSERT_EQUAL_INT32(-80, (int32_t)m.c[EnergyHistory::T_MIN] - (int32_t)EnergyHistory::TEMP_ZERO);
+
+    TEST_ASSERT_FALSE(EnergyHistory::month_temps(202610, m));
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, m.c[EnergyHistory::T_MEAN]);
+}
+
+#endif
+
 // hiding a day zeroes its bar, leaves the next day alone and takes it out of its month; showing it again undoes both
 void energy_history_exclude_test() {
     // a counter reset on 28 Nov shows as an 11 kWh spike
@@ -349,6 +431,10 @@ void run_energy_history_tests() {
     RUN_TEST(energy_history_gap_bar_test);
     RUN_TEST(energy_history_widen_test);
     RUN_TEST(energy_history_widen_starts_test);
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    RUN_TEST(energy_history_outdoor_test);
+    RUN_TEST(energy_history_month_temps_test);
+#endif
     RUN_TEST(energy_history_exclude_test);
     RUN_TEST(energy_history_running_month_test);
     RUN_TEST(energy_history_first_month_test);

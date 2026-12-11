@@ -959,6 +959,8 @@ const sv: Translation = {
     'Historiken startar när klockan är inställd och de första energimätarna har rapporterats.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagars COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period-COP {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh per graddag', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Värmeenergi delad med graddagar (15,5 °C minus dygnsmedel ute). Lägre är bättre; jämför veckor eller vintrar.', // draft, please review
   SYS_STARTS: 'Starter och drifttid', // draft, please review
   SYS_STARTS_BURNER: 'Brännare', // draft, please review
   SYS_STARTS_TODAY: '{0} starter i dag', // draft, please review

@@ -972,6 +972,8 @@ const hu: Translation = {
     'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh fokonként naponta', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Fűtési energia osztva a fűtési foknapokkal (15,5 °C mínusz a napi külső átlag). Az alacsonyabb jobb; hasonlítsd össze a heteket vagy teleket.', // draft, please review
   SYS_STARTS: 'Indítások és üzemidő', // draft, please review
   SYS_STARTS_BURNER: 'Égő', // draft, please review
   SYS_STARTS_TODAY: 'Ma {0} indítás', // draft, please review

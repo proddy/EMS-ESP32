@@ -1,12 +1,12 @@
 # Energy history
 
-EMS-ESP stores the energy counters of the heating system once a day, at local midnight, so it can show day, month and year bars on the Dashboard's Energy Use card, and starts and run time on the Starts & Run Time card. This page describes the data and how to read and change it through the API.
+EMS-ESP stores the energy counters of the heating system once a day, at local midnight, so it can show day, month and year bars on the Dashboard's Energy Use card, starts and run time on the Starts & Run Time card, and the day's outdoor temperature. This page describes the data and how to read and change it through the API.
 
 ## What is stored
 
-The history is a fixed-size file on the gateway (`/energy_history.bin`, about 43 KB) with up to 366 days and 60 months. Boards with 4 MB flash have a 64 KB filesystem and keep 32 days and 24 months (about 6 KB); a file with other sizes, for example after moving a file between boards, is recreated. It needs the clock to be set (NTP or the thermostat), and is only created once one of the counters below has a value. If none is found, the log says once "No energy counters found, history idle".
+The history is a fixed-size file on the gateway (`/energy_history.bin`, about 49 KB) with up to 366 days and 60 months. Boards with 4 MB flash have a 64 KB filesystem and keep 32 days and 24 months (about 5.6 KB) and no outdoor temperatures, to save flash; a file with other sizes, for example after moving a file between boards, is recreated. It needs the clock to be set (NTP or the thermostat), and is only created once one of the counters below has a value. If none is found, the log says once "No energy counters found, history idle".
 
-Each day stores the cumulative value of 24 counters (in 0.01 kWh; starts and minutes use the same 0.01 steps, so they come out as whole numbers). A bar is the difference between two stored days, so the history keeps working when the gateway is off for a while: the bar after a gap covers all missed days and is marked with `g`.
+Each day stores the cumulative value of 25 counters (in 0.01 kWh; starts, minutes and degree days use the same 0.01 steps), plus the day's outdoor mean, minimum and maximum. A bar is the difference between two stored days, so the history keeps working when the gateway is off for a while: the bar after a gap covers all missed days and is marked with `g`.
 
 The first reading is stored right away as the end of the day before, so Today keeps counting across a restart, and the first day bar covers the part of the day after the history started. A month is stored at the first midnight of the next month. Until then the month view shows the running month, from the last stored month (or the start of the history) to the live counters.
 
@@ -36,12 +36,22 @@ The first reading is stored right away as the end of the day before, so Today ke
 | `heat_min` | boiler `heatworkmin` | burner minutes for heating |
 | `comp_starts` | boiler `totalcompstarts` | heat pump module: `heatingstarts` + `dhw/startshp` |
 | `comp_min` | boiler `uptimecompheating` + `dhw/uptimecomp` + `uptimecompcooling` + `uptimecomppool` | compressor minutes; a heat pump module has none |
+| `hdd` | from `t_mean` | heating degree days: 15.5 °C minus the day's mean, 0 on warmer days; Today counts the part of the day so far |
+| `t_mean` | boiler `outdoortemp`, else thermostat `dampedoutdoortemp`, else boiler `hptl2` | outdoor mean in °C, from a reading every 10 minutes; for a month the mean of its days |
+| `t_min` | as above | lowest reading of the day (or month) |
+| `t_max` | as above | highest reading of the day (or month) |
 
 The heat pump module counters are only used when the boiler doesn't have that counter itself. A file from an older version with fewer counters is upgraded in place on the first boot; the new slots start empty. A counter that wasn't reported when a day was stored has no value for that day, instead of a spike of its lifetime total.
 
 ## Starts and short cycling
 
 The Starts & Run Time card shows the starts per day or month for the burner (gas boilers, split into heating and hot water) or the compressor (heat pumps), with the average run length in minutes below each bar: minutes divided by starts. A bar is amber when the average run is under 5 minutes for a burner or 10 minutes for a compressor, and there were at least 3 starts per day, so a single hot water top-up isn't flagged. Many short runs (short cycling) wear the burner or compressor and usually mean the heat output is too high for the demand. A hybrid with a gas boiler and a heat pump module can switch between both. A heat pump module only reports starts, so it has no average run length.
+
+## Outdoor temperature and degree days
+
+Not on boards with 4 MB flash. The gateway reads the outdoor temperature every 10 minutes and keeps the day's mean, minimum and maximum, which are stored at midnight. After a restart the day starts again from the first reading. The Energy Use card shows the mean below each day or month bar, and the Dashboard's outdoor temperature shows today's range.
+
+Heating degree days say how cold it was: a day with a mean of 5 °C has 10.5 degree days (base 15.5 °C), a day of 16 °C or warmer has none. The Energy Use card divides the heating energy (gas for heating, or heat pump electricity for heating) by the degree days of the last 7 days, or of the months shown, to give kWh per degree day. That number stays about the same in mild and cold weeks, so it shows whether the house or the heating got better or worse, for example after new insulation or a change of the heating curve. It isn't shown in the Hot Water tab, or below 1 degree day.
 
 ## Reading the history
 
@@ -81,7 +91,7 @@ The Web UI reads the same data from `GET /rest/energyHistory?period=day|month|ye
 | `days`, `months` | how many days and months are stored |
 | `points[].d` | end date of the bar (`YYYYMMDD`, local time); for months the last day of that month |
 | `points[].p` | date of the previous stored sample, where the bar starts |
-| `points[].v` | kWh per slot for that bar; starts and minutes for the last six slots |
+| `points[].v` | kWh per slot for that bar; starts and minutes for the six slots after `meter_dhw`, then degree days and the outdoor mean, minimum and maximum in °C (`null` without readings) |
 | `points[].cop` | supplied heat divided by compressor and booster electricity, when there was electricity use |
 | `points[].g` | the bar covers more than one day (days were missed), or a month bar isn't exactly one calendar month |
 | `points[].s` | month bar that starts mid-month, because the history started then (month view only) |

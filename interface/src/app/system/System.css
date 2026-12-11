@@ -516,6 +516,11 @@
   color: var(--text-2);
   font-weight: 500;
 }
+/* outdoor mean under the energy bars */
+.sys-energy-hist-cops.temps {
+  color: var(--text-3);
+  font-weight: 400;
+}
 /* starts card: average run under the short-cycling threshold */
 .sys-energy-hist-cops span.short {
   color: var(--warning);

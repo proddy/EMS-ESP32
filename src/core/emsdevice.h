@@ -308,6 +308,8 @@ class EMSdevice {
     void        get_value_json(JsonObject output, DeviceValue & dv);
     // energy history: value in centi-kWh (0.01 kWh), applying the entity's numeric operator
     bool        get_value_centi_kwh(const char * short_name, int8_t tag, uint32_t & centi_kwh) const;
+    // energy history: signed value in tenths (e.g. 0.1 °C), applying the entity's numeric operator
+    bool get_value_deci(const char * short_name, int8_t tag, int16_t & deci) const;
     std::string get_metrics_prometheus(const int8_t tag = -1);
     void        get_dv_info(JsonObject json);
 

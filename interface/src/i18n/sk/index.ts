@@ -966,6 +966,8 @@ const sk: Translation = {
     'História sa začne, keď sú nastavené hodiny a sú hlásené prvé počítadlá energie.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dňové COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP obdobia {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh na dennostupeň', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Energia na kúrenie delená dennostupňami (15,5 °C mínus denný priemer vonku). Nižšie je lepšie; porovnajte týždne alebo zimy.', // draft, please review
   SYS_STARTS: 'Štarty a doba chodu', // draft, please review
   SYS_STARTS_BURNER: 'Horák', // draft, please review
   SYS_STARTS_TODAY: '{0} štartov dnes', // draft, please review

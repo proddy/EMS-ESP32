@@ -946,6 +946,8 @@ const en: BaseTranslation = {
     'History starts once the clock is set and the first energy counters are reported.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-day COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period COP {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh per degree day', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Heating energy divided by heating degree days (15.5 °C minus the daily outdoor mean). Lower is better; compare it between weeks or winters.', // draft, please review
   SYS_STARTS: 'Starts & Run Time', // draft, please review
   SYS_STARTS_BURNER: 'Burner', // draft, please review
   SYS_STARTS_TODAY: '{0} starts today', // draft, please review

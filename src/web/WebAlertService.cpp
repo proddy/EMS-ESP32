@@ -269,7 +269,11 @@ std::string WebAlertService::build_message_(const AlertItem & alert, bool trigge
 }
 
 void WebAlertService::send_email_(const std::string & message) {
+#ifndef NO_EMSESP_FEATURE_MAIL
     EMSESP::system_.command_sendmail(message.c_str(), 0);
+#else
+    (void)message;
+#endif
 }
 
 void WebAlertService::send_mqtt_message_(const std::string & message) {
@@ -560,10 +564,12 @@ bool WebAlertService::testChannel(const char * channel) {
     }
 
     const char * msg = "EMS-ESP alert test";
+#ifndef NO_EMSESP_FEATURE_MAIL
     if (!strcmp(channel, "email")) {
         send_email_(msg);
         return true;
     }
+#endif
     if (!strcmp(channel, "mqtt_message")) {
         send_mqtt_message_(msg);
         return true;

@@ -84,7 +84,23 @@ static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "heatworkmin"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "totalcompstarts"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""}, // comp_min (summed below)
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    // outdoor temperature slots are filled by fill_outdoor()
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""},
+#endif
 };
+
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+// outdoor temperature in order of preference; the damped value is smoothed, so its min/max are narrower
+static const CounterSrc OUTDOOR_SRC[] = {
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "outdoortemp"},
+    {EMSdevice::DeviceType::THERMOSTAT, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "dampedoutdoortemp"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "hptl2"},
+};
+#endif
 
 // compressor minutes have no total counter: heating + hot water + cooling + pool
 static const CounterSrc COMP_MIN_SRC[] = {
@@ -143,6 +159,12 @@ static const char * const SLOT_ID[EnergyHistory::N_COUNTERS] = {
     "heat_min",
     "comp_starts",
     "comp_min",
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    "hdd",
+    "t_mean",
+    "t_min",
+    "t_max",
+#endif
 };
 
 static constexpr uint32_t RETRY_SEC       = 300; // look for counters again while there is no baseline
@@ -152,6 +174,16 @@ static bool               idle_logged_    = false;
 static bool               create_logged_  = false;
 static bool               upgrade_failed_ = false; // keep the old file untouched until the next boot or a reset
 static uint32_t           nrg_day_cap_    = 0;     // max centi-kWh per day for nrgheat/nrg (nominal power × 24 h), 0 = unknown
+
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+// today's outdoor temperature readings (0.1 °C), in RAM only: a restart starts the day's mean, min and max again
+static constexpr uint32_t OUTDOOR_SEC       = 600;
+static uint32_t           last_outdoor_sec_ = 0;
+static int32_t            t_sum_            = 0;
+static uint16_t           t_n_              = 0;
+static int16_t            t_min_            = 0;
+static int16_t            t_max_            = 0;
+#endif
 
 static uint32_t ymd_of(uint32_t ymd) {
     return ymd & ~EnergyHistory::EXCLUDED;
@@ -217,8 +249,19 @@ void EnergyHistory::loop() {
         // local date rolled over → close the previous day
         take_snapshot(true);
         last_mday_ = tm_->tm_mday;
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+        t_sum_ = 0;
+        t_n_   = 0;
+#endif
         return;
     }
+
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    if (last_outdoor_sec_ == 0 || now_sec - last_outdoor_sec_ >= OUTDOOR_SEC) {
+        last_outdoor_sec_ = now_sec;
+        sample_outdoor();
+    }
+#endif
 
     // devices may not be known yet at boot, so keep looking for counters until there is a baseline
     if (header_.has_baseline == 0 && now_sec - last_retry_sec_ >= RETRY_SEC) {
@@ -471,7 +514,7 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
         }
     }
     bool any = false;
-    for (uint8_t i = 0; i < N_COUNTERS; i++) {
+    for (uint8_t i = 0; i < HDD; i++) {
         if (i == COMP_MIN) {
             if (sum_counters(COMP_MIN_SRC, sizeof(COMP_MIN_SRC) / sizeof(COMP_MIN_SRC[0]), out.c[i])) {
                 any = true;
@@ -559,6 +602,106 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
     return any || (fallback != nullptr);
 }
 
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+void EnergyHistory::sample_outdoor() {
+    for (const auto & src : OUTDOOR_SRC) {
+        for (const auto & emsdevice : EMSESP::emsdevices) {
+            int16_t deci = 0;
+            if (emsdevice && emsdevice->device_type() == src.device_type && emsdevice->get_value_deci(src.short_name, src.tag, deci) && deci >= -500
+                && deci <= 600) {
+                add_outdoor(deci);
+                return;
+            }
+        }
+    }
+}
+
+void EnergyHistory::add_outdoor(int16_t deci) {
+    if (t_n_ == 0) {
+        t_sum_ = 0;
+        t_min_ = deci;
+        t_max_ = deci;
+    } else if (t_n_ == UINT16_MAX) {
+        return;
+    }
+    t_sum_ += deci;
+    t_n_++;
+    t_min_ = deci < t_min_ ? deci : t_min_;
+    t_max_ = deci > t_max_ ? deci : t_max_;
+}
+
+// degree days continue from prev; the temperatures are today's own, MISSING without readings
+void EnergyHistory::fill_outdoor(Sample & s, const Sample * prev, bool day_end) {
+    const uint32_t prev_hdd = (prev && prev->c[HDD] != MISSING) ? prev->c[HDD] : 0;
+    s.c[HDD]                = prev_hdd;
+    s.c[T_MEAN]             = MISSING;
+    s.c[T_MIN]              = MISSING;
+    s.c[T_MAX]              = MISSING;
+    if (t_n_ == 0) {
+        return;
+    }
+    const int16_t mean = (int16_t)lround((double)t_sum_ / t_n_);
+    uint32_t      hdd  = mean < HDD_BASE ? (uint32_t)(HDD_BASE - mean) * 10 : 0; // 0.1 K → 0.01 K·day
+    if (!day_end) {
+        // the part of the day so far
+        time_t now = time(nullptr);
+        tm *   tm_ = localtime(&now);
+        hdd        = tm_ ? hdd * (uint32_t)(tm_->tm_hour * 60 + tm_->tm_min) / 1440 : 0;
+    }
+    s.c[HDD]    = prev_hdd + hdd;
+    s.c[T_MEAN] = TEMP_ZERO + mean;
+    s.c[T_MIN]  = TEMP_ZERO + t_min_;
+    s.c[T_MAX]  = TEMP_ZERO + t_max_;
+}
+
+bool EnergyHistory::month_temps(uint32_t ym, Sample & out, int32_t extra_sum, uint16_t extra_n, int16_t extra_min, int16_t extra_max) {
+    int32_t  sum = extra_sum;
+    uint16_t n   = extra_n;
+    int32_t  lo  = extra_n ? extra_min : INT32_MAX;
+    int32_t  hi  = extra_n ? extra_max : INT32_MIN;
+#ifndef EMSESP_STANDALONE
+    File f = LittleFS.open(FILE_PATH, "r");
+#endif
+    for (uint16_t k = 1; k <= header_.day_count; k++) {
+        const uint16_t idx = (header_.day_head + N_DAYS - k) % N_DAYS;
+        Sample         s;
+#ifndef EMSESP_STANDALONE
+        if (!f || !f.seek(DAY_OFF + idx * SAMPLE_SIZE) || f.read((uint8_t *)&s, SAMPLE_SIZE) != SAMPLE_SIZE) {
+            break;
+        }
+#else
+        s = day_ring_[idx];
+#endif
+        const uint32_t s_ym = ymd_of(s.ymd) / 100u;
+        if (s_ym < ym) {
+            break; // newest first, so the rest is older
+        }
+        if (s_ym != ym || s.c[T_MEAN] == MISSING) {
+            continue;
+        }
+        sum += (int32_t)s.c[T_MEAN] - (int32_t)TEMP_ZERO;
+        n++;
+        lo = std::min(lo, (int32_t)s.c[T_MIN] - (int32_t)TEMP_ZERO);
+        hi = std::max(hi, (int32_t)s.c[T_MAX] - (int32_t)TEMP_ZERO);
+    }
+#ifndef EMSESP_STANDALONE
+    if (f) {
+        f.close();
+    }
+#endif
+    out.c[T_MEAN] = MISSING;
+    out.c[T_MIN]  = MISSING;
+    out.c[T_MAX]  = MISSING;
+    if (n == 0) {
+        return false;
+    }
+    out.c[T_MEAN] = (uint32_t)((int32_t)TEMP_ZERO + (int32_t)lround((double)sum / n));
+    out.c[T_MIN]  = (uint32_t)((int32_t)TEMP_ZERO + lo);
+    out.c[T_MAX]  = (uint32_t)((int32_t)TEMP_ZERO + hi);
+    return true;
+}
+#endif
+
 bool EnergyHistory::clock_ok() {
     time_t now = time(nullptr);
     tm *   tm_ = localtime(&now);
@@ -616,6 +759,18 @@ void EnergyHistory::take_snapshot(bool from_midnight) {
         }
         return;
     }
+
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    // at midnight the day's outdoor temperatures and degree days close the day; a baseline has none of its own
+    if (from_midnight) {
+        fill_outdoor(now, fallback, true);
+    } else {
+        now.c[HDD]    = (fallback && fallback->c[HDD] != MISSING) ? fallback->c[HDD] : 0;
+        now.c[T_MEAN] = MISSING;
+        now.c[T_MIN]  = MISSING;
+        now.c[T_MAX]  = MISSING;
+    }
+#endif
 
     if (!from_midnight || header_.has_baseline == 0) {
         // baseline only (first run or forced) - no day bar
@@ -684,9 +839,12 @@ void EnergyHistory::maybe_rollup_month(uint32_t completed_ymd, const Sample & en
     if (today_ym == completed_ym) {
         return;
     }
-    // local midnight crossed into a new month: store end-of-previous-month cumulative
+    // local midnight crossed into a new month: store end-of-previous-month cumulative, with the month's outdoor temperatures
     Sample stored = end_of_day;
     stored.ymd    = completed_ymd; // last calendar day of the month that just ended
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    month_temps(completed_ym, stored);
+#endif
     if (!write_month(header_.month_head, stored)) {
         return;
     }
@@ -785,6 +943,17 @@ void EnergyHistory::emit_values(JsonObject pt, const Sample & older, const Sampl
     uint32_t  cons = 0;
     uint32_t  supp = 0;
     for (uint8_t i = 0; i < N_COUNTERS; i++) {
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+        if (i >= T_MEAN) {
+            // the period's own outdoor temperature, not a difference
+            if (newer.c[i] == MISSING) {
+                vals.add(nullptr);
+            } else {
+                vals.add(((int32_t)newer.c[i] - (int32_t)TEMP_ZERO) / 10.0);
+            }
+            continue;
+        }
+#endif
         uint32_t d = delta_centi(newer.c[i], older.c[i]);
         if (minus) {
             d = d > minus[i] ? d - minus[i] : 0;
@@ -976,6 +1145,9 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
         if (!(header_.has_baseline && read_counters(now, &baseline_))) {
             return;
         }
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+        fill_outdoor(now, &baseline_, false);
+#endif
         JsonObject pt        = points.add<JsonObject>();
         pt["t"]              = "today";
         const uint32_t today = ymd_today();
@@ -1090,6 +1262,12 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
         Sample         now{};
         const uint32_t today = ymd_today();
         if (start && today && ymd_of(start->ymd) < today && header_.has_baseline && read_counters(now, &baseline_)) {
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+            fill_outdoor(now, &baseline_, false);
+            // today counts as one day of the month, with its mean so far
+            const int32_t today_mean = t_n_ ? (int32_t)lround((double)t_sum_ / t_n_) : 0;
+            month_temps(today / 100u, now, today_mean, t_n_ ? 1 : 0, t_min_, t_max_);
+#endif
             now.ymd       = today;
             JsonObject pt = emit_month(*start, now, header_.month_count);
             pt["t"]       = "month";

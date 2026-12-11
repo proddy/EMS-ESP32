@@ -969,6 +969,8 @@ const it: Translation = {
     "La cronologia inizia quando l'orologio è impostato e vengono letti i primi contatori di energia.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP su 7 giorni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP del periodo {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh per grado giorno', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Energia di riscaldamento divisa per i gradi giorno (15,5 °C meno la media esterna del giorno). Più basso è meglio; confronta settimane o inverni.', // draft, please review
   SYS_STARTS: 'Avvii e tempo di funzionamento', // draft, please review
   SYS_STARTS_BURNER: 'Bruciatore', // draft, please review
   SYS_STARTS_TODAY: '{0} avvii oggi', // draft, please review

@@ -82,7 +82,7 @@ interface Bar {
   dim: boolean;
 }
 
-const at = (v: number[], idx: number): number =>
+const at = (v: readonly (number | null)[], idx: number): number =>
   idx >= 0 && typeof v[idx] === 'number' && Number.isFinite(v[idx]) ? v[idx] : 0;
 
 /** Day of the month or short month name; Today keeps its date so it fits a narrow column. */

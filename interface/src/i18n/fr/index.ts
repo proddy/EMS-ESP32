@@ -980,6 +980,8 @@ const fr: Translation = {
     "L'historique commence dès que l'horloge est réglée et que les premiers compteurs d'énergie sont lus.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP sur 7 jours {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP de la période {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh par degré-jour', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Énergie de chauffage divisée par les degrés-jours (15,5 °C moins la moyenne extérieure du jour). Plus bas est mieux ; comparez semaines ou hivers.', // draft, please review
   SYS_STARTS: 'Démarrages et durée', // draft, please review
   SYS_STARTS_BURNER: 'Brûleur', // draft, please review
   SYS_STARTS_TODAY: '{0} démarrages aujourd\'hui', // draft, please review

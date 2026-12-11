@@ -982,6 +982,8 @@ const pl: Translation = {
     'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP za okres {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '{0} kWh na stopniodzień', // draft, please review
+  SYS_ENERGY_HDD_HINT: 'Energia grzewcza podzielona przez stopniodni (15,5 °C minus średnia dobowa temperatura zewnętrzna). Mniej znaczy lepiej; porównuj tygodnie lub zimy.', // draft, please review
   SYS_STARTS: 'Starty i czas pracy', // draft, please review
   SYS_STARTS_BURNER: 'Palnik', // draft, please review
   SYS_STARTS_TODAY: '{0} startów dziś', // draft, please review

@@ -227,7 +227,7 @@ export interface EnergyHistoryPoint {
   s?: boolean;
   /** day hidden by an admin (values are 0) */
   x?: boolean;
-  v: number[];
+  v: (number | null)[];
   cop?: number;
 }
 export interface EnergyHistory {

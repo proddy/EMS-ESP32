@@ -911,6 +911,8 @@ const zh: Translation = {
   SYS_ENERGY_HISTORY_EMPTY: '时钟设置完成并读取到第一批能耗计数器后开始记录历史。', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 日能效比 {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: '时段能效比 {0}', // draft, please review
+  SYS_ENERGY_PER_HDD: '每度日 {0} kWh', // draft, please review
+  SYS_ENERGY_HDD_HINT: '供暖能耗除以采暖度日数（15.5 °C 减去室外日平均温度）。越低越好；可比较不同周或冬季。', // draft, please review
   SYS_STARTS: '启动次数与运行时间', // draft, please review
   SYS_STARTS_BURNER: '燃烧器', // draft, please review
   SYS_STARTS_TODAY: '今天启动 {0} 次', // draft, please review
