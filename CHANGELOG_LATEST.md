@@ -142,6 +142,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- Web UI opens faster on return visits: the browser keeps the script, style and image files until the next firmware update instead of checking them with the gateway on every page load
 - System Log buffer: when full, the oldest notice, info or debug line is dropped first, so errors and warnings stay longer and the Status overview counts match what the log shows
 - Devices page and `show devices`: a device that reports no brand (most thermostats, mixers and modules) shows the boiler's brand. The API, MQTT, fault code packs and Customizations still use the device's own brand [#2482](https://github.com/emsesp/EMS-ESP32/discussions/2482)
 - `thermostat/hc*/remotetemp` is a stateful temperature number (Home Assistant gets state and command topics); `-1` turns remote room-temperature emulation off
