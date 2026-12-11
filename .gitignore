@@ -88,3 +88,4 @@ mklittlefs
 AGENTS.md
 interface/REDESIGN.md
 docs/tmp/
+scripts/update_demo.sh
