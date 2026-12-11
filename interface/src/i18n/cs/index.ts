@@ -961,6 +961,17 @@ const cs: Translation = {
     'Historie začne, jakmile jsou nastaveny hodiny a jsou hlášeny první počítadla energie.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7denní COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP období {0}', // draft, please review
+  SYS_STARTS: 'Starty a doba chodu', // draft, please review
+  SYS_STARTS_BURNER: 'Hořák', // draft, please review
+  SYS_STARTS_TODAY: '{0} startů dnes', // draft, please review
+  SYS_STARTS_WEEK: '7 dní: {0} startů, průměrný chod {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} startů, průměrný chod {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 dní: {0} startů', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} startů', // draft, please review
+  SYS_STARTS_EMPTY: 'Historie začne, jakmile jsou nastavené hodiny a přijdou první počítadla startů.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} startů', // draft, please review
+  SYS_STARTS_AVG: 'Průměrný chod {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Spodní řádek: průměrný chod v minutách. Oranžová znamená pod {0} min (krátké cykly).', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Topí dle potřeby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovost', // draft, please review

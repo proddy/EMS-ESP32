@@ -959,6 +959,17 @@ const sv: Translation = {
     'Historiken startar när klockan är inställd och de första energimätarna har rapporterats.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagars COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period-COP {0}', // draft, please review
+  SYS_STARTS: 'Starter och drifttid', // draft, please review
+  SYS_STARTS_BURNER: 'Brännare', // draft, please review
+  SYS_STARTS_TODAY: '{0} starter i dag', // draft, please review
+  SYS_STARTS_WEEK: '7 dagar: {0} starter, snittdrifttid {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} starter, snittdrifttid {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 dagar: {0} starter', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} starter', // draft, please review
+  SYS_STARTS_EMPTY: 'Historiken börjar när klockan är ställd och de första startmätarna rapporteras.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} starter', // draft, please review
+  SYS_STARTS_AVG: 'Snittdrifttid {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Nedre raden: snittdrifttid i minuter. Orange betyder under {0} min (korta cykler).', // draft, please review
   SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
   SYS_HP_MODE_HEAT: 'Värmer vid behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

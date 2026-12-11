@@ -77,6 +77,27 @@ static const CounterSrc SOURCES[EnergyHistory::N_COUNTERS] = {
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "nrg"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "meterheat"},
     {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "meter"},
+    // starts and run minutes: burner (gas), heating only, compressor (heat pump)
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "burnstarts"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "burnworkmin"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "heatstarts"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "heatworkmin"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "totalcompstarts"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, ""}, // comp_min (summed below)
+};
+
+// compressor minutes have no total counter: heating + hot water + cooling + pool
+static const CounterSrc COMP_MIN_SRC[] = {
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "uptimecompheating"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DHW1, "uptimecomp"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "uptimecompcooling"},
+    {EMSdevice::DeviceType::BOILER, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "uptimecomppool"},
+};
+
+// a heat pump module has no total compressor starts: heating + hot water (and no run time)
+static const CounterSrc HP_STARTS_SRC[] = {
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "heatingstarts"},
+    {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DHW1, "startshp"},
 };
 
 // Fallbacks on DeviceType::HEATPUMP (HM200 / HP module) where short names differ.
@@ -97,7 +118,7 @@ static const CounterSrc HP_FALLBACK[EnergyHistory::GAS_HEAT] = {
     {EMSdevice::DeviceType::HEATPUMP, DeviceValue::DeviceValueTAG::TAG_DEVICE_DATA, "metertotal"}, // meter_total
 };
 
-static const char * SLOT_ID[EnergyHistory::N_COUNTERS] = {
+static const char * const SLOT_ID[EnergyHistory::N_COUNTERS] = {
     "compr_total",
     "boost_total",
     "supp_total",
@@ -116,6 +137,12 @@ static const char * SLOT_ID[EnergyHistory::N_COUNTERS] = {
     "nrg_dhw",
     "meter_heat",
     "meter_dhw",
+    "burn_starts",
+    "burn_min",
+    "heat_starts",
+    "heat_min",
+    "comp_starts",
+    "comp_min",
 };
 
 static constexpr uint32_t RETRY_SEC       = 300; // look for counters again while there is no baseline
@@ -409,6 +436,29 @@ bool EnergyHistory::read_month(uint16_t index, Sample & s) {
 #endif
 }
 
+// sum of counters on the first device of the sources' type that reports any of them
+static bool sum_counters(const CounterSrc * srcs, size_t n, uint32_t & total) {
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (!emsdevice || emsdevice->device_type() != srcs[0].device_type) {
+            continue;
+        }
+        uint32_t sum = 0;
+        bool     got = false;
+        for (size_t k = 0; k < n; k++) {
+            uint32_t v = 0;
+            if (emsdevice->get_value_centi_kwh(srcs[k].short_name, srcs[k].tag, v)) {
+                sum += v;
+                got = true;
+            }
+        }
+        if (got) {
+            total = sum;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
     // start from the previous sample so a counter missing at midnight keeps its
     // last value (delta 0); with no previous sample it is marked MISSING, not 0
@@ -422,6 +472,12 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
     }
     bool any = false;
     for (uint8_t i = 0; i < N_COUNTERS; i++) {
+        if (i == COMP_MIN) {
+            if (sum_counters(COMP_MIN_SRC, sizeof(COMP_MIN_SRC) / sizeof(COMP_MIN_SRC[0]), out.c[i])) {
+                any = true;
+            }
+            continue;
+        }
         const CounterSrc & src   = SOURCES[i];
         uint32_t           centi = 0;
         bool               got   = false;
@@ -429,8 +485,9 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
             if (!emsdevice || emsdevice->device_type() != src.device_type) {
                 continue;
             }
-            // a heat pump boiler registers nrgheat/nrg and meterheat/meter as heat supplied and electricity, not burner energy
-            if (i >= NRG_HEAT && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
+            // a heat pump boiler registers nrgheat/nrg and meterheat/meter as heat supplied and electricity, not burner energy,
+            // and has no burner, so its burner starts and minutes are skipped too
+            if (i >= NRG_HEAT && i <= HEAT_MIN && (emsdevice->flags() & EMSdevice::EMS_DEVICE_FLAG_HEATPUMP)) {
                 continue;
             }
             if (emsdevice->get_value_centi_kwh(src.short_name, src.tag, centi)) {
@@ -439,6 +496,9 @@ bool EnergyHistory::read_counters(Sample & out, const Sample * fallback) {
                 got      = true;
                 break;
             }
+        }
+        if (!got && i == COMP_STARTS && sum_counters(HP_STARTS_SRC, sizeof(HP_STARTS_SRC) / sizeof(HP_STARTS_SRC[0]), out.c[i])) {
+            any = true;
         }
         if (got || i >= GAS_HEAT) {
             continue;

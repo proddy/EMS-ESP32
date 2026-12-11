@@ -20,6 +20,7 @@ import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import { SensorsTile } from './SensorsOverview';
 import type { Sensors } from './SensorsOverview';
+import { StartsCard, hasStarts } from './StartsCard';
 import {
   BoilerTile,
   CustomTile,
@@ -213,6 +214,7 @@ const Home = ({
     if (boilerVisible(items)) ids.push('boiler');
     if (hasHpSchematic(items)) ids.push('hp');
     if (hasEnergyBreakdown(items)) ids.push('energy');
+    if (hasStarts(items)) ids.push('starts');
     for (const tag of onSchedule) {
       if (hasSchedule(items, tag)) ids.push(`schedule:${tag}`);
     }
@@ -335,6 +337,8 @@ const Home = ({
             drag={drag}
           />
         );
+      case 'starts':
+        return <StartsCard items={items} to="/dashboard/boiler" drag={drag} />;
       case 'sensors-temps':
         return (
           <SensorsTile

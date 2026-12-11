@@ -516,6 +516,32 @@
   color: var(--text-2);
   font-weight: 500;
 }
+/* starts card: average run under the short-cycling threshold */
+.sys-energy-hist-cops span.short {
+  color: var(--warning);
+}
+.sys-starts-legend {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.sys-starts-note {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-3);
+}
+.sys-starts-note.warn {
+  color: var(--warning);
+}
+.sys-starts-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
 .sys-energy-hist-empty {
   margin: 0;
   font-size: 12px;

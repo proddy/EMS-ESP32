@@ -980,6 +980,17 @@ const fr: Translation = {
     "L'historique commence dès que l'horloge est réglée et que les premiers compteurs d'énergie sont lus.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP sur 7 jours {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP de la période {0}', // draft, please review
+  SYS_STARTS: 'Démarrages et durée', // draft, please review
+  SYS_STARTS_BURNER: 'Brûleur', // draft, please review
+  SYS_STARTS_TODAY: '{0} démarrages aujourd\'hui', // draft, please review
+  SYS_STARTS_WEEK: '7 jours : {0} démarrages, durée moyenne {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} démarrages, durée moyenne {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 jours : {0} démarrages', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} démarrages', // draft, please review
+  SYS_STARTS_EMPTY: 'L\'historique commence dès que l\'horloge est réglée et que les premiers compteurs de démarrages sont reçus.', // draft, please review
+  SYS_STARTS_BAR: '{0} : {1} démarrages', // draft, please review
+  SYS_STARTS_AVG: 'Durée moyenne {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Ligne du bas : durée moyenne en minutes. Orange = moins de {0} min (cycles courts).', // draft, please review
   SYS_HP_OVERVIEW: 'Pompe à chaleur', // draft, please review
   SYS_HP_MODE_HEAT: 'Chauffe à la demande', // draft, please review
   SYS_HP_MODE_IDLE: 'Veille', // draft, please review

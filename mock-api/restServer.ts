@@ -6630,7 +6630,13 @@ router
       'nrg_heat',
       'nrg_dhw',
       'meter_heat',
-      'meter_dhw'
+      'meter_dhw',
+      'burn_starts',
+      'burn_min',
+      'heat_starts',
+      'heat_min',
+      'comp_starts',
+      'comp_min'
     ];
     if (energyHistoryCleared) {
       return {
@@ -6648,10 +6654,16 @@ router
     const heating = mock_data.heating;
     const present =
       heating === 'gas'
-        ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw']
+        ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw', ...counters.slice(18, 22)]
         : heating === 'gas-nrg'
-          ? ['nrg_heat', 'nrg_dhw']
-          : [...counters.slice(0, 11), 'gas_heat', 'gas_dhw'];
+          ? ['nrg_heat', 'nrg_dhw', ...counters.slice(18, 22)]
+          : [
+              ...counters.slice(0, 11),
+              'gas_heat',
+              'gas_dhw',
+              'comp_starts',
+              'comp_min'
+            ];
     const hp = heating === 'heatpump';
     const hasMeter = heating !== 'gas-nrg';
     const defaultN = period === 'month' ? 12 : 14;
@@ -6659,6 +6671,26 @@ router
       nParam > 0 && nParam <= 366 ? Math.min(nParam, defaultN * 2) : defaultN;
     const points = [];
     const today = new Date();
+    // starts and run minutes per bar; every 5th (heat pump) or 6th (gas) bar is short cycling
+    const per = period === 'month' ? 30 : 1;
+    const startsOf = (i: number): number[] => {
+      if (hp) {
+        const starts = i % 5 === 0 ? 28 : 6 + ((i * 5) % 9);
+        const avg = i % 5 === 0 ? 7 : 35 + ((i * 7) % 30);
+        return [0, 0, 0, 0, starts * per, starts * avg * per];
+      }
+      const burn = i % 6 === 0 ? 60 : 10 + ((i * 3) % 8);
+      const avg = i % 6 === 0 ? 3 : 9 + ((i * 5) % 12);
+      const heat = burn - 3 - (i % 3);
+      return [
+        burn * per,
+        burn * avg * per,
+        heat * per,
+        heat * (avg + 4) * per,
+        0,
+        0
+      ];
+    };
     for (let i = 1; i <= n; i++) {
       const compr = 8 + ((i * 3) % 7);
       const boost = i % 4 === 0 ? 2 : 0.5;
@@ -6697,7 +6729,8 @@ router
         nrg_heat,
         nrg_dhw,
         0,
-        0
+        0,
+        ...startsOf(i)
       ];
       const cons = hp ? compr + boost : 0;
       const supp = compr + boost + env;
@@ -6756,7 +6789,7 @@ router
               p,
               v: [
                 3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0,
-                0, 0, 0
+                0, 0, 0, 0, 0, 0, 0, 5, 210
               ],
               cop: 3.56
             }
@@ -6781,6 +6814,12 @@ router
                 hasMeter ? 1.8 : 0,
                 5.9,
                 1.6,
+                0,
+                0,
+                7,
+                63,
+                4,
+                40,
                 0,
                 0
               ]

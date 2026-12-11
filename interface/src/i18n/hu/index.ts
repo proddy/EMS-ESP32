@@ -972,6 +972,17 @@ const hu: Translation = {
     'Az előzmények az óra beállítása és az első energiaszámlálók beolvasása után indulnak.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 napos COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Időszak COP {0}', // draft, please review
+  SYS_STARTS: 'Indítások és üzemidő', // draft, please review
+  SYS_STARTS_BURNER: 'Égő', // draft, please review
+  SYS_STARTS_TODAY: 'Ma {0} indítás', // draft, please review
+  SYS_STARTS_WEEK: '7 nap: {0} indítás, átlagos üzemidő {1} perc', // draft, please review
+  SYS_STARTS_RANGE: '{0} indítás, átlagos üzemidő {1} perc', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 nap: {0} indítás', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} indítás', // draft, please review
+  SYS_STARTS_EMPTY: 'Az előzmények akkor indulnak, amikor az óra be van állítva és megérkeznek az első indításszámlálók.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} indítás', // draft, please review
+  SYS_STARTS_AVG: 'Átlagos üzemidő {0} perc', // draft, please review
+  SYS_STARTS_SHORT: 'Alsó sor: átlagos üzemidő percben. Narancs: {0} percnél rövidebb (gyakori ki-be kapcsolás).', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
   SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
   SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review

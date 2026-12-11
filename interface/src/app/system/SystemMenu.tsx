@@ -15,6 +15,7 @@ import Home from './Home';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
 import SensorsOverview, { useSensors } from './SensorsOverview';
+import { StartsCard, hasStarts } from './StartsCard';
 import {
   BoilerTile,
   CustomTile,
@@ -266,6 +267,7 @@ const SystemMenu = memo(() => {
       <>
         <BoilerTile items={data.items} />
         {hasHpSchematic(data.items) && <HpSchematic items={data.items} />}
+        {hasStarts(data.items) && <StartsCard items={data.items} />}
       </>
     );
   } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {

@@ -960,6 +960,17 @@ const no: Translation = {
     'Historikken starter når klokken er satt og de første energitellerne er rapportert.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagers COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
+  SYS_STARTS: 'Starter og driftstid', // draft, please review
+  SYS_STARTS_BURNER: 'Brenner', // draft, please review
+  SYS_STARTS_TODAY: '{0} starter i dag', // draft, please review
+  SYS_STARTS_WEEK: '7 dager: {0} starter, snitt driftstid {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} starter, snitt driftstid {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 dager: {0} starter', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} starter', // draft, please review
+  SYS_STARTS_EMPTY: 'Historikken starter når klokken er stilt og de første starttellerne er rapportert.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} starter', // draft, please review
+  SYS_STARTS_AVG: 'Snitt driftstid {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Nederste rad: snitt driftstid i minutter. Oransje betyr under {0} min (korte sykluser).', // draft, please review
   SYS_HP_OVERVIEW: 'Varmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Varmer ved behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Ventemodus', // draft, please review

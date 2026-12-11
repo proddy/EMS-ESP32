@@ -946,6 +946,17 @@ const en: BaseTranslation = {
     'History starts once the clock is set and the first energy counters are reported.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-day COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Period COP {0}', // draft, please review
+  SYS_STARTS: 'Starts & Run Time', // draft, please review
+  SYS_STARTS_BURNER: 'Burner', // draft, please review
+  SYS_STARTS_TODAY: '{0} starts today', // draft, please review
+  SYS_STARTS_WEEK: '7 days: {0} starts, average run {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} starts, average run {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 days: {0} starts', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} starts', // draft, please review
+  SYS_STARTS_EMPTY: 'History starts once the clock is set and the first start counters are reported.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
+  SYS_STARTS_AVG: 'Average run {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Row below: average run in minutes. Amber means under {0} min (short cycling).', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
   SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

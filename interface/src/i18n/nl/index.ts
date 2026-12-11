@@ -968,6 +968,17 @@ const nl: Translation = {
     'De geschiedenis begint zodra de klok is gezet en de eerste energietellers zijn gemeld.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-dagen COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Periode-COP {0}', // draft, please review
+  SYS_STARTS: 'Starts & looptijd', // draft, please review
+  SYS_STARTS_BURNER: 'Brander', // draft, please review
+  SYS_STARTS_TODAY: '{0} starts vandaag', // draft, please review
+  SYS_STARTS_WEEK: '7 dagen: {0} starts, gemiddelde looptijd {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} starts, gemiddelde looptijd {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 dagen: {0} starts', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} starts', // draft, please review
+  SYS_STARTS_EMPTY: 'De geschiedenis begint zodra de klok is ingesteld en de eerste starttellers worden gemeld.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
+  SYS_STARTS_AVG: 'Gemiddelde looptijd {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Onderste rij: gemiddelde looptijd in minuten. Oranje betekent korter dan {0} min (pendelen).', // draft, please review
   SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
   SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
   SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review

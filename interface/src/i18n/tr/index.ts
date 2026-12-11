@@ -966,6 +966,17 @@ const tr: Translation = {
     'Geçmiş, saat ayarlandığında ve ilk enerji sayaçları bildirildiğinde başlar.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 günlük COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Dönem COP {0}', // draft, please review
+  SYS_STARTS: 'Başlatmalar ve çalışma süresi', // draft, please review
+  SYS_STARTS_BURNER: 'Brülör', // draft, please review
+  SYS_STARTS_TODAY: 'Bugün {0} başlatma', // draft, please review
+  SYS_STARTS_WEEK: '7 gün: {0} başlatma, ortalama çalışma {1} dk', // draft, please review
+  SYS_STARTS_RANGE: '{0} başlatma, ortalama çalışma {1} dk', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 gün: {0} başlatma', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} başlatma', // draft, please review
+  SYS_STARTS_EMPTY: 'Geçmiş, saat ayarlandığında ve ilk başlatma sayaçları geldiğinde başlar.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} başlatma', // draft, please review
+  SYS_STARTS_AVG: 'Ortalama çalışma {0} dk', // draft, please review
+  SYS_STARTS_SHORT: 'Alt satır: dakika olarak ortalama çalışma. Turuncu, {0} dk altı demektir (kısa çevrim).', // draft, please review
   SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
   SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', // draft, please review
   SYS_HP_MODE_IDLE: 'Bekleme', // draft, please review

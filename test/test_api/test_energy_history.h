@@ -140,6 +140,55 @@ void energy_history_widen_test() {
     TEST_ASSERT_TRUE(found);
 }
 
+// an 18-counter file gets the starts and minutes slots as MISSING: the first day with them has no spike, the next one counts
+void energy_history_widen_starts_test() {
+    uint32_t raw[1 + 18];
+    raw[0] = 20261209;
+    for (uint8_t i = 0; i < 18; i++) {
+        raw[1 + i] = EnergyHistory::MISSING;
+    }
+    raw[1 + EnergyHistory::COMP_TOTAL] = 1000;
+    EnergyHistory::Sample s;
+    EnergyHistory::widen_sample((const uint8_t *)raw, 18, s);
+    TEST_ASSERT_EQUAL_UINT32(1000, s.c[EnergyHistory::COMP_TOTAL]);
+    for (uint8_t i = EnergyHistory::BURN_STARTS; i < EnergyHistory::N_COUNTERS; i++) {
+        TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[i]);
+    }
+
+    EnergyHistory::Sample d10 = s;
+    d10.ymd                   = 20261210;
+    d10.c[EnergyHistory::COMP_STARTS] = 1234500; // 12345 lifetime starts, first seen
+    d10.c[EnergyHistory::COMP_MIN]    = 9000000; // 90000 lifetime minutes
+    EnergyHistory::Sample d11         = d10;
+    d11.ymd                           = 20261211;
+    d11.c[EnergyHistory::COMP_STARTS] += 1200; // 12 starts
+    d11.c[EnergyHistory::COMP_MIN] += 36000;   // 360 minutes
+    const EnergyHistory::Sample days[] = {s, d10, d11};
+    EnergyHistory::test_set(days, 3, nullptr, 0);
+    JsonDocument doc;
+    JsonObject   out = doc.to<JsonObject>();
+    EnergyHistory::toJson(out, "day");
+    TEST_ASSERT_EQUAL_STRING("comp_starts", out["counters"][EnergyHistory::COMP_STARTS].as<const char *>());
+    int       seen   = 0;
+    JsonArray points = out["points"];
+    for (JsonObject pt : points) {
+        if (pt["t"].is<const char *>()) {
+            continue;
+        }
+        const uint32_t d = pt["d"];
+        if (d == 20261210) {
+            seen++;
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_STARTS].as<double>() == 0);
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].as<double>() == 0);
+        } else if (d == 20261211) {
+            seen++;
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_STARTS].as<double>() == 12);
+            TEST_ASSERT_TRUE(pt["v"][EnergyHistory::COMP_MIN].as<double>() == 360);
+        }
+    }
+    TEST_ASSERT_EQUAL_INT(2, seen);
+}
+
 // hiding a day zeroes its bar, leaves the next day alone and takes it out of its month; showing it again undoes both
 void energy_history_exclude_test() {
     // a counter reset on 28 Nov shows as an 11 kWh spike
@@ -299,6 +348,7 @@ void run_energy_history_tests() {
     RUN_TEST(energy_history_month_gap_test);
     RUN_TEST(energy_history_gap_bar_test);
     RUN_TEST(energy_history_widen_test);
+    RUN_TEST(energy_history_widen_starts_test);
     RUN_TEST(energy_history_exclude_test);
     RUN_TEST(energy_history_running_month_test);
     RUN_TEST(energy_history_first_month_test);

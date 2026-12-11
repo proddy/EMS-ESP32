@@ -980,6 +980,17 @@ const de: Translation = {
     'Der Verlauf beginnt, sobald die Uhr gestellt ist und die ersten Energiezähler gemeldet werden.', // draft, please review
   SYS_ENERGY_COP_WEEK: '7-Tage-COP {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'Zeitraum-COP {0}', // draft, please review
+  SYS_STARTS: 'Starts & Laufzeit', // draft, please review
+  SYS_STARTS_BURNER: 'Brenner', // draft, please review
+  SYS_STARTS_TODAY: '{0} Starts heute', // draft, please review
+  SYS_STARTS_WEEK: '7 Tage: {0} Starts, mittlere Laufzeit {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} Starts, mittlere Laufzeit {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 Tage: {0} Starts', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} Starts', // draft, please review
+  SYS_STARTS_EMPTY: 'Der Verlauf beginnt, sobald die Uhr gestellt ist und die ersten Startzähler gemeldet werden.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} Starts', // draft, please review
+  SYS_STARTS_AVG: 'Mittlere Laufzeit {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Untere Zeile: mittlere Laufzeit in Minuten. Orange heißt unter {0} min (Takten).', // draft, please review
   SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Heizt bei Bedarf', // draft, please review
   SYS_HP_MODE_IDLE: 'Bereitschaft', // draft, please review

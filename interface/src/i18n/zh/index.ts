@@ -911,6 +911,17 @@ const zh: Translation = {
   SYS_ENERGY_HISTORY_EMPTY: '时钟设置完成并读取到第一批能耗计数器后开始记录历史。', // draft, please review
   SYS_ENERGY_COP_WEEK: '7 日能效比 {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: '时段能效比 {0}', // draft, please review
+  SYS_STARTS: '启动次数与运行时间', // draft, please review
+  SYS_STARTS_BURNER: '燃烧器', // draft, please review
+  SYS_STARTS_TODAY: '今天启动 {0} 次', // draft, please review
+  SYS_STARTS_WEEK: '7 天：启动 {0} 次，平均运行 {1} 分钟', // draft, please review
+  SYS_STARTS_RANGE: '启动 {0} 次，平均运行 {1} 分钟', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 天：启动 {0} 次', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '启动 {0} 次', // draft, please review
+  SYS_STARTS_EMPTY: '时钟设置好并收到首个启动计数后开始记录历史。', // draft, please review
+  SYS_STARTS_BAR: '{0}：启动 {1} 次', // draft, please review
+  SYS_STARTS_AVG: '平均运行 {0} 分钟', // draft, please review
+  SYS_STARTS_SHORT: '下行：平均运行分钟数。橙色表示低于 {0} 分钟（频繁启停）。', // draft, please review
   SYS_HP_OVERVIEW: '热泵', // draft, please review
   SYS_HP_MODE_HEAT: '按需供暖', // draft, please review
   SYS_HP_MODE_IDLE: '待机', // draft, please review

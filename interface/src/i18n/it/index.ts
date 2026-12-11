@@ -969,6 +969,17 @@ const it: Translation = {
     "La cronologia inizia quando l'orologio è impostato e vengono letti i primi contatori di energia.", // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP su 7 giorni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP del periodo {0}', // draft, please review
+  SYS_STARTS: 'Avvii e tempo di funzionamento', // draft, please review
+  SYS_STARTS_BURNER: 'Bruciatore', // draft, please review
+  SYS_STARTS_TODAY: '{0} avvii oggi', // draft, please review
+  SYS_STARTS_WEEK: '7 giorni: {0} avvii, durata media {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} avvii, durata media {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 giorni: {0} avvii', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} avvii', // draft, please review
+  SYS_STARTS_EMPTY: 'Lo storico inizia quando l\'orologio è impostato e arrivano i primi contatori di avvii.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} avvii', // draft, please review
+  SYS_STARTS_AVG: 'Durata media {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Riga sotto: durata media in minuti. Arancione = meno di {0} min (cicli brevi).', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review
   SYS_HP_MODE_HEAT: 'Riscalda a richiesta', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

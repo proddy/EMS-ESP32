@@ -982,6 +982,17 @@ const pl: Translation = {
     'Historia rozpoczyna się, gdy zegar jest ustawiony i zostaną odczytane pierwsze liczniki energii.', // draft, please review
   SYS_ENERGY_COP_WEEK: 'COP z 7 dni {0}', // draft, please review
   SYS_ENERGY_COP_RANGE: 'COP za okres {0}', // draft, please review
+  SYS_STARTS: 'Starty i czas pracy', // draft, please review
+  SYS_STARTS_BURNER: 'Palnik', // draft, please review
+  SYS_STARTS_TODAY: '{0} startów dziś', // draft, please review
+  SYS_STARTS_WEEK: '7 dni: {0} startów, średni czas pracy {1} min', // draft, please review
+  SYS_STARTS_RANGE: '{0} startów, średni czas pracy {1} min', // draft, please review
+  SYS_STARTS_WEEK_COUNT: '7 dni: {0} startów', // draft, please review
+  SYS_STARTS_RANGE_COUNT: '{0} startów', // draft, please review
+  SYS_STARTS_EMPTY: 'Historia zaczyna się, gdy zegar jest ustawiony i pojawią się pierwsze liczniki startów.', // draft, please review
+  SYS_STARTS_BAR: '{0}: {1} startów', // draft, please review
+  SYS_STARTS_AVG: 'Średni czas pracy {0} min', // draft, please review
+  SYS_STARTS_SHORT: 'Dolny wiersz: średni czas pracy w minutach. Pomarańczowy oznacza poniżej {0} min (taktowanie).', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa ciepła', // draft, please review
   SYS_HP_MODE_HEAT: 'Grzeje na żądanie', // draft, please review
   SYS_HP_MODE_IDLE: 'Czuwanie', // draft, please review
