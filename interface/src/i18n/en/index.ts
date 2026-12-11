@@ -968,6 +968,11 @@ const en: BaseTranslation = {
   SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
   SYS_STARTS_AVG: 'Average run {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Row below: average run in minutes. Amber means under {0} min (short cycling).', // draft, please review
+  SYS_CURVE: 'Heat Curve', // draft, please review
+  SYS_CURVE_NOW: '{flow} flow at {outdoor} outdoor', // draft, please review
+  SYS_CURVE_ESTIMATE: "Estimated from the circuit settings, so the thermostat's own curve can differ a little. The dot is the flow temperature it asks for now.", // draft, please review
+  SYS_CURVE_LINE: 'From the circuit settings: a straight line from the base point to the design point. The dot is the flow temperature the thermostat asks for now.', // draft, please review
+  SYS_CURVE_DIFF: 'The thermostat asks for {0} compared to this curve, e.g. because of room influence or a temporary change.', // draft, please review
   SYS_HP_OVERVIEW: 'Heat Pump', // draft, please review
   SYS_HP_MODE_HEAT: 'Heating on demand', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

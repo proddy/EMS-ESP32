@@ -982,6 +982,11 @@ const no: Translation = {
   SYS_STARTS_BAR: '{0}: {1} starter', // draft, please review
   SYS_STARTS_AVG: 'Snitt driftstid {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Nederste rad: snitt driftstid i minutter. Oransje betyr under {0} min (korte sykluser).', // draft, please review
+  SYS_CURVE: 'Varmekurve', // draft, please review
+  SYS_CURVE_NOW: '{flow} tur ved {outdoor} ute', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Beregnet ut fra kretsens innstillinger; termostatens egen kurve kan avvike litt. Prikken er turtemperaturen den ber om nå.', // draft, please review
+  SYS_CURVE_LINE: 'Fra kretsens innstillinger: en rett linje fra basispunktet til dimensjoneringspunktet. Prikken er turtemperaturen termostaten ber om nå.', // draft, please review
+  SYS_CURVE_DIFF: 'Termostaten ber om {0} i forhold til denne kurven, f.eks. på grunn av rompåvirkning eller en midlertidig endring.', // draft, please review
   SYS_HP_OVERVIEW: 'Varmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Varmer ved behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Ventemodus', // draft, please review

@@ -990,6 +990,11 @@ const nl: Translation = {
   SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
   SYS_STARTS_AVG: 'Gemiddelde looptijd {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Onderste rij: gemiddelde looptijd in minuten. Oranje betekent korter dan {0} min (pendelen).', // draft, please review
+  SYS_CURVE: 'Stooklijn', // draft, please review
+  SYS_CURVE_NOW: '{flow} aanvoer bij {outdoor} buiten', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Geschat uit de instellingen van de verwarmingskring; de eigen curve van de thermostaat kan iets afwijken. De stip is de aanvoertemperatuur die hij nu vraagt.', // draft, please review
+  SYS_CURVE_LINE: 'Uit de instellingen van de verwarmingskring: een rechte lijn van het voetpunt naar het ontwerppunt. De stip is de aanvoertemperatuur die de thermostaat nu vraagt.', // draft, please review
+  SYS_CURVE_DIFF: 'De thermostaat vraagt {0} ten opzichte van deze curve, bijvoorbeeld door ruimte-invloed of een tijdelijke wijziging.', // draft, please review
   SYS_HP_OVERVIEW: 'Warmtepomp', // draft, please review
   SYS_HP_MODE_HEAT: 'Verwarmt op aanvraag', // draft, please review
   SYS_HP_MODE_IDLE: 'Stand-by', // draft, please review

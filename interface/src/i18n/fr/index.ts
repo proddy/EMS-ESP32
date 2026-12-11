@@ -1002,6 +1002,11 @@ const fr: Translation = {
   SYS_STARTS_BAR: '{0} : {1} démarrages', // draft, please review
   SYS_STARTS_AVG: 'Durée moyenne {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Ligne du bas : durée moyenne en minutes. Orange = moins de {0} min (cycles courts).', // draft, please review
+  SYS_CURVE: 'Courbe de chauffe', // draft, please review
+  SYS_CURVE_NOW: '{flow} départ pour {outdoor} extérieur', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Estimée à partir des réglages du circuit ; la courbe du thermostat peut légèrement différer. Le point est la température de départ demandée maintenant.', // draft, please review
+  SYS_CURVE_LINE: "D'après les réglages du circuit : une droite du point de base au point de dimensionnement. Le point est la température de départ demandée maintenant par le thermostat.", // draft, please review
+  SYS_CURVE_DIFF: "Le thermostat demande {0} par rapport à cette courbe, p. ex. à cause de l'influence de la pièce ou d'un changement temporaire.", // draft, please review
   SYS_HP_OVERVIEW: 'Pompe à chaleur', // draft, please review
   SYS_HP_MODE_HEAT: 'Chauffe à la demande', // draft, please review
   SYS_HP_MODE_IDLE: 'Veille', // draft, please review

@@ -991,6 +991,11 @@ const it: Translation = {
   SYS_STARTS_BAR: '{0}: {1} avvii', // draft, please review
   SYS_STARTS_AVG: 'Durata media {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Riga sotto: durata media in minuti. Arancione = meno di {0} min (cicli brevi).', // draft, please review
+  SYS_CURVE: 'Curva di riscaldamento', // draft, please review
+  SYS_CURVE_NOW: '{flow} mandata con {outdoor} esterni', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Stimata dalle impostazioni del circuito; la curva del termostato può differire leggermente. Il punto è la temperatura di mandata richiesta ora.', // draft, please review
+  SYS_CURVE_LINE: 'Dalle impostazioni del circuito: una retta dal punto base al punto di progetto. Il punto è la temperatura di mandata richiesta ora dal termostato.', // draft, please review
+  SYS_CURVE_DIFF: "Il termostato richiede {0} rispetto a questa curva, ad es. per l'influenza ambiente o una modifica temporanea.", // draft, please review
   SYS_HP_OVERVIEW: 'Pompa di calore', // draft, please review
   SYS_HP_MODE_HEAT: 'Riscalda a richiesta', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

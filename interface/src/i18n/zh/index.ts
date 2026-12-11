@@ -933,6 +933,11 @@ const zh: Translation = {
   SYS_STARTS_BAR: '{0}：启动 {1} 次', // draft, please review
   SYS_STARTS_AVG: '平均运行 {0} 分钟', // draft, please review
   SYS_STARTS_SHORT: '下行：平均运行分钟数。橙色表示低于 {0} 分钟（频繁启停）。', // draft, please review
+  SYS_CURVE: '供暖曲线', // draft, please review
+  SYS_CURVE_NOW: '室外 {outdoor} 时供水 {flow}', // draft, please review
+  SYS_CURVE_ESTIMATE: '根据回路设置估算；温控器自身的曲线可能略有不同。圆点是它当前请求的供水温度。', // draft, please review
+  SYS_CURVE_LINE: '根据回路设置：从基点到设计点的一条直线。圆点是温控器当前请求的供水温度。', // draft, please review
+  SYS_CURVE_DIFF: '温控器当前请求的温度相对此曲线 {0}，例如由于房间影响或临时更改。', // draft, please review
   SYS_HP_OVERVIEW: '热泵', // draft, please review
   SYS_HP_MODE_HEAT: '按需供暖', // draft, please review
   SYS_HP_MODE_IDLE: '待机', // draft, please review

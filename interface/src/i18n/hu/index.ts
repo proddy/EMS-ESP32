@@ -994,6 +994,11 @@ const hu: Translation = {
   SYS_STARTS_BAR: '{0}: {1} indítás', // draft, please review
   SYS_STARTS_AVG: 'Átlagos üzemidő {0} perc', // draft, please review
   SYS_STARTS_SHORT: 'Alsó sor: átlagos üzemidő percben. Narancs: {0} percnél rövidebb (gyakori ki-be kapcsolás).', // draft, please review
+  SYS_CURVE: 'Fűtési görbe', // draft, please review
+  SYS_CURVE_NOW: '{flow} előremenő {outdoor} külső hőmérsékletnél', // draft, please review
+  SYS_CURVE_ESTIMATE: 'A kör beállításaiból becsülve; a termosztát saját görbéje kissé eltérhet. A pont az éppen kért előremenő hőmérséklet.', // draft, please review
+  SYS_CURVE_LINE: 'A kör beállításaiból: egyenes az alappontból a méretezési pontig. A pont a termosztát által éppen kért előremenő hőmérséklet.', // draft, please review
+  SYS_CURVE_DIFF: 'A termosztát {0} értéket kér ehhez a görbéhez képest, pl. a helyiség befolyása vagy ideiglenes módosítás miatt.', // draft, please review
   SYS_HP_OVERVIEW: 'Hőszivattyú', // draft, please review
   SYS_HP_MODE_HEAT: 'Igény szerint fűt', // draft, please review
   SYS_HP_MODE_IDLE: 'Készenlét', // draft, please review

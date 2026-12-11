@@ -981,6 +981,11 @@ const sv: Translation = {
   SYS_STARTS_BAR: '{0}: {1} starter', // draft, please review
   SYS_STARTS_AVG: 'Snittdrifttid {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Nedre raden: snittdrifttid i minuter. Orange betyder under {0} min (korta cykler).', // draft, please review
+  SYS_CURVE: 'Värmekurva', // draft, please review
+  SYS_CURVE_NOW: '{flow} framledning vid {outdoor} ute', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Uppskattad från kretsens inställningar; termostatens egen kurva kan avvika något. Punkten är framledningstemperaturen den begär nu.', // draft, please review
+  SYS_CURVE_LINE: 'Från kretsens inställningar: en rät linje från baspunkten till dimensioneringspunkten. Punkten är framledningstemperaturen termostaten begär nu.', // draft, please review
+  SYS_CURVE_DIFF: 'Termostaten begär {0} jämfört med kurvan, t.ex. på grund av rumspåverkan eller en tillfällig ändring.', // draft, please review
   SYS_HP_OVERVIEW: 'Värmepump', // draft, please review
   SYS_HP_MODE_HEAT: 'Värmer vid behov', // draft, please review
   SYS_HP_MODE_IDLE: 'Standby', // draft, please review

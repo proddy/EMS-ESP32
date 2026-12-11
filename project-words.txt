@@ -1482,3 +1482,7 @@ mday
 switchdays
 nrgdefrost
 tmean
+heatcurve
+comftemp
+comfoffset
+minext

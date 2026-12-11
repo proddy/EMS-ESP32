@@ -988,6 +988,11 @@ const tr: Translation = {
   SYS_STARTS_BAR: '{0}: {1} başlatma', // draft, please review
   SYS_STARTS_AVG: 'Ortalama çalışma {0} dk', // draft, please review
   SYS_STARTS_SHORT: 'Alt satır: dakika olarak ortalama çalışma. Turuncu, {0} dk altı demektir (kısa çevrim).', // draft, please review
+  SYS_CURVE: 'Isıtma Eğrisi', // draft, please review
+  SYS_CURVE_NOW: '{outdoor} dış sıcaklıkta {flow} gidiş', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Devre ayarlarından tahmin edilmiştir; termostatın kendi eğrisi biraz farklı olabilir. Nokta, şu anda istenen gidiş sıcaklığıdır.', // draft, please review
+  SYS_CURVE_LINE: 'Devre ayarlarından: taban noktasından tasarım noktasına düz bir çizgi. Nokta, termostatın şu anda istediği gidiş sıcaklığıdır.', // draft, please review
+  SYS_CURVE_DIFF: 'Termostat bu eğriye göre {0} istiyor, örneğin oda etkisi veya geçici bir değişiklik nedeniyle.', // draft, please review
   SYS_HP_OVERVIEW: 'Isı pompası', // draft, please review
   SYS_HP_MODE_HEAT: 'İstek üzerine ısıtır', // draft, please review
   SYS_HP_MODE_IDLE: 'Bekleme', // draft, please review

@@ -1002,6 +1002,11 @@ const de: Translation = {
   SYS_STARTS_BAR: '{0}: {1} Starts', // draft, please review
   SYS_STARTS_AVG: 'Mittlere Laufzeit {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Untere Zeile: mittlere Laufzeit in Minuten. Orange heißt unter {0} min (Takten).', // draft, please review
+  SYS_CURVE: 'Heizkurve', // draft, please review
+  SYS_CURVE_NOW: '{flow} Vorlauf bei {outdoor} außen', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Aus den Einstellungen des Heizkreises geschätzt, die Kurve des Thermostats kann etwas abweichen. Der Punkt ist die Vorlauftemperatur, die es gerade anfordert.', // draft, please review
+  SYS_CURVE_LINE: 'Aus den Einstellungen des Heizkreises: eine Gerade vom Fußpunkt zum Auslegungspunkt. Der Punkt ist die Vorlauftemperatur, die das Thermostat gerade anfordert.', // draft, please review
+  SYS_CURVE_DIFF: 'Das Thermostat fordert {0} gegenüber dieser Kurve an, z. B. durch Raumeinfluss oder eine vorübergehende Änderung.', // draft, please review
   SYS_HP_OVERVIEW: 'Wärmepumpe', // draft, please review
   SYS_HP_MODE_HEAT: 'Heizt bei Bedarf', // draft, please review
   SYS_HP_MODE_IDLE: 'Bereitschaft', // draft, please review

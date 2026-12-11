@@ -988,6 +988,11 @@ const sk: Translation = {
   SYS_STARTS_BAR: '{0}: {1} štartov', // draft, please review
   SYS_STARTS_AVG: 'Priemerný chod {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Spodný riadok: priemerný chod v minútach. Oranžová znamená pod {0} min (krátke cykly).', // draft, please review
+  SYS_CURVE: 'Vykurovacia krivka', // draft, please review
+  SYS_CURVE_NOW: '{flow} prívod pri {outdoor} vonku', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Odhadnutá z nastavení okruhu; vlastná krivka termostatu sa môže mierne líšiť. Bodka je teplota prívodu, ktorú práve požaduje.', // draft, please review
+  SYS_CURVE_LINE: 'Z nastavení okruhu: priamka od základného bodu k návrhovému bodu. Bodka je teplota prívodu, ktorú termostat práve požaduje.', // draft, please review
+  SYS_CURVE_DIFF: 'Termostat požaduje {0} oproti tejto krivke, napr. kvôli vplyvu miestnosti alebo dočasnej zmene.', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Kúri podľa potreby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovosť', // draft, please review

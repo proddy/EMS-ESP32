@@ -4649,7 +4649,7 @@ const emsesp_devicedata_10 = {
       s: '1'
     },
     {
-      v: 19,
+      v: 29,
       u: 1,
       id: '00hc1 target flow temperature'
     },
@@ -5637,6 +5637,9 @@ const emsesp_deviceentities_9 = entitiesFromData(emsesp_devicedata_9);
 const RC310_SHORT_NAMES: Readonly<Record<string, string>> = {
   'hc1 relative air humidity': 'hc1/airhumidity',
   'hc1 current room temperature': 'hc1/currtemp',
+  'hc1 target flow temperature': 'hc1/targetflowtemp',
+  'hc1 current room influence': 'hc1/curroominfl',
+  'damped outdoor temperature': 'dampedoutdoortemp',
   'error code': 'errorcode',
   absent: 'absent',
   'vacation dates 1': 'vacations1',

@@ -1,6 +1,6 @@
 # Energy history
 
-EMS-ESP stores the energy counters of the heating system once a day, at local midnight, so it can show day, month and year bars on the Dashboard's Energy Use card, starts and run time on the Starts & Run Time card, and the day's outdoor temperature. This page describes the data and how to read and change it through the API.
+EMS-ESP stores the energy counters of the heating system once a day, at local midnight, so it can show day, month and year bars on the Dashboard's Energy Use card, starts and run time on the Starts & Run Time card, and the day's outdoor temperature (also today's range in the Dashboard header and on the Heat Curve card). This page describes the data and how to read and change it through the API.
 
 ## What is stored
 

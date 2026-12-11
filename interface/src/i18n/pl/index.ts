@@ -1004,6 +1004,11 @@ const pl: Translation = {
   SYS_STARTS_BAR: '{0}: {1} startów', // draft, please review
   SYS_STARTS_AVG: 'Średni czas pracy {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Dolny wiersz: średni czas pracy w minutach. Pomarańczowy oznacza poniżej {0} min (taktowanie).', // draft, please review
+  SYS_CURVE: 'Krzywa grzewcza', // draft, please review
+  SYS_CURVE_NOW: '{flow} zasilania przy {outdoor} na zewnątrz', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Oszacowana na podstawie ustawień obiegu; własna krzywa termostatu może się nieco różnić. Kropka to temperatura zasilania, której teraz żąda.', // draft, please review
+  SYS_CURVE_LINE: 'Z ustawień obiegu: prosta od punktu bazowego do punktu projektowego. Kropka to temperatura zasilania, której termostat teraz żąda.', // draft, please review
+  SYS_CURVE_DIFF: 'Termostat żąda {0} względem tej krzywej, np. z powodu wpływu pomieszczenia lub tymczasowej zmiany.', // draft, please review
   SYS_HP_OVERVIEW: 'Pompa ciepła', // draft, please review
   SYS_HP_MODE_HEAT: 'Grzeje na żądanie', // draft, please review
   SYS_HP_MODE_IDLE: 'Czuwanie', // draft, please review

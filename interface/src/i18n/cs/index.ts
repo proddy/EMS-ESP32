@@ -983,6 +983,11 @@ const cs: Translation = {
   SYS_STARTS_BAR: '{0}: {1} startů', // draft, please review
   SYS_STARTS_AVG: 'Průměrný chod {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Spodní řádek: průměrný chod v minutách. Oranžová znamená pod {0} min (krátké cykly).', // draft, please review
+  SYS_CURVE: 'Topná křivka', // draft, please review
+  SYS_CURVE_NOW: '{flow} výstup při {outdoor} venku', // draft, please review
+  SYS_CURVE_ESTIMATE: 'Odhadnuto z nastavení okruhu; vlastní křivka termostatu se může mírně lišit. Tečka je teplota výstupu, kterou právě požaduje.', // draft, please review
+  SYS_CURVE_LINE: 'Z nastavení okruhu: přímka od základního bodu k návrhovému bodu. Tečka je teplota výstupu, kterou termostat právě požaduje.', // draft, please review
+  SYS_CURVE_DIFF: 'Termostat požaduje {0} oproti této křivce, např. kvůli vlivu místnosti nebo dočasné změně.', // draft, please review
   SYS_HP_OVERVIEW: 'Tepelné čerpadlo', // draft, please review
   SYS_HP_MODE_HEAT: 'Topí dle potřeby', // draft, please review
   SYS_HP_MODE_IDLE: 'Pohotovost', // draft, please review
