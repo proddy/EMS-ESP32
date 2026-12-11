@@ -441,7 +441,11 @@ void EMSdevice::fetch_values(const bool scheduled) {
 #endif
 
     const auto now = static_cast<uint16_t>(uuid::get_uptime_sec());
-    for (const auto & tf : telegram_functions_) {
+    for (auto & tf : telegram_functions_) {
+        // a fetch on request asks for the full length again, in case an empty reply shortened it by mistake
+        if (!scheduled) {
+            tf.length_ = tf.length_max_;
+        }
         if (!tf.fetch_ || (tf.slow_ && !slow_due)) {
             continue;
         }
@@ -515,10 +519,10 @@ void EMSdevice::toggle_fetch(uint16_t telegram_id, bool toggle) {
 }
 
 // settings that rarely change: fetch at start and on request, then only every SLOW_FETCH_CYCLES
-void EMSdevice::slow_fetch(uint16_t telegram_id) {
+void EMSdevice::slow_fetch(uint16_t telegram_id, bool slow) {
     for (auto & tf : telegram_functions_) {
         if (tf.telegram_type_id_ == telegram_id) {
-            tf.slow_ = true;
+            tf.slow_ = slow;
         }
     }
 }

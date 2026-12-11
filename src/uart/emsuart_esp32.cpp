@@ -31,6 +31,7 @@
 
 namespace emsesp {
 uint8_t EMSuart::last_tx_src_ = 0;
+uint8_t EMSuart::last_tx_len_ = 0;
 
 static TaskHandle_t  xHandle;
 static QueueHandle_t uart_queue;
@@ -165,10 +166,11 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
     }
 
     last_tx_src_ = len < 4 ? 0 : buf[0]; // update last tx source
+    last_tx_len_ = len;
 
     // TXMODE is hardware controlled mode
     if (tx_mode_ == EMS_TXMODE_HW) {
-        uart_write_bytes_with_break(EMSUART_NUM, buf, len, 10);
+        uart_write_bytes_with_break(EMSUART_NUM, buf, len, 11); // 11 bit times, some bus masters miss a 10 bit <BRK> (#3549)
         return EMS_TX_STATUS_OK;
     }
 

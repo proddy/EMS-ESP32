@@ -81,11 +81,15 @@ class EMSuart {
     static uint8_t last_tx_src() {
         return last_tx_src_;
     }
+    static uint8_t last_tx_len() {
+        return last_tx_len_;
+    }
 
   private:
     static void IRAM_ATTR uart_gen_break(uint32_t length_us);
     static void           uart_event_task(void * pvParameters);
     static uint8_t        last_tx_src_;
+    static uint8_t        last_tx_len_;
 };
 
 } // namespace emsesp

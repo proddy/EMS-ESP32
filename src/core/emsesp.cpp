@@ -1800,6 +1800,37 @@ void EMSESP::reply_identity(const uint8_t dest, const uint8_t type_id, const uin
 }
 #endif
 
+// when the bus master misses the <BRK> after something we sent, the echo is glued to the front of the next poll, reply or broadcast (#3549)
+// split it off and process both parts. last_tx_src() is 0 if the last thing we sent was a poll reply
+bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
+    if (length < 2 || EMSbus::calculate_crc(data, length - 1) == data[length - 1]) {
+        return false;
+    }
+
+    uint8_t echo_len = EMSuart::last_tx_len();
+    if (EMSuart::last_tx_src() == 0) {
+        if (!EMSbus::bus_connected() || data[0] != (EMSbus::ems_bus_id() ^ EMSbus::ems_mask())) {
+            return false;
+        }
+        echo_len = 1;
+    } else if (data[0] != EMSuart::last_tx_src() || echo_len < 5 || echo_len >= length
+               || EMSbus::calculate_crc(data, echo_len - 1) != data[echo_len - 1]) {
+        return false;
+    }
+
+    const uint8_t rest = length - echo_len;
+    if (rest != 1 && (rest < 5 || rest > EMS_MAX_TELEGRAM_LENGTH || EMSbus::calculate_crc(data + echo_len, rest - 1) != data[length - 1])) {
+        return false;
+    }
+
+    LOG_TRACE("Split own echo from Rx: %s", Helpers::data_to_hex(data, length).c_str());
+    if (echo_len > 1) {
+        incoming_telegram(data, echo_len);
+    }
+    incoming_telegram(data + echo_len, rest);
+    return true;
+}
+
 // this is main entry point when data is received on the Rx line, via emsuart library
 // we check if its a complete telegram or just a single byte (which could be a poll or a return status)
 // the CRC check is not done here, only when it's added to the Rx queue with add()
@@ -1807,12 +1838,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 #ifdef EMSESP_UART_DEBUG
     static uint32_t rx_time_ = 0;
 #endif
-    // if the <BRK> after our own poll reply is missed, its echo is glued to the front of the next telegram
-    // drop that byte if what follows is a valid telegram. last_tx_src() is 0 if the last thing we sent was a poll reply
-    if (length > 5 && EMSbus::bus_connected() && EMSuart::last_tx_src() == 0 && data[0] == (EMSbus::ems_bus_id() ^ EMSbus::ems_mask())
-        && EMSbus::calculate_crc(data, length - 1) != data[length - 1] && EMSbus::calculate_crc(data + 1, length - 2) == data[length - 1]) {
-        LOG_TRACE("Removed poll echo from Rx: %s", Helpers::data_to_hex(data, length).c_str());
-        incoming_telegram(data + 1, length - 1);
+    if (split_own_echo(data, length)) {
         return;
     }
 
@@ -1867,8 +1893,8 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 // not for response to raw send commands without read_id set
                 if ((response_id_ == 0 || read_id_ > 0) && (txservice_.read_next_tx(data[3], length) > 0)) {
                     read_next_ = true;
-                    // close the bus, the next part goes in our next poll so the master can send its broadcasts in between (#3549)
-                    txservice_.send_poll();
+                    txservice_.send(); // read next part within same poll or:
+                    // txservice_.send_poll(); // close the bus, next request in new poll
                 } else {
                     read_next_ = false;
                     txservice_.send_poll(); // close the bus
@@ -1950,9 +1976,12 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 }
 
 // a frame the UART discarded before incoming_telegram(): wrong length, e.g. two telegrams merged by a missed <BRK>, or a full Rx buffer (data is null)
-void EMSESP::dropped_telegram(const uint8_t * data, const uint8_t length) {
+void EMSESP::dropped_telegram(uint8_t * data, const uint8_t length) {
     if (data == nullptr) {
         LOG_TRACE("Dropped Rx: buffer full after %d bytes", length);
+        return;
+    }
+    if (split_own_echo(data, length)) {
         return;
     }
     LOG_TRACE("Dropped Rx (%d bytes): %s", length, Helpers::data_to_hex(data, length).c_str());

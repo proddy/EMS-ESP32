@@ -414,7 +414,7 @@ class EMSdevice {
     const char * telegram_type_name(const std::shared_ptr<const Telegram> & telegram);
     void         fetch_values(const bool scheduled = false);
     void         toggle_fetch(uint16_t telegram_id, bool toggle);
-    void         slow_fetch(uint16_t telegram_id);
+    void         slow_fetch(uint16_t telegram_id, bool slow = true);
     bool         is_fetch(uint16_t telegram_id, uint8_t len = 0) const;
     bool         is_received(uint16_t telegram_id) const;
     bool         has_telegram_id(uint16_t id) const;
@@ -653,6 +653,7 @@ class EMSdevice {
         bool                     received_ : 1;
         bool                     slow_ : 1; // settings, fetched only every SLOW_FETCH_CYCLES
         uint8_t                  length_;
+        uint8_t                  length_max_;    // as registered, length_ is shortened by an empty reply
         uint8_t                  broadcast_end_; // bytes covered by broadcasts since broadcast_sec_
         const process_function_p process_function_;
 
@@ -664,6 +665,7 @@ class EMSdevice {
             , received_(received)
             , slow_(false)
             , length_(length)
+            , length_max_(length)
             , broadcast_end_(0)
             , process_function_(process_function) {
         }

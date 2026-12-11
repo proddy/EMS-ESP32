@@ -515,15 +515,28 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
 
     set_post_send_query(validateid);
 
-    //
-    // this is the core send command to the UART
-    // nothing slow before this: the master polls the next device soon after polling us, and any delay pushes our last byte into that poll (#3549)
-    //
-    uint16_t status = EMSuart::transmit(telegram_raw, length);
-
+    // everything the reply handler needs is set before sending: the reply is received by the UART task and can arrive
+    // while this task is still logging (#3549)
     // make a copy of the telegram with new dest (without read-flag)
     telegram_last_ = std::make_shared<Telegram>(
         telegram->operation, telegram->src, dest & 0x7F, telegram->type_id, telegram->offset, telegram->message_data, telegram->message_length);
+
+    const bool raw          = (telegram->operation == Telegram::Operation::TX_RAW);
+    const bool new_response = raw && EMSESP::response_id() == 0;
+    if (new_response) {
+        Mqtt::clear_response();
+        EMSESP::set_response_id(telegram->type_id);
+        if (telegram->message_data[0] >= (telegram->type_id > 0xFF ? 25 : 27)) {
+            EMSESP::set_read_id(telegram->type_id);
+        }
+    }
+
+    tx_state(raw ? static_cast<uint8_t>(Telegram::Operation::TX_READ) : telegram->operation); // tx now in a wait state
+
+    //
+    // this is the core send command to the UART
+    //
+    uint16_t status = EMSuart::transmit(telegram_raw, length);
 
     LOG_DEBUG("Sending %s Tx [#%d], telegram: %s",
               (telegram->operation != Telegram::Operation::TX_READ) ? "write" : "read",
@@ -538,24 +551,13 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
             increment_telegram_write_fail_count(); // another Tx fail
         }
 
-        tx_state(Telegram::Operation::NONE); // nothing send, tx not in wait state
-        return;
-    }
-
-    if (telegram->operation == Telegram::Operation::TX_RAW) {
-        tx_state(Telegram::Operation::TX_READ);
-        if (EMSESP::response_id() == 0) {
-            Mqtt::clear_response();
-            EMSESP::set_response_id(telegram->type_id);
-            if (telegram->message_data[0] >= (telegram->type_id > 0xFF ? 25 : 27)) {
-                EMSESP::set_read_id(telegram->type_id);
-            }
+        if (new_response) {
+            EMSESP::set_response_id(0);
+            EMSESP::set_read_id(0);
         }
 
-        return;
+        tx_state(Telegram::Operation::NONE); // nothing send, tx not in wait state
     }
-
-    tx_state(telegram->operation); // tx now in a wait state
 }
 
 // add a telegram to the Tx queue.

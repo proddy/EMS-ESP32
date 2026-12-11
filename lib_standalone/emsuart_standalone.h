@@ -46,6 +46,9 @@ class EMSuart {
     static uint8_t  last_tx_src() {
         return 0;
     }
+    static uint8_t  last_tx_len() {
+        return 0;
+    }
 
   private:
     static char * hextoa(char * result, const uint8_t value);

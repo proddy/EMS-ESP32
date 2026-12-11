@@ -1446,6 +1446,7 @@ void Thermostat::select_switchprog(const std::shared_ptr<HeatingCircuit> & hc) {
     hc->switch_type_     = type_id;
     has_update(hc->switchtime1, "", sizeof(hc->switchtime1));
     toggle_fetch(type_id, true);
+    slow_fetch(type_id, false); // read every minute until complete
 }
 
 // 0-6 stays, 7 follows the clock (Monday = 0). Monday until the clock is set
@@ -1488,7 +1489,7 @@ bool Thermostat::switchraw_complete(const uint8_t * raw) const {
     return true;
 }
 
-// the programs are read once, so the shown day has to follow the clock from here
+// the programs are only read every ~10 minutes, so the shown day has to follow the clock from here
 void Thermostat::refresh_switchdays() {
     for (const auto & hc : heating_circuits_) {
         if (!hc || hc->switch_type_ == 0 || !switchraw_complete(hc->switchraw_)) {
@@ -1695,9 +1696,9 @@ void Thermostat::process_RC300Timer(const std::shared_ptr<const Telegram> & tele
         has_update(hc->switchtime1, text, sizeof(hc->switchtime1));
     }
 
-    // our writes update switchraw_ directly, a program change re-enables it in select_switchprog
+    // complete: only re-read every ~10 minutes for changes made on the thermostat or in an app, our own writes update switchraw_ directly
     if (switchraw_complete(hc->switchraw_)) {
-        toggle_fetch(telegram->type_id, false);
+        slow_fetch(telegram->type_id);
     }
 }
 
@@ -1723,7 +1724,7 @@ void Thermostat::process_RC300wwTimer(const std::shared_ptr<const Telegram> & te
     }
 
     if (switchraw_complete(raw)) {
-        toggle_fetch(telegram->type_id, false);
+        slow_fetch(telegram->type_id);
     }
 }
 
