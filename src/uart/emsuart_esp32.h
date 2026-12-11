@@ -53,7 +53,7 @@
 // EMS 1.0
 #define EMSUART_TX_BUSY_WAIT (EMSUART_TX_BIT_TIME / 8) // 13
 #define EMSUART_TX_TIMEOUT (20 * EMSUART_TX_BIT_TIME / EMSUART_TX_BUSY_WAIT)
-#define EMSUART_TX_BRK_EMS (EMSUART_TX_BIT_TIME * 10)
+#define EMSUART_TX_BRK_EMS (EMSUART_TX_BIT_TIME * 11)
 
 // HT3/Junkers - Time to send one Byte (8 Bits, 1 Start Bit, 1 Stop Bit) plus 7 bit delay. The -8 is for lag compensation.
 // since we use a faster processor the lag is negligible
