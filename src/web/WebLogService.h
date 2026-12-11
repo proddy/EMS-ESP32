@@ -111,8 +111,8 @@ class WebLogService : public uuid::log::Handler {
     uint32_t         num_warnings_         = 0;
     LastMessage      last_error_;
     LastMessage      last_warning_;
-    bool             compact_              = true;
-    uuid::log::Level level_                = uuid::log::Level::INFO;
+    bool             compact_ = true;
+    uuid::log::Level level_   = uuid::log::Level::INFO;
 
     // PSRAM-backed scratch buffer reused across every SSE log event
     stringPSRAM scratch_buf_;

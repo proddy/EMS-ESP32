@@ -142,7 +142,7 @@ class EnergyHistory {
     // replace the history with these day and month samples, oldest first (RAM rings in standalone)
     static void test_set(const Sample * days, uint16_t n_days, const Sample * months, uint16_t n_months);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-    static void test_break_outdoor();             // corrupt the saved readings, like a power cycle
+    static void test_break_outdoor();            // corrupt the saved readings, like a power cycle
     static void test_set_minute(int16_t minute); // minute of the day for Today's degree days, -1 = the clock
 #endif
 #endif
@@ -160,14 +160,14 @@ class EnergyHistory {
     static uint8_t  last_mday_; // for midnight detection
     static uint32_t last_check_sec_;
 
-    static bool     load();
-    static bool     create_file();
-    static bool     save_header();
-    static bool     write_day(uint16_t index, const Sample & s);
-    static bool     read_day(uint16_t index, Sample & s);
-    static bool     write_month(uint16_t index, const Sample & s);
-    static bool     read_month(uint16_t index, Sample & s);
-    static bool     read_counters(Sample & out, const Sample * fallback = nullptr);
+    static bool load();
+    static bool create_file();
+    static bool save_header();
+    static bool write_day(uint16_t index, const Sample & s);
+    static bool read_day(uint16_t index, Sample & s);
+    static bool write_month(uint16_t index, const Sample & s);
+    static bool read_month(uint16_t index, Sample & s);
+    static bool read_counters(Sample & out, const Sample * fallback = nullptr);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
     static void sample_outdoor();
 #endif

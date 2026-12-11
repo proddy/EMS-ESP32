@@ -48,7 +48,7 @@ class Roomctrl {
 
     // re-arm the remotes that were active before a restart, so they answer the first polls (#3539)
     static void restore();
-    static void forget();                  // factory reset, nothing is restored after the restart
+    static void forget();                   // factory reset, nothing is restored after the restart
     static void received(const uint8_t hc); // a new remotetemp, a restored value no longer expires
 
     static void set_timeout(uint8_t t); // t in minutes; 0 disables
@@ -61,7 +61,7 @@ class Roomctrl {
   private:
     static constexpr uint32_t SEND_INTERVAL   = 15000;  // 15 sec
     static constexpr uint32_t RESTORE_TIMEOUT = 300000; // 5 min after boot
-    static constexpr uint8_t  HCS           = 4;     // max 4 heating circuits
+    static constexpr uint8_t  HCS             = 4;      // max 4 heating circuits
     enum SendType : uint8_t { TEMP, HUMI };
 
     static uint8_t get_hc(const uint8_t addr);

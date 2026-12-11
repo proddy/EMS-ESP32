@@ -496,15 +496,17 @@ void EMSESP::dump_all_telegrams(uuid::console::Shell & shell) {
     // may reorder those ties differently on libc++ and libstdc++. A total order makes
     // std::unique keep the same row on every platform: a fetched registration wins,
     // otherwise the alphabetically first name.
-    std::sort(telegram_functions_dump.begin(), telegram_functions_dump.end(), [](const EMSdevice::TelegramFunctionDump & a, const EMSdevice::TelegramFunctionDump & b) {
-        if (a.type_id_ != b.type_id_) {
-            return a.type_id_ < b.type_id_;
-        }
-        if (a.fetch_ != b.fetch_) {
-            return a.fetch_ && !b.fetch_;
-        }
-        return strcmp(a.name_, b.name_) < 0;
-    });
+    std::sort(telegram_functions_dump.begin(),
+              telegram_functions_dump.end(),
+              [](const EMSdevice::TelegramFunctionDump & a, const EMSdevice::TelegramFunctionDump & b) {
+                  if (a.type_id_ != b.type_id_) {
+                      return a.type_id_ < b.type_id_;
+                  }
+                  if (a.fetch_ != b.fetch_) {
+                      return a.fetch_ && !b.fetch_;
+                  }
+                  return strcmp(a.name_, b.name_) < 0;
+              });
 
     // Get the iterator for the modified vector
     auto it = std::unique(telegram_functions_dump.begin(),
@@ -1813,8 +1815,7 @@ bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
             return false;
         }
         echo_len = 1;
-    } else if (data[0] != EMSuart::last_tx_src() || echo_len < 5 || echo_len >= length
-               || EMSbus::calculate_crc(data, echo_len - 1) != data[echo_len - 1]) {
+    } else if (data[0] != EMSuart::last_tx_src() || echo_len < 5 || echo_len >= length || EMSbus::calculate_crc(data, echo_len - 1) != data[echo_len - 1]) {
         return false;
     }
 

@@ -104,10 +104,10 @@ class System {
     static bool    command_response(const char * value, const int8_t id, JsonObject output);
     static uint8_t command_service(const char * cmd, const char * value, const bool is_admin); // returns a CommandRet
 #ifndef NO_EMSESP_FEATURE_MAIL
-    static bool    command_sendmail(const char * value, const int8_t id);
+    static bool command_sendmail(const char * value, const int8_t id);
 #endif
-    static bool    command_txpause(const char * value, const int8_t id);
-    static bool    command_led(const char * value, const int8_t id);
+    static bool command_txpause(const char * value, const int8_t id);
+    static bool command_led(const char * value, const int8_t id);
 
     static bool        get_value_info(JsonObject root, const char * cmd);
     static void        get_value_json(JsonObject output, const std::string & circuit, const std::string & name, JsonVariant val);

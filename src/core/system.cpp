@@ -4173,11 +4173,7 @@ bool System::official_build() {
 std::string System::platform_name() {
 #ifndef EMSESP_STANDALONE
     const uint32_t flash_kb = ESP.getFlashChipSize() / 1024;
-    return std::string(EMSESP_PLATFORM)
-           + (flash_kb >= 32768   ? "-32MB"
-              : flash_kb >= 16384 ? "-16MB"
-                                  : "-4MB")
-           + (psram_ ? "+" : "");
+    return std::string(EMSESP_PLATFORM) + (flash_kb >= 32768 ? "-32MB" : flash_kb >= 16384 ? "-16MB" : "-4MB") + (psram_ ? "+" : "");
 #else
     return EMSESP_PLATFORM;
 #endif

@@ -138,37 +138,11 @@ static const CounterSrc HP_FALLBACK[EnergyHistory::GAS_HEAT] = {
 };
 
 static const char * const SLOT_ID[EnergyHistory::N_COUNTERS] = {
-    "compr_total",
-    "boost_total",
-    "supp_total",
-    "compr_heat",
-    "boost_heat",
-    "supp_heat",
-    "compr_dhw",
-    "boost_dhw",
-    "supp_dhw",
-    "solar",
-    "cons_total",
-    "meter_total",
-    "gas_heat",
-    "gas_dhw",
-    "nrg_heat",
-    "nrg_dhw",
-    "meter_heat",
-    "meter_dhw",
-    "compr_cool",
-    "supp_cool",
-    "burn_starts",
-    "burn_min",
-    "heat_starts",
-    "heat_min",
-    "comp_starts",
-    "comp_min",
+    "compr_total", "boost_total", "supp_total",  "compr_heat", "boost_heat",  "supp_heat", "compr_dhw",   "boost_dhw",  "supp_dhw",
+    "solar",       "cons_total",  "meter_total", "gas_heat",   "gas_dhw",     "nrg_heat",  "nrg_dhw",     "meter_heat", "meter_dhw",
+    "compr_cool",  "supp_cool",   "burn_starts", "burn_min",   "heat_starts", "heat_min",  "comp_starts", "comp_min",
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-    "hdd",
-    "t_mean",
-    "t_min",
-    "t_max",
+    "hdd",         "t_mean",      "t_min",       "t_max",
 #endif
 };
 

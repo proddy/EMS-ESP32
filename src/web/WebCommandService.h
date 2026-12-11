@@ -59,7 +59,7 @@ class CommandJob {
     enum class Kind : uint8_t { Command, Profile, Webhook };
 
     Kind        kind = Kind::Command;
-    std::string name;  // command/profile name, or webhook URL
+    std::string name;    // command/profile name, or webhook URL
     std::string value;   // command value, or webhook body
     std::string headers; // webhook headers as a JSON object, empty if none
     bool        has_value = false;

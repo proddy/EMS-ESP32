@@ -110,14 +110,14 @@ void WebLogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
         LastMessage & last = err ? last_error_ : last_warning_;
         ++(err ? num_errors_ : num_warnings_);
         last.uptime_ms = message->uptime_ms;
-        size_t len = std::min(message->text.size(), LAST_MESSAGE_LEN);
+        size_t len     = std::min(message->text.size(), LAST_MESSAGE_LEN);
         // don't cut a multi-byte UTF-8 character in half
         while (len > 0 && len < message->text.size() && (static_cast<uint8_t>(message->text[len]) & 0xC0) == 0x80) {
             --len;
         }
         memcpy(last.text, message->text.data(), len);
         last.text[len] = '\0';
-        last.set = true;
+        last.set       = true;
     }
 
 #ifndef EMSESP_STANDALONE

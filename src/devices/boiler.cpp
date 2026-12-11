@@ -1864,7 +1864,7 @@ void Boiler::process_UBAParametersPlus(const std::shared_ptr<const Telegram> & t
     has_update(telegram, heatingTemp_, 1);
     has_update(telegram, burnMaxPower_, 4);
     fit_power_range(burnMaxPower_);
-    has_update(telegram, burnMinPower_, 5); // removed #2918
+    has_update(telegram, burnMinPower_, 5);   // removed #2918
     has_update(telegram, burnPowerLimit_, 6); // MC110 ceiling for offset 4, #2918
     has_update(telegram, boilHystOff_, 8);
     has_update(telegram, boilHystOn_, 9);

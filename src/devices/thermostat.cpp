@@ -78,9 +78,9 @@ Thermostat::Thermostat(uint8_t device_type, uint8_t device_id, uint8_t product_i
 
         // RC35
     } else if ((model == EMSdevice::EMS_DEVICE_FLAG_RC35) || (model == EMSdevice::EMS_DEVICE_FLAG_RC30_N)) {
-        monitor_typeids   = {0x3E, 0x48, 0x52, 0x5C};
-        set_typeids       = {0x3D, 0x47, 0x51, 0x5B};
-        timer_typeids     = {0x3F, 0x49, 0x53, 0x5D};
+        monitor_typeids = {0x3E, 0x48, 0x52, 0x5C};
+        set_typeids     = {0x3D, 0x47, 0x51, 0x5B};
+        timer_typeids   = {0x3F, 0x49, 0x53, 0x5D};
         if (hasOwn2()) {
             timer2_typeids = {0x42, 0x4C, 0x56, 0x60};
         }
