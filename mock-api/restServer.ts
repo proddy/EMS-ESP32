@@ -6267,12 +6267,17 @@ function deviceData(id: number) {
     emsesp_devicedata_8.nodes[4].v = Math.floor(Math.random() * 100);
   }
 
-  // a device without values, like a gateway, has an empty list; it is not an error
-  let data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
+  return new Response(encoder.encode(deviceNodes(id)) as BodyInit, { headers });
+}
+
+// the values of a device as shown on the Devices page
+// a device without values, like a gateway, has an empty list; it is not an error
+function deviceNodes(id: number) {
+  const data = DEVICE_DATA_MAP[id] ?? { nodes: [] };
   if (id === 3 && gasBoilerNodes().length) {
-    data = { nodes: [...data.nodes, ...gasBoilerNodes()] };
+    return { nodes: [...data.nodes, ...gasBoilerNodes()] };
   }
-  return new Response(encoder.encode(data) as BodyInit, { headers });
+  return data;
 }
 
 function deviceEntities(id: number) {
@@ -6336,11 +6341,17 @@ router
     // );
     // sort by type, like its done in the C++ code
     // a gas-only system has no heat pump boiler
+    // the entity count comes from the device data, so it can't drift from the Devices page
+    const withCount = (d: { id: number; e: number }) => ({
+      ...d,
+      e: DEVICE_DATA_MAP[d.id] ? deviceNodes(d.id).nodes.length : d.e
+    });
     let sorted_devices = emsesp_coredata.devices
       .filter((d) => mock_data.heating === 'heatpump' || d.id !== 8)
-      .sort((a, b) => a.t - b.t);
+      .sort((a, b) => a.t - b.t)
+      .map(withCount);
     // append emsesp_coredata to sorted_devices so Custom is always at the end of the list
-    sorted_devices.push(emsesp_coredata_custom);
+    sorted_devices.push(withCount(emsesp_coredata_custom));
     // return { connected: false, devices: [] }; // uncomment if simulating no devices...
     return { connected: true, devices: sorted_devices };
   })
