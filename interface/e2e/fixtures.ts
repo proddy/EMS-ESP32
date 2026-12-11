@@ -1,6 +1,5 @@
-import { readFileSync } from 'fs';
-
 import { test as base, expect } from '@playwright/test';
+import { readFileSync } from 'fs';
 
 export { expect };
 
@@ -38,7 +37,10 @@ export const test = base.extend<Fixtures>({
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => {
         const text = message.text();
-        if (message.type() === 'error' && !expectedErrors.some((re) => re.test(text)))
+        if (
+          message.type() === 'error' &&
+          !expectedErrors.some((re) => re.test(text))
+        )
           errors.push(text);
       });
       await use(errors);

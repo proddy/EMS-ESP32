@@ -15,9 +15,7 @@ describe('Schema', () => {
   it('reports required fields that are empty', async () => {
     const schema = new Schema({ name: { required: true, message: 'needed' } });
     for (const value of [undefined, null, '']) {
-      expect((await run(schema, { name: value })).name?.[0]?.message).toBe(
-        'needed'
-      );
+      expect((await run(schema, { name: value })).name?.[0]?.message).toBe('needed');
     }
   });
 
@@ -61,9 +59,7 @@ describe('Schema', () => {
       code: { type: 'string', pattern: /^[a-z]+$/, message: 'letters' }
     });
     expect(await run(schema, { code: 'abc' })).toEqual({});
-    expect((await run(schema, { code: 'ab1' })).code?.[0]?.message).toBe(
-      'letters'
-    );
+    expect((await run(schema, { code: 'ab1' })).code?.[0]?.message).toBe('letters');
   });
 
   it('always runs custom validators and collects every error for a field', async () => {

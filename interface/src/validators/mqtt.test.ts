@@ -68,9 +68,7 @@ describe('createMqttSettingsValidator', () => {
   });
 
   it('checks the port, keep alive and heartbeat ranges', async () => {
-    expect(await fieldErrors(settings({ port: 0, keep_alive: 86400 }))).toEqual(
-      {}
-    );
+    expect(await fieldErrors(settings({ port: 0, keep_alive: 86400 }))).toEqual({});
     const errors = await fieldErrors(
       settings({ port: 65536, keep_alive: 0, publish_time_heartbeat: 9 })
     );
@@ -83,9 +81,7 @@ describe('createMqttSettingsValidator', () => {
 
   it('requires a valid host', async () => {
     expect(await fieldErrors(settings({ host: '' }))).toHaveProperty('host');
-    expect(await fieldErrors(settings({ host: 'mqtt://x' }))).toHaveProperty(
-      'host'
-    );
+    expect(await fieldErrors(settings({ host: 'mqtt://x' }))).toHaveProperty('host');
   });
 
   it('validates rootCA only for the selected TLS check', async () => {
@@ -96,8 +92,6 @@ describe('createMqttSettingsValidator', () => {
     );
     expect(await fieldErrors(tls(FINGERPRINT_COLONS), 'fingerprint')).toEqual({});
     expect(await fieldErrors(tls(''), 'ca')).toHaveProperty('rootCA');
-    expect(await fieldErrors(tls('-----BEGIN CERTIFICATE-----'), 'ca')).toEqual(
-      {}
-    );
+    expect(await fieldErrors(tls('-----BEGIN CERTIFICATE-----'), 'ca')).toEqual({});
   });
 });

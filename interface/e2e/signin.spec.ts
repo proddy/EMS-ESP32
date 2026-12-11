@@ -12,7 +12,9 @@ test('signs in with the default admin account', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page.locator('.main')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('access_token'))).toBeTruthy();
+  expect(
+    await page.evaluate(() => localStorage.getItem('access_token'))
+  ).toBeTruthy();
 });
 
 test.describe(() => {

@@ -79,7 +79,10 @@ describe('IP_OR_HOSTNAME_VALIDATOR', () => {
     }
   );
 
-  it.each(['mqtt://broker', 'broker:1883', 'ems esp'])('rejects %s', async (value) => {
-    expect(await accepts(IP_OR_HOSTNAME, value)).toBe(false);
-  });
+  it.each(['mqtt://broker', 'broker:1883', 'ems esp'])(
+    'rejects %s',
+    async (value) => {
+      expect(await accepts(IP_OR_HOSTNAME, value)).toBe(false);
+    }
+  );
 });
