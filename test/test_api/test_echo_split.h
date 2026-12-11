@@ -78,7 +78,35 @@ void echo_split_broadcast_test() {
     EMSESP::rxservice_.loop();
 }
 
-// frames that look glued but must stay whole: a damaged tail, a damaged echo, and a byte that isn't our poll reply
+// our read echo with a damaged CRC, then a valid 0x19 broadcast, as in message #1386 of the dev.32 EMS log
+void echo_split_damaged_echo_test() {
+    EMSESP::rxservice_.loop();
+    const uint8_t id    = EMSbus::ems_bus_id();
+    auto          frame = es_transmit({id, 0x88, ES_TYPE, 0x00, 0x1B});
+    frame.back() ^= 0x06;
+    es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
+
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    TEST_ASSERT_EQUAL_UINT8(1, es_queued(0x08, ES_TYPE));
+    EMSESP::rxservice_.loop();
+}
+
+// "Split own echo from Rx: 49 88 02 00 1B C3 FF": the FF is the idle time before our <BRK>, not the boiler's reply
+void echo_split_trailing_ff_test() {
+    EMSESP::rxservice_.loop();
+    const uint8_t id    = EMSbus::ems_bus_id();
+    auto          frame = es_transmit({id, 0x88, ES_TYPE, 0x00, 0x1B});
+    EMSbus::tx_state(Telegram::Operation::TX_READ);
+
+    frame.push_back(0xFF);
+    EMSESP::incoming_telegram(frame.data(), frame.size());
+    TEST_ASSERT_EQUAL_UINT8(Telegram::Operation::TX_READ, EMSbus::tx_state()); // still waiting for the reply
+    TEST_ASSERT_EQUAL_UINT8(1, es_queued(id, ES_TYPE));
+    EMSbus::tx_state(Telegram::Operation::NONE);
+    EMSESP::rxservice_.loop();
+}
+
+// frames that look glued but must stay whole: a damaged tail, an echo that isn't ours, and a byte that isn't our poll reply
 void echo_split_bad_crc_test() {
     EMSESP::rxservice_.loop();
     const uint8_t id = EMSbus::ems_bus_id();
@@ -91,7 +119,7 @@ void echo_split_bad_crc_test() {
     TEST_ASSERT_EQUAL_UINT8(0, es_queued(0x08, ES_TYPE));
 
     frame = es_transmit({id, 0x88, ES_TYPE, 0x00, 0x1B});
-    frame[4] ^= 0x01; // echo differs from what we sent
+    frame[0] ^= 0x01; // starts with another source than ours
     es_append(frame, {0x08, 0x00, ES_TYPE, 0x00, 0x11, 0x22, 0x33});
     EMSESP::incoming_telegram(frame.data(), frame.size());
     TEST_ASSERT_EQUAL_UINT8(0, es_queued(0x08, ES_TYPE));
@@ -108,5 +136,7 @@ void run_echo_split_tests() {
     RUN_TEST(echo_split_poll_reply_test);
     RUN_TEST(echo_split_write_ack_test);
     RUN_TEST(echo_split_broadcast_test);
+    RUN_TEST(echo_split_damaged_echo_test);
+    RUN_TEST(echo_split_trailing_ff_test);
     RUN_TEST(echo_split_bad_crc_test);
 }

@@ -170,7 +170,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
 
     // TXMODE is hardware controlled mode
     if (tx_mode_ == EMS_TXMODE_HW) {
-        uart_write_bytes_with_break(EMSUART_NUM, buf, len, 11); // 11 bit times, some bus masters miss a 10 bit <BRK> (#3549)
+        uart_write_bytes_with_break(EMSUART_NUM, buf, len, 10); // a longer <BRK> is missed by EMS 1.0 boilers (#3549)
         return EMS_TX_STATUS_OK;
     }
 

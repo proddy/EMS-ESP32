@@ -1804,6 +1804,8 @@ void EMSESP::reply_identity(const uint8_t dest, const uint8_t type_id, const uin
 
 // when the bus master misses the <BRK> after something we sent, the echo is glued to the front of the next poll, reply or broadcast (#3549)
 // split it off and process both parts. last_tx_src() is 0 if the last thing we sent was a poll reply
+// the echo itself may be corrupted by the missed <BRK>, so a telegram that follows only needs its own CRC to be valid
+// a single 0xFF after the echo is the idle time before our <BRK> read as a byte, not a reply, so it's dropped
 bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
     if (length < 2 || EMSbus::calculate_crc(data, length - 1) == data[length - 1]) {
         return false;
@@ -1815,12 +1817,16 @@ bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
             return false;
         }
         echo_len = 1;
-    } else if (data[0] != EMSuart::last_tx_src() || echo_len < 5 || echo_len >= length || EMSbus::calculate_crc(data, echo_len - 1) != data[echo_len - 1]) {
+    } else if (data[0] != EMSuart::last_tx_src() || echo_len < 5 || echo_len >= length) {
         return false;
     }
 
     const uint8_t rest = length - echo_len;
-    if (rest != 1 && (rest < 5 || rest > EMS_MAX_TELEGRAM_LENGTH || EMSbus::calculate_crc(data + echo_len, rest - 1) != data[length - 1])) {
+    if (rest == 1) {
+        if (echo_len > 1 && EMSbus::calculate_crc(data, echo_len - 1) != data[echo_len - 1]) {
+            return false;
+        }
+    } else if (rest < 5 || rest > EMS_MAX_TELEGRAM_LENGTH || EMSbus::calculate_crc(data + echo_len, rest - 1) != data[length - 1]) {
         return false;
     }
 
@@ -1828,7 +1834,9 @@ bool EMSESP::split_own_echo(uint8_t * data, const uint8_t length) {
     if (echo_len > 1) {
         incoming_telegram(data, echo_len);
     }
-    incoming_telegram(data + echo_len, rest);
+    if (rest > 1 || data[echo_len] != 0xFF) {
+        incoming_telegram(data + echo_len, rest);
+    }
     return true;
 }
 
@@ -1894,8 +1902,8 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
                 // not for response to raw send commands without read_id set
                 if ((response_id_ == 0 || read_id_ > 0) && (txservice_.read_next_tx(data[3], length) > 0)) {
                     read_next_ = true;
-                    txservice_.send(); // read next part within same poll or:
-                    // txservice_.send_poll(); // close the bus, next request in new poll
+                    // close the bus, the next part goes in our next poll so the master can send its broadcasts in between (#3549)
+                    txservice_.send_poll();
                 } else {
                     read_next_ = false;
                     txservice_.send_poll(); // close the bus
@@ -1944,8 +1952,13 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
             if (poll_id != EMSdevice::EMS_DEVICE_ID_MODEM && wait_polls < EMS_WAIT_KM_POLLS
                 && (uuid::get_uptime_sec() - connect_time) < EMS_WAIT_KM_TIMEOUT) {
                 // a remote restored after a restart answers its own polls, else the thermostat raises an error (#3539)
+                // our own polls get an empty reply, unanswered polls make the master poll us only every few seconds
                 if (rxservice_.bus_connected()) {
-                    Roomctrl::send(poll_id);
+                    if (poll_id == EMSbus::ems_bus_id()) {
+                        txservice_.send_poll();
+                    } else {
+                        Roomctrl::send(poll_id);
+                    }
                 }
                 return;
             }

@@ -158,6 +158,11 @@ void RxService::check_connection() {
         return;
     }
 
+    // while waiting for a KM200 at the start EMS-ESP doesn't answer its polls, so the master polls it too rarely to judge the bus
+    if (!connected && EMSESP::wait_km()) {
+        return;
+    }
+
     was_connected_ = connected;
     if (connected) {
         LOG_INFO("EMS bus connected");
