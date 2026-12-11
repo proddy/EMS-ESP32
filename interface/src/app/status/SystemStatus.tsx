@@ -36,7 +36,7 @@ import {
   systemInfo
 } from './status';
 
-/** An error or warning younger than this colours the System Log dot. */
+/** An error younger than this colours the System Log dot. */
 const LOG_RECENT_S = 24 * 3600;
 
 const SystemStatus = () => {
@@ -83,15 +83,10 @@ const SystemStatus = () => {
   const ntp = ntpInfo(data.ntp_status, LL);
   const update = updateAvailable(versions);
   const errors = data.log_errors ?? 0;
-  const warnings = data.log_warnings ?? 0;
   const hasLogCounts = data.log_errors !== undefined;
-  // the dot shows what happened lately; the counts cover the whole time since the restart
+  // the dot shows what happened lately; the count covers the whole time since the restart
   const recent = (m?: LogLastMessage) => m !== undefined && m.age < LOG_RECENT_S;
-  const logState = recent(data.log_last_error)
-    ? 'err'
-    : recent(data.log_last_warning)
-      ? 'warn'
-      : 'ok';
+  const logState = recent(data.log_last_error) ? 'err' : 'ok';
   const join = (...parts: (string | false | undefined)[]) =>
     parts.filter(Boolean).join(' · ');
 
@@ -202,12 +197,7 @@ const SystemStatus = () => {
             color="#40828f"
             title={LL.SYSTEM_LOG()}
             text={
-              hasLogCounts
-                ? join(
-                    LL.NUM_ERRORS({ num: errors }),
-                    LL.NUM_WARNINGS({ num: warnings })
-                  )
-                : LL.VIEW_LOG()
+              hasLogCounts ? LL.NUM_ERRORS({ num: errors }) : LL.VIEW_LOG()
             }
             state={hasLogCounts ? logState : undefined}
           />

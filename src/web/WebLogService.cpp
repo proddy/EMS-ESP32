@@ -80,11 +80,11 @@ void WebLogService::last_to_json(const LastMessage & m, JsonObject root, const c
     out["text"]        = static_cast<const char *>(m.text); // a char array would be stored as a literal: by pointer, full length
 }
 
-// drop the oldest message below WARNING, so errors and warnings stay in the buffer longer.
-// Only when the buffer holds nothing but errors and warnings is the oldest of those dropped
+// drop the oldest message that is not an error, so errors stay in the buffer longer.
+// Only when the buffer holds nothing but errors is the oldest error dropped
 void WebLogService::drop_oldest() {
     for (auto it = log_messages_.begin(); it != log_messages_.end(); ++it) {
-        if (it->level_ > uuid::log::Level::WARNING) {
+        if (it->level_ > uuid::log::Level::ERR) {
             log_messages_.erase(it);
             return;
         }
