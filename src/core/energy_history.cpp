@@ -176,13 +176,53 @@ static bool               upgrade_failed_ = false; // keep the old file untouche
 static uint32_t           nrg_day_cap_    = 0;     // max centi-kWh per day for nrgheat/nrg (nominal power × 24 h), 0 = unknown
 
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-// today's outdoor temperature readings (0.1 °C), in RAM only: a restart starts the day's mean, min and max again
 static constexpr uint32_t OUTDOOR_SEC       = 600;
+static constexpr uint16_t OUTDOOR_MIN_N     = 36; // 6 h of readings, else the day stores no temperatures
 static uint32_t           last_outdoor_sec_ = 0;
-static int32_t            t_sum_            = 0;
-static uint16_t           t_n_              = 0;
-static int16_t            t_min_            = 0;
-static int16_t            t_max_            = 0;
+
+// today's outdoor temperature readings (0.1 °C). They survive restarts, panics and watchdog resets but not a power cycle
+// or a changed RAM layout, hence the magic and checksum; readings of another day are dropped on restore
+struct OutdoorDay {
+    uint32_t magic;
+    uint32_t ymd;
+    int32_t  sum;
+    uint16_t n;
+    int16_t  min;
+    int16_t  max;
+    uint32_t check;
+};
+
+static constexpr uint32_t OUTDOOR_MAGIC = 0x4F445452; // 'ODTR'
+
+#ifndef EMSESP_STANDALONE
+RTC_NOINIT_ATTR static OutdoorDay od_;
+#else
+static OutdoorDay od_;
+#endif
+
+static uint32_t od_checksum() {
+    uint32_t c = od_.magic;
+    c          = c * 31 + od_.ymd;
+    c          = c * 31 + static_cast<uint32_t>(od_.sum);
+    c          = c * 31 + od_.n;
+    c          = c * 31 + static_cast<uint16_t>(od_.min);
+    c          = c * 31 + static_cast<uint16_t>(od_.max);
+    return c;
+}
+
+static void od_seal() {
+    od_.magic = OUTDOOR_MAGIC;
+    od_.check = od_checksum();
+}
+
+static void od_clear(uint32_t ymd) {
+    od_.ymd = ymd;
+    od_.sum = 0;
+    od_.n   = 0;
+    od_.min = 0;
+    od_.max = 0;
+    od_seal();
+}
 #endif
 
 static uint32_t ymd_of(uint32_t ymd) {
@@ -190,6 +230,12 @@ static uint32_t ymd_of(uint32_t ymd) {
 }
 
 void EnergyHistory::start() {
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    // the date is checked by restore_outdoor() once the clock is set
+    if (od_.magic != OUTDOOR_MAGIC || od_.check != od_checksum()) {
+        od_clear(0);
+    }
+#endif
     loaded_ = load();
     if (!loaded_) {
         // the file is created by take_snapshot() once a counter has been read
@@ -211,6 +257,9 @@ void EnergyHistory::start() {
         tm *   tm_ = localtime(&now);
         if (tm_) {
             last_mday_ = tm_->tm_mday;
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+            restore_outdoor(ymd_today());
+#endif
             if (header_.has_baseline == 0) {
                 take_snapshot(false);
             }
@@ -239,6 +288,9 @@ void EnergyHistory::loop() {
     if (last_mday_ == 255) {
         last_mday_      = tm_->tm_mday;
         last_retry_sec_ = now_sec;
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+        restore_outdoor(ymd_today());
+#endif
         if (header_.has_baseline == 0) {
             take_snapshot(false);
         }
@@ -250,8 +302,7 @@ void EnergyHistory::loop() {
         take_snapshot(true);
         last_mday_ = tm_->tm_mday;
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-        t_sum_ = 0;
-        t_n_   = 0;
+        od_clear(ymd_today());
 #endif
         return;
     }
@@ -617,30 +668,45 @@ void EnergyHistory::sample_outdoor() {
 }
 
 void EnergyHistory::add_outdoor(int16_t deci) {
-    if (t_n_ == 0) {
-        t_sum_ = 0;
-        t_min_ = deci;
-        t_max_ = deci;
-    } else if (t_n_ == UINT16_MAX) {
+    if (od_.n == 0) {
+        od_.ymd = ymd_today();
+        od_.sum = 0;
+        od_.min = deci;
+        od_.max = deci;
+    } else if (od_.n == UINT16_MAX) {
         return;
     }
-    t_sum_ += deci;
-    t_n_++;
-    t_min_ = deci < t_min_ ? deci : t_min_;
-    t_max_ = deci > t_max_ ? deci : t_max_;
+    od_.sum += deci;
+    od_.n++;
+    od_.min = deci < od_.min ? deci : od_.min;
+    od_.max = deci > od_.max ? deci : od_.max;
+    od_seal();
+}
+
+bool EnergyHistory::restore_outdoor(uint32_t ymd) {
+    if (od_.magic == OUTDOOR_MAGIC && od_.check == od_checksum() && od_.ymd == ymd) {
+        return true;
+    }
+    od_clear(ymd);
+    return false;
+}
+
+uint16_t EnergyHistory::outdoor_count() {
+    return od_.n;
 }
 
 // degree days continue from prev; the temperatures are today's own, MISSING without readings
+// (or, when closing the day, with too few of them to stand for the whole day)
 void EnergyHistory::fill_outdoor(Sample & s, const Sample * prev, bool day_end) {
     const uint32_t prev_hdd = (prev && prev->c[HDD] != MISSING) ? prev->c[HDD] : 0;
     s.c[HDD]                = prev_hdd;
     s.c[T_MEAN]             = MISSING;
     s.c[T_MIN]              = MISSING;
     s.c[T_MAX]              = MISSING;
-    if (t_n_ == 0) {
+    if (od_.n == 0 || (day_end && od_.n < OUTDOOR_MIN_N)) {
         return;
     }
-    const int16_t mean = (int16_t)lround((double)t_sum_ / t_n_);
+    const int16_t mean = (int16_t)lround((double)od_.sum / od_.n);
     uint32_t      hdd  = mean < HDD_BASE ? (uint32_t)(HDD_BASE - mean) * 10 : 0; // 0.1 K → 0.01 K·day
     if (!day_end) {
         // the part of the day so far
@@ -650,9 +716,15 @@ void EnergyHistory::fill_outdoor(Sample & s, const Sample * prev, bool day_end) 
     }
     s.c[HDD]    = prev_hdd + hdd;
     s.c[T_MEAN] = TEMP_ZERO + mean;
-    s.c[T_MIN]  = TEMP_ZERO + t_min_;
-    s.c[T_MAX]  = TEMP_ZERO + t_max_;
+    s.c[T_MIN]  = TEMP_ZERO + od_.min;
+    s.c[T_MAX]  = TEMP_ZERO + od_.max;
 }
+
+#if defined(EMSESP_TEST)
+void EnergyHistory::test_break_outdoor() {
+    od_.check ^= 1;
+}
+#endif
 
 bool EnergyHistory::month_temps(uint32_t ym, Sample & out, int32_t extra_sum, uint16_t extra_n, int16_t extra_min, int16_t extra_max) {
     int32_t  sum = extra_sum;
@@ -1265,8 +1337,8 @@ bool EnergyHistory::toJson(JsonObject output, const char * period, uint16_t max_
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
             fill_outdoor(now, &baseline_, false);
             // today counts as one day of the month, with its mean so far
-            const int32_t today_mean = t_n_ ? (int32_t)lround((double)t_sum_ / t_n_) : 0;
-            month_temps(today / 100u, now, today_mean, t_n_ ? 1 : 0, t_min_, t_max_);
+            const int32_t today_mean = od_.n ? (int32_t)lround((double)od_.sum / od_.n) : 0;
+            month_temps(today / 100u, now, today_mean, od_.n ? 1 : 0, od_.min, od_.max);
 #endif
             now.ymd       = today;
             JsonObject pt = emit_month(*start, now, header_.month_count);

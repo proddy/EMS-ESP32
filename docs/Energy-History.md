@@ -49,7 +49,7 @@ The Starts & Run Time card shows the starts per day or month for the burner (gas
 
 ## Outdoor temperature and degree days
 
-Not on boards with 4 MB flash. The gateway reads the outdoor temperature every 10 minutes and keeps the day's mean, minimum and maximum, which are stored at midnight. After a restart the day starts again from the first reading. The Energy Use card shows the mean below each day or month bar, and the Dashboard's outdoor temperature shows today's range.
+Not on boards with 4 MB flash. The gateway reads the outdoor temperature every 10 minutes and keeps the day's mean, minimum and maximum, which are stored at midnight. A restart (firmware update, settings change, crash) keeps the day's readings; a power cut or a restart on another day starts the day again. A day closed with less than 6 hours of readings (36), such as the day of a power cut or the first day, stores no temperatures and no degree days, and is left out of the kWh per degree day. Today shows whatever readings there are. The Energy Use card shows the mean below each day or month bar, and the Dashboard's outdoor temperature shows today's range.
 
 Heating degree days say how cold it was: a day with a mean of 5 °C has 10.5 degree days (base 15.5 °C), a day of 16 °C or warmer has none. The Energy Use card divides the heating energy (gas for heating, or heat pump electricity for heating) by the degree days of the last 7 days, or of the months shown, to give kWh per degree day. That number stays about the same in mild and cold weeks, so it shows whether the house or the heating got better or worse, for example after new insulation or a change of the heating curve. It isn't shown in the Hot Water tab, or below 1 degree day.
 

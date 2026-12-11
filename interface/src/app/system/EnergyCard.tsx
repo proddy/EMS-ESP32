@@ -560,7 +560,10 @@ const HistoryChart = ({
   // heating energy per degree day over the same completed days (last 7) or months as the CoP
   const perHdd = useMemo(() => {
     if (temps.hdd < 0) return undefined;
-    const done = bars.filter((b) => !b.running && !b.excluded);
+    // a day with too few readings has no mean and no degree days, so its energy would count against nothing
+    const done = bars.filter(
+      (b) => !b.running && !b.excluded && b.tmean !== undefined
+    );
     const range = period === 'day' ? done.slice(-7) : done;
     const hdd = range.reduce((s, b) => s + (b.hdd ?? 0), 0);
     const use = range.reduce((s, b) => s + (b.heatUse ?? 0), 0);

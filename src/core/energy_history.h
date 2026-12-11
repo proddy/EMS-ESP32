@@ -129,11 +129,18 @@ class EnergyHistory {
     static bool month_temps(uint32_t ym, Sample & out, int32_t extra_sum = 0, uint16_t extra_n = 0, int16_t extra_min = 0, int16_t extra_max = 0);
     // add an outdoor temperature reading (0.1 °C) to today's running mean, min and max
     static void add_outdoor(int16_t deci);
+    // keep the readings saved before a restart if they are intact and from day ymd, else start the day again; true when kept
+    static bool     restore_outdoor(uint32_t ymd);
+    static uint16_t outdoor_count();
+    static void     fill_outdoor(Sample & s, const Sample * prev, bool day_end); // day_end: close the day; else live so far
 #endif
 
 #if defined(EMSESP_TEST)
     // replace the history with these day and month samples, oldest first (RAM rings in standalone)
     static void test_set(const Sample * days, uint16_t n_days, const Sample * months, uint16_t n_months);
+#ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    static void test_break_outdoor(); // corrupt the saved readings, like a power cycle
+#endif
 #endif
 
   private:
@@ -159,7 +166,6 @@ class EnergyHistory {
     static bool     read_counters(Sample & out, const Sample * fallback = nullptr);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
     static void sample_outdoor();
-    static void fill_outdoor(Sample & s, const Sample * prev, bool day_end); // day_end: close the day; else live so far
 #endif
     static bool     clock_ok(); // true when local time looks set (year >= 2020)
     static uint32_t ymd_today();

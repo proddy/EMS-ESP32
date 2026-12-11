@@ -269,6 +269,50 @@ void energy_history_month_temps_test() {
     TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, m.c[EnergyHistory::T_MEAN]);
 }
 
+// the day's readings are kept over a restart on the same day, dropped for another day or when corrupted
+// (power cycle); a day closed with under 6 h of readings stores no temperatures and adds no degree days
+void energy_history_outdoor_restore_test() {
+    const time_t   now   = time(nullptr);
+    const tm *     tm_   = localtime(&now);
+    const uint32_t today = (uint32_t)(tm_->tm_year + 1900) * 10000 + (tm_->tm_mon + 1) * 100 + tm_->tm_mday;
+
+    EnergyHistory::Sample prev = eh_sample(20261201, 0);
+    prev.c[EnergyHistory::HDD] = 5000;
+    EnergyHistory::Sample s    = eh_sample(20261202, 0);
+
+    EnergyHistory::restore_outdoor(0);
+    for (int i = 0; i < 36; i++) {
+        EnergyHistory::add_outdoor(i < 18 ? 20 : 40); // mean 3.0 °C
+    }
+    TEST_ASSERT_TRUE(EnergyHistory::restore_outdoor(today));
+    TEST_ASSERT_EQUAL_UINT16(36, EnergyHistory::outdoor_count());
+    EnergyHistory::fill_outdoor(s, &prev, true);
+    TEST_ASSERT_EQUAL_INT32(30, (int32_t)s.c[EnergyHistory::T_MEAN] - (int32_t)EnergyHistory::TEMP_ZERO);
+    TEST_ASSERT_EQUAL_INT32(20, (int32_t)s.c[EnergyHistory::T_MIN] - (int32_t)EnergyHistory::TEMP_ZERO);
+    TEST_ASSERT_EQUAL_INT32(40, (int32_t)s.c[EnergyHistory::T_MAX] - (int32_t)EnergyHistory::TEMP_ZERO);
+    TEST_ASSERT_EQUAL_UINT32(5000 + 1250, s.c[EnergyHistory::HDD]); // 15.5 - 3.0 = 12.5 K·day
+
+    EnergyHistory::test_break_outdoor();
+    TEST_ASSERT_FALSE(EnergyHistory::restore_outdoor(today));
+    TEST_ASSERT_EQUAL_UINT16(0, EnergyHistory::outdoor_count());
+
+    EnergyHistory::add_outdoor(30);
+    TEST_ASSERT_FALSE(EnergyHistory::restore_outdoor(20000101));
+    TEST_ASSERT_EQUAL_UINT16(0, EnergyHistory::outdoor_count());
+
+    for (int i = 0; i < 35; i++) {
+        EnergyHistory::add_outdoor(30);
+    }
+    EnergyHistory::fill_outdoor(s, &prev, true);
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[EnergyHistory::T_MEAN]);
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[EnergyHistory::T_MIN]);
+    TEST_ASSERT_EQUAL_UINT32(5000, s.c[EnergyHistory::HDD]);
+    EnergyHistory::fill_outdoor(s, &prev, false); // Today still shows them
+    TEST_ASSERT_EQUAL_INT32(30, (int32_t)s.c[EnergyHistory::T_MEAN] - (int32_t)EnergyHistory::TEMP_ZERO);
+
+    EnergyHistory::restore_outdoor(0);
+}
+
 #endif
 
 // hiding a day zeroes its bar, leaves the next day alone and takes it out of its month; showing it again undoes both
@@ -434,6 +478,7 @@ void run_energy_history_tests() {
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
     RUN_TEST(energy_history_outdoor_test);
     RUN_TEST(energy_history_month_temps_test);
+    RUN_TEST(energy_history_outdoor_restore_test);
 #endif
     RUN_TEST(energy_history_exclude_test);
     RUN_TEST(energy_history_running_month_test);
