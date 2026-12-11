@@ -313,6 +313,81 @@ void energy_history_outdoor_restore_test() {
     EnergyHistory::restore_outdoor(0);
 }
 
+// start the day again, add each reading `times` times, then fill a sample after one with prev_hdd degree days
+static EnergyHistory::Sample eh_outdoor_day(std::initializer_list<int16_t> readings, int times, bool day_end, uint32_t prev_hdd = 0) {
+    EnergyHistory::restore_outdoor(0);
+    for (int16_t r : readings) {
+        for (int i = 0; i < times; i++) {
+            EnergyHistory::add_outdoor(r);
+        }
+    }
+    EnergyHistory::Sample prev = eh_sample(20261201, 0);
+    prev.c[EnergyHistory::HDD] = prev_hdd;
+    EnergyHistory::Sample s    = eh_sample(20261202, 0);
+    EnergyHistory::fill_outdoor(s, &prev, day_end);
+    return s;
+}
+
+static int32_t eh_temp(const EnergyHistory::Sample & s, uint8_t slot) {
+    return (int32_t)s.c[slot] - (int32_t)EnergyHistory::TEMP_ZERO;
+}
+
+// readings → the day's mean (rounded half away from zero), min, max and degree days; Today's share of the day
+void energy_history_outdoor_calc_test() {
+    // a mean of exactly half a step rounds away from zero, on both sides of 0 °C
+    EnergyHistory::Sample s = eh_outdoor_day({0, 1}, 18, true);
+    TEST_ASSERT_EQUAL_INT32(1, eh_temp(s, EnergyHistory::T_MEAN));
+    s = eh_outdoor_day({0, -1}, 18, true);
+    TEST_ASSERT_EQUAL_INT32(-1, eh_temp(s, EnergyHistory::T_MEAN));
+
+    // frost day: -8.0 and -2.0 °C, mean -5.0 °C, 15.5 + 5.0 = 20.5 K·day on top of the previous total
+    s = eh_outdoor_day({-80, -20}, 18, true, 5000);
+    TEST_ASSERT_EQUAL_INT32(-50, eh_temp(s, EnergyHistory::T_MEAN));
+    TEST_ASSERT_EQUAL_INT32(-80, eh_temp(s, EnergyHistory::T_MIN));
+    TEST_ASSERT_EQUAL_INT32(-20, eh_temp(s, EnergyHistory::T_MAX));
+    TEST_ASSERT_EQUAL_UINT32(5000 + 2050, s.c[EnergyHistory::HDD]);
+
+    // at the base no degree days, just below it 0.1 K·day; the temperatures are stored either way
+    s = eh_outdoor_day({155}, 36, true, 5000);
+    TEST_ASSERT_EQUAL_UINT32(5000, s.c[EnergyHistory::HDD]);
+    TEST_ASSERT_EQUAL_INT32(155, eh_temp(s, EnergyHistory::T_MEAN));
+    s = eh_outdoor_day({154}, 36, true, 5000);
+    TEST_ASSERT_EQUAL_UINT32(5010, s.c[EnergyHistory::HDD]);
+
+    // no readings: no temperatures, degree days carried on; none in the previous sample (older file) or no previous sample counts as 0
+    s = eh_outdoor_day({}, 0, true, 5000);
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[EnergyHistory::T_MEAN]);
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[EnergyHistory::T_MAX]);
+    TEST_ASSERT_EQUAL_UINT32(5000, s.c[EnergyHistory::HDD]);
+    s = eh_outdoor_day({}, 0, true, EnergyHistory::MISSING);
+    TEST_ASSERT_EQUAL_UINT32(0, s.c[EnergyHistory::HDD]);
+    EnergyHistory::fill_outdoor(s, nullptr, true);
+    TEST_ASSERT_EQUAL_UINT32(0, s.c[EnergyHistory::HDD]);
+
+    // Today: 5.5 °C is 10 K·day for a whole day, scaled by the minutes so far; one reading is enough
+    EnergyHistory::test_set_minute(720);
+    s = eh_outdoor_day({55}, 1, false, 5000);
+    TEST_ASSERT_EQUAL_UINT32(5000 + 500, s.c[EnergyHistory::HDD]);
+    TEST_ASSERT_EQUAL_INT32(55, eh_temp(s, EnergyHistory::T_MEAN));
+    EnergyHistory::test_set_minute(0);
+    s = eh_outdoor_day({55}, 1, false, 5000);
+    TEST_ASSERT_EQUAL_UINT32(5000, s.c[EnergyHistory::HDD]);
+    EnergyHistory::test_set_minute(1439);
+    s = eh_outdoor_day({55}, 1, false, 5000);
+    TEST_ASSERT_EQUAL_UINT32(5000 + 999, s.c[EnergyHistory::HDD]);
+    EnergyHistory::test_set_minute(-1);
+
+    // the count stops at its limit instead of wrapping to 0; later readings are ignored
+    eh_outdoor_day({10}, UINT16_MAX, true);
+    EnergyHistory::add_outdoor(-500);
+    TEST_ASSERT_EQUAL_UINT16(UINT16_MAX, EnergyHistory::outdoor_count());
+    EnergyHistory::fill_outdoor(s, nullptr, true);
+    TEST_ASSERT_EQUAL_INT32(10, eh_temp(s, EnergyHistory::T_MEAN));
+    TEST_ASSERT_EQUAL_INT32(10, eh_temp(s, EnergyHistory::T_MIN));
+
+    EnergyHistory::restore_outdoor(0);
+}
+
 #endif
 
 // hiding a day zeroes its bar, leaves the next day alone and takes it out of its month; showing it again undoes both
@@ -479,6 +554,7 @@ void run_energy_history_tests() {
     RUN_TEST(energy_history_outdoor_test);
     RUN_TEST(energy_history_month_temps_test);
     RUN_TEST(energy_history_outdoor_restore_test);
+    RUN_TEST(energy_history_outdoor_calc_test);
 #endif
     RUN_TEST(energy_history_exclude_test);
     RUN_TEST(energy_history_running_month_test);

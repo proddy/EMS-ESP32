@@ -139,7 +139,8 @@ class EnergyHistory {
     // replace the history with these day and month samples, oldest first (RAM rings in standalone)
     static void test_set(const Sample * days, uint16_t n_days, const Sample * months, uint16_t n_months);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
-    static void test_break_outdoor(); // corrupt the saved readings, like a power cycle
+    static void test_break_outdoor();             // corrupt the saved readings, like a power cycle
+    static void test_set_minute(int16_t minute); // minute of the day for Today's degree days, -1 = the clock
 #endif
 #endif
 

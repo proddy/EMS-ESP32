@@ -130,7 +130,8 @@ export const hasHeatCurve = (items: readonly SysItem[], tag: string): boolean =>
 // flow temperature at an outdoor temperature, null where the circuit doesn't heat
 export const curveFlow = (c: HeatCurve, outdoor: number): number | null => {
   if (outdoor >= c.room) return null;
-  // a lower room setpoint (eco) moves the curve down, about 2 K flow per K room at the design point
+  // a lower room setpoint (eco) moves the curve down: 1 K flow per K room on the straight line,
+  // about 2 K per K at the design point on the bent curve
   const span = REF_ROOM - c.minExt;
   let flow: number;
   if (c.linear && c.base !== undefined) {

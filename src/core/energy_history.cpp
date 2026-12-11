@@ -194,6 +194,10 @@ struct OutdoorDay {
 
 static constexpr uint32_t OUTDOOR_MAGIC = 0x4F445452; // 'ODTR'
 
+#if defined(EMSESP_TEST)
+static int16_t test_minute_ = -1; // minute of the day for Today's degree days, -1 = the clock
+#endif
+
 #ifndef EMSESP_STANDALONE
 RTC_NOINIT_ATTR static OutdoorDay od_;
 #else
@@ -710,9 +714,16 @@ void EnergyHistory::fill_outdoor(Sample & s, const Sample * prev, bool day_end) 
     uint32_t      hdd  = mean < HDD_BASE ? (uint32_t)(HDD_BASE - mean) * 10 : 0; // 0.1 K → 0.01 K·day
     if (!day_end) {
         // the part of the day so far
-        time_t now = time(nullptr);
-        tm *   tm_ = localtime(&now);
-        hdd        = tm_ ? hdd * (uint32_t)(tm_->tm_hour * 60 + tm_->tm_min) / 1440 : 0;
+        int minute = -1;
+#if defined(EMSESP_TEST)
+        minute = test_minute_;
+#endif
+        if (minute < 0) {
+            time_t now = time(nullptr);
+            tm *   tm_ = localtime(&now);
+            minute     = tm_ ? tm_->tm_hour * 60 + tm_->tm_min : 0;
+        }
+        hdd = hdd * (uint32_t)minute / 1440;
     }
     s.c[HDD]    = prev_hdd + hdd;
     s.c[T_MEAN] = TEMP_ZERO + mean;
@@ -723,6 +734,10 @@ void EnergyHistory::fill_outdoor(Sample & s, const Sample * prev, bool day_end) 
 #if defined(EMSESP_TEST)
 void EnergyHistory::test_break_outdoor() {
     od_.check ^= 1;
+}
+
+void EnergyHistory::test_set_minute(int16_t minute) {
+    test_minute_ = minute;
 }
 #endif
 
