@@ -1353,6 +1353,9 @@ const EMSESP_FAULTPACK_DELETE_ENDPOINT = REST_ENDPOINT_ROOT + 'deleteFaultPack';
 // The files are kept as they were uploaded (gzip)
 const FAULTPACK_MAX_SIZE = 256 * 1024;
 const FAULTPACK_FS_FREE = 1800 * 1024;
+const FAULTPACK_MIN_FS_KB = 512; // like the firmware: 4MB boards (64 KB file system) get no packs
+const faultPacksSupported = () =>
+  (MOCK_FLASH_LAYOUTS[mock_data.flash]?.fs ?? 0) >= FAULTPACK_MIN_FS_KB;
 const faultPacks = new Map<
   string,
   { brand: string; lang: string; version: string; entries: number; data: Uint8Array }
@@ -7013,7 +7016,7 @@ router
     fs_free:
       FAULTPACK_FS_FREE -
       [...faultPacks.values()].reduce((sum, p) => sum + p.data.length, 0),
-    max_size: FAULTPACK_MAX_SIZE
+    max_size: faultPacksSupported() ? FAULTPACK_MAX_SIZE : 0
   }))
   .get(EMSESP_FAULTPACK_ENDPOINT, (request: any) => {
     const url = new URL(request.url);
@@ -7042,6 +7045,9 @@ router
       !faultVersion.test(version)
     ) {
       return status(400);
+    }
+    if (!faultPacksSupported()) {
+      return status(507);
     }
     const formData = await request.formData();
     const uploaded = formData.get('file');

@@ -13,7 +13,8 @@ import { FaultPackHelp, brandName } from 'app/system/FaultPackManager';
 import {
   NoDeviceForPackError,
   installPackFile,
-  isPackFile
+  isPackFile,
+  useFaultPacks
 } from 'app/system/faultPacks';
 import type { UnbrandedDevice } from 'app/system/faultPacks';
 import BlockNavigation from 'components/routing/BlockNavigation';
@@ -23,6 +24,7 @@ import {
   Checkbox,
   ConfirmDialog,
   FileUpload,
+  Message,
   Section,
   toast
 } from 'components/ui';
@@ -40,7 +42,10 @@ const uploadPercent = ({ loaded, total }: { loaded: number; total: number }) =>
       : Math.round((total * 100) / loaded);
 
 const DownloadUpload = () => {
-  const { LL } = useI18nContext();
+  const { LL, locale } = useI18nContext();
+  // the gateway reports a max_size of 0 when its file system is too small for packs (4MB boards)
+  const { info: packInfo } = useFaultPacks([], locale);
+  const packsUnsupported = !!packInfo && packInfo.max_size === 0;
 
   const [confirmBackup, setConfirmBackup] = useState(false);
   const [includeSecrets, setIncludeSecrets] = useState(false);
@@ -108,6 +113,10 @@ const DownloadUpload = () => {
 
   // a fault code pack is stored on the gateway, without a restart
   const uploadPack = async (file: File) => {
+    if (packsUnsupported) {
+      toast.error(LL.SYS_FAULT_PACK_UNSUPPORTED());
+      return;
+    }
     if (!(await confirmPassword())) return;
     setUnbranded(undefined);
     try {
@@ -191,13 +200,17 @@ const DownloadUpload = () => {
         title={LL.SYS_FAULT_PACK_TITLE()}
         icon="menu_book"
       >
-        <div className="du-upload">
-          <FileUpload
-            text={LL.SYS_FAULT_PACK_UPLOAD_TEXT()}
-            accept={['.json']}
-            onUpload={(file) => void uploadPack(file)}
-          />
-        </div>
+        {packsUnsupported ? (
+          <Message level="warning">{LL.SYS_FAULT_PACK_UNSUPPORTED()}</Message>
+        ) : (
+          <div className="du-upload">
+            <FileUpload
+              text={LL.SYS_FAULT_PACK_UPLOAD_TEXT()}
+              accept={['.json']}
+              onUpload={(file) => void uploadPack(file)}
+            />
+          </div>
+        )}
         {unbranded && (
           <p className="du-hint" style={{ margin: '8px 0 0' }}>
             {LL.SYS_FAULT_PACK_NO_BRAND(unbranded.name)}{' '}
