@@ -326,12 +326,16 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
 
     JsonDocument headers;
     std::string  payload;
+    std::string  title = EMSESP::system_.hostname(); // tells gateways apart; a hostname is plain ASCII, so it fits a header
+    if (title.empty()) {
+        title = "EMS-ESP";
+    }
 
     if (type == WebhookType::Ntfy) {
         // header values must be ASCII, so the alert name stays in the body
         payload                 = message;
         headers["Content-Type"] = "text/plain; charset=utf-8";
-        headers["Title"]        = "EMS-ESP";
+        headers["Title"]        = title;
         headers["Priority"]     = triggered ? "high" : "default";
         headers["Tags"]         = triggered ? "warning" : "white_check_mark";
         if (!webhook_token_->empty()) {
@@ -342,7 +346,7 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
         if (type == WebhookType::Pushover) {
             body["token"]    = webhook_token_->c_str();
             body["user"]     = webhook_user_->c_str();
-            body["title"]    = "EMS-ESP";
+            body["title"]    = title;
             body["message"]  = message;
             body["priority"] = triggered ? 1 : 0;
         } else {
