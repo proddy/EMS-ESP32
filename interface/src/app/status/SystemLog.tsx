@@ -18,7 +18,6 @@ import {
 import { useRequest, useSSE } from 'alova/client';
 import {
   Button,
-  IconButton,
   Listbox,
   Loader,
   SearchField,
@@ -318,7 +317,29 @@ const SystemLog = () => {
           value={query}
           onInput={(e) => setQuery(e.currentTarget.value)}
         />
-        <span className="grow" />
+        {showConsole && (
+          <div className="cmdline">
+            <span className="mono lb">#</span>
+            <input
+              className="input mono grow"
+              aria-label={LL.COMMAND(0)}
+              placeholder={LL.COMMAND(0)}
+              value={command}
+              maxLength={200}
+              spellCheck={false}
+              autoComplete="off"
+              enterKeyHint="go"
+              disabled={consoleBusy}
+              onInput={(e) => {
+                setCommand(e.currentTarget.value);
+                setHistoryIndex(-1);
+              }}
+              onKeyDown={onCommandKeyDown}
+            />
+          </div>
+        )}
+      </div>
+      <div className="log-toolbar log-actions">
         <ToggleGroup>
           <ToggleButton
             on={compact}
@@ -370,33 +391,6 @@ const SystemLog = () => {
         ))}
         {held > 0 && <div className="ln muted">{LL.LOG_PAUSED({ num: held })}</div>}
       </div>
-
-      {showConsole && (
-        <div className="cmdline">
-          <span className="mono lb">#</span>
-          <input
-            className="input mono grow"
-            aria-label={LL.COMMAND(0)}
-            placeholder={LL.COMMAND(0)}
-            value={command}
-            maxLength={200}
-            spellCheck={false}
-            autoComplete="off"
-            disabled={consoleBusy}
-            onInput={(e) => {
-              setCommand(e.currentTarget.value);
-              setHistoryIndex(-1);
-            }}
-            onKeyDown={onCommandKeyDown}
-          />
-          <IconButton
-            icon="play_arrow"
-            label={LL.RUN()}
-            disabled={consoleBusy || command.trim() === ''}
-            onClick={() => void runCommand()}
-          />
-        </div>
-      )}
     </Section>
   );
 };
