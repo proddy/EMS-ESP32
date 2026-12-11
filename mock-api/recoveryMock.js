@@ -2,21 +2,31 @@
 // Sign in with admin/admin. Uploading any *.bin >= 512KB "flashes" it into the next OTA partition,
 // custom*.bin answers 412 (not an official build) until it is sent again with custom=1.
 // It starts as if an update in app1 failed to start and the bootloader fell back to the recovery.
-
 import fs from 'fs';
 import path from 'path';
 
 // versions come from the firmware headers, so the mock shows the current recovery and dev build
 const readVersion = (file, name, fallback) => {
   try {
-    const src = fs.readFileSync(path.resolve(import.meta.dirname, '..', file), 'utf8');
+    const src = fs.readFileSync(
+      path.resolve(import.meta.dirname, '..', file),
+      'utf8'
+    );
     return new RegExp(`#define\\s+${name}\\s+"([^"]+)"`).exec(src)?.[1] ?? fallback;
   } catch {
     return fallback;
   }
 };
-const RECOVERY_VERSION = readVersion('recovery/recovery_version.h', 'RECOVERY_VERSION', '1.1.2');
-const EMSESP_VERSION = readVersion('src/emsesp_version.h', 'EMSESP_APP_VERSION', '3.10.0-dev');
+const RECOVERY_VERSION = readVersion(
+  'recovery/recovery_version.h',
+  'RECOVERY_VERSION',
+  '1.1.2'
+);
+const EMSESP_VERSION = readVersion(
+  'src/emsesp_version.h',
+  'EMSESP_APP_VERSION',
+  '3.10.0-dev'
+);
 
 const MIN_FIRMWARE_SIZE = 512 * 1024;
 const RESTART_DOWNTIME_MS = 4000;
