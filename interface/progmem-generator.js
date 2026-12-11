@@ -180,10 +180,11 @@ writeStream.write(ARDUINO_INCLUDES);
 
 const buildPath = resolve(sourcePath);
 const assets = [];
+const skippedLocales = [];
 for (const filePath of getFilesSync(buildPath)) {
   const relativeFilePath = relative(buildPath, filePath);
   if (isExcludedLocaleChunk(relativeFilePath)) {
-    console.log(`Skipping locale (not in the locale list): ${relativeFilePath}`);
+    skippedLocales.push(relativeFilePath.split(sep).pop().slice(0, 2));
     continue;
   }
   let buffer = readFileSync(filePath);
@@ -196,6 +197,11 @@ for (const filePath of getFilesSync(buildPath)) {
     buffer = Buffer.from(html.replace('<head>', `<head>${meta}`));
   }
   assets.push({ relativeFilePath, buffer });
+}
+if (skippedLocales.length) {
+  console.log(
+    `Locales ${localeAllowList.join(',')} only, skipped: ${skippedLocales.sort().join(',')}`
+  );
 }
 
 // Zopfli emits standard gzip, ~4% smaller than zlib level 9
