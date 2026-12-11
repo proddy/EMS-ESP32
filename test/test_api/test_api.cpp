@@ -685,6 +685,21 @@ void device_status_test() {
     TEST_ASSERT_EQUAL_UINT32(0, thermostat->last_seen_sec());
 }
 
+// a version read that failed all retries ends as an empty reply, which must not add a generic device on its own (#3549)
+// a device that also stays silent on the next scan is still added, so it isn't asked again forever (#3486)
+void empty_version_test() {
+    const uint8_t id = 0x3E;
+    TEST_ASSERT_FALSE(EMSESP::device_exists(id));
+
+    EMSESP::rxservice_.add_empty(id, EMSbus::ems_bus_id(), EMSdevice::EMS_TYPE_VERSION, 0);
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_FALSE(EMSESP::device_exists(id));
+
+    EMSESP::rxservice_.add_empty(id, EMSbus::ems_bus_id(), EMSdevice::EMS_TYPE_VERSION, 0);
+    EMSESP::rxservice_.loop();
+    TEST_ASSERT_TRUE(EMSESP::device_exists(id));
+}
+
 // several writes waiting for a bus poll must leave in the order they were requested,
 // still ahead of background reads, and a read inserted at the front must not reverse them.
 // see https://github.com/emsesp/EMS-ESP32/issues/3464
@@ -792,6 +807,7 @@ int main() {
     RUN_TEST(rx_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
+    RUN_TEST(empty_version_test);
     run_echo_split_tests();
 
     return UNITY_END();

@@ -19,6 +19,8 @@
 #include "emsesp.h"
 #include "../devices/thermostat.h"
 
+#include <bitset>
+
 #ifndef EMSESP_STANDALONE
 #include "esp_ota_ops.h"
 #include "esp_flash.h"
@@ -1193,7 +1195,15 @@ void EMSESP::process_version(const std::shared_ptr<const Telegram> & telegram) {
     const uint8_t msg_len = telegram->message_length;
 
     // for empty telegram add device with empty product, version and brand
+    // a read that failed all retries also ends as an empty reply, so a device is only added when it stays silent
+    // a second time (the next UBADevices asks again), else one bad read adds it as generic (#3549)
     if (msg_len == 0) {
+        static std::bitset<128> empty_once;
+        const uint8_t           id = telegram->src & 0x7F;
+        if (!empty_once.test(id)) {
+            empty_once.set(id);
+            return;
+        }
         (void)add_device(telegram->src, 0, "00.00", 0);
         return;
     }
