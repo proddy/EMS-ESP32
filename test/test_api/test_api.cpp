@@ -738,6 +738,7 @@ void tx_write_order_test() {
 #include "test_security.h"
 #include "test_firmware_signature.h"
 #include "test_energy_history.h"
+#include "test_echo_split.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -791,6 +792,7 @@ int main() {
     RUN_TEST(rx_trust_test);
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
+    run_echo_split_tests();
 
     return UNITY_END();
 }
