@@ -2,9 +2,7 @@ import {
   type DragEvent,
   type ReactNode,
   useContext,
-  useEffect,
   useMemo,
-  useRef,
   useState
 } from 'react';
 
@@ -15,6 +13,7 @@ import { usePersistState } from 'utils';
 
 import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
+import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import { HomeHeader } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
@@ -41,6 +40,7 @@ import {
 } from './Tiles';
 import type { SysItem } from './model';
 import { isHcManual } from './switchtime';
+import { useMasonry } from './useMasonry';
 import type { Edits } from './useSystemData';
 
 const HC_EXCLUDE = [
@@ -83,39 +83,6 @@ const NOTES_EXCLUDE = [
   'boiler:maintenancetime',
   'boiler:maintenancedate'
 ];
-
-// must match .sys-tiles-masonry in System.css
-const MASONRY_ROW = 4;
-const MASONRY_GAP = 12;
-
-// masonry like Home Assistant: every card spans as many small grid rows as it is tall, and dense
-// placement puts it in the column with the most room left, keeping the order of the cards
-const useMasonry = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const grid = ref.current;
-    if (!grid) return;
-    const fit = (el: HTMLElement) => {
-      const h = el.getBoundingClientRect().height;
-      el.style.gridRowEnd = `span ${Math.ceil((h + MASONRY_GAP) / MASONRY_ROW)}`;
-    };
-    const resize = new ResizeObserver((entries) => {
-      for (const e of entries) fit(e.target as HTMLElement);
-    });
-    const watch = () => {
-      resize.disconnect();
-      for (const el of Array.from(grid.children)) resize.observe(el);
-    };
-    watch();
-    const cards = new MutationObserver(watch);
-    cards.observe(grid, { childList: true });
-    return () => {
-      resize.disconnect();
-      cards.disconnect();
-    };
-  }, []);
-  return ref;
-};
 
 const mergeOrder = (saved: string[], available: string[]): string[] => {
   const set = new Set(available);
@@ -217,6 +184,9 @@ const Home = ({
     if (hasStarts(items)) ids.push('starts');
     for (const tag of onSchedule) {
       if (hasSchedule(items, tag)) ids.push(`schedule:${tag}`);
+    }
+    for (const tag of hcs) {
+      if (hasHeatCurve(items, tag)) ids.push(`curve:${tag}`);
     }
     for (const menu of summaryMenus()) {
       if (summaryVisible(menu, items)) ids.push(menu);
@@ -378,6 +348,18 @@ const Home = ({
               tag={tag}
               to={`/dashboard/${tag}`}
               onReload={onReload}
+              drag={drag}
+            />
+          );
+        }
+        const curve = /^curve:(hc\d)$/.exec(id);
+        if (curve) {
+          const tag = curve[1]!;
+          return (
+            <HeatCurveCard
+              items={items}
+              tag={tag}
+              to={`/dashboard/${tag}`}
               drag={drag}
             />
           );

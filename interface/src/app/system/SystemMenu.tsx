@@ -11,6 +11,7 @@ import { ChangesBar } from '../main/ChangesBar';
 import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
+import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
 import Home from './Home';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
 import { ScheduleCard, hasSchedule } from './ScheduleCard';
@@ -34,6 +35,7 @@ import { matchEntries, useModuleIndex } from './moduleSearch';
 import type { ModulePage } from './moduleSearch';
 import { useConfirmWrite } from './useConfirmWrite';
 import { useFavorites } from './useFavorites';
+import { useMasonry } from './useMasonry';
 import { useEdits, useSystemData } from './useSystemData';
 import { SystemBar, useSystemView } from './view';
 import { useViewLevels } from './viewLevels';
@@ -98,6 +100,7 @@ const SystemMenu = memo(() => {
   const { ask, dialog } = useConfirmWrite();
   const sensors = useSensors();
   const navigate = useNavigate();
+  const masonry = useMasonry();
 
   // a reset of the boiler asks first, on every page; the changes stay pending when it is cancelled
   const save = () => {
@@ -258,6 +261,9 @@ const SystemMenu = memo(() => {
         {hasSchedule(data.items, current) && (
           <ScheduleCard items={data.items} tag={current} onReload={data.reload} />
         )}
+        {hasHeatCurve(data.items, current) && (
+          <HeatCurveCard items={data.items} tag={current} />
+        )}
       </>
     );
   } else if (current === 'dhw') {
@@ -281,12 +287,15 @@ const SystemMenu = memo(() => {
       <SummaryTile menu={current} title={menuName(current)} items={data.items} />
     );
   }
-  if (tiles)
+  if (tiles) {
+    const several =
+      heatingCircuits(data.items).includes(current) || current === 'boiler';
     tiles = (
       <div
+        ref={several ? masonry : undefined}
         className={
-          heatingCircuits(data.items).includes(current) || current === 'boiler'
-            ? 'sys-tiles'
+          several
+            ? 'sys-tiles sys-tiles-masonry'
             : current === 'energy'
               ? 'sys-tiles sys-tiles-wide'
               : 'sys-tiles sys-tiles-one'
@@ -295,6 +304,7 @@ const SystemMenu = memo(() => {
         {tiles}
       </div>
     );
+  }
 
   // pages that are not lists of values: Home and the sensors
   const own = !searching && (current === 'home' || current === 'sensors');

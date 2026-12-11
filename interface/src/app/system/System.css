@@ -150,7 +150,7 @@
   align-items: start;
   margin: 0 0 12px;
 }
-/* row size and gap must match MASONRY_ROW / MASONRY_GAP in Home.tsx */
+/* row size and gap must match MASONRY_ROW / MASONRY_GAP in useMasonry.ts */
 .sys-tiles-masonry {
   grid-auto-rows: 4px;
   grid-auto-flow: row dense;
@@ -546,6 +546,50 @@
   height: 8px;
   margin-right: 4px;
   border-radius: 2px;
+}
+/* ----- Heat curve ----- */
+.sys-curve svg {
+  display: block;
+  overflow: visible;
+}
+.sys-curve-grid {
+  stroke: var(--divider);
+  stroke-width: 1;
+}
+.sys-curve-label {
+  font-size: 9px;
+  fill: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.sys-curve-today {
+  fill: var(--primary);
+  opacity: 0.08;
+}
+.sys-curve-summer {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.sys-curve-line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sys-curve-line.estimate {
+  stroke-dasharray: 6 3;
+}
+.sys-curve-dot {
+  fill: var(--warning);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.sys-curve-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--text-3);
 }
 .sys-energy-hist-empty {
   margin: 0;
