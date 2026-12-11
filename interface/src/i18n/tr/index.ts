@@ -551,6 +551,8 @@ const tr: Translation = {
   ALERT_EMAIL_DISABLED: "Önce Uygulama Ayarları'nda e-postayı etkinleştirin", // DeepL
   ALERT_MQTT_DISABLED: "Önce MQTT Ayarları'nda MQTT'yi etkinleştirin", // DeepL
   ALERT_WEBHOOK_DISABLED: "Önce yukarıdaki webhook'u etkinleştirin", // DeepL
+  ALERT_ENTITY_HELP: 'Bir varlık veya boiler/flowtemp - boiler/rettemp gibi bir hesaplama', // DeepL
+  ALERT_THRESHOLD_HELP: 'Bir sayı, metin veya boiler/rettemp + 20 gibi bir hesaplama', // DeepL
   CHANNEL_EMAIL: 'Email', // DeepL
   CHANNEL_MQTT: 'MQTT message', // DeepL
   CHANNEL_WEBHOOK: 'Webhook', // DeepL

@@ -452,6 +452,7 @@ const AlertsPage = () => {
                 mono
                 fullWidth
                 placeholder="thermostat/hc1/currtemp"
+                helperText={LL.ALERT_ENTITY_HELP()}
                 {...f.text('entity')}
               />
               <Listbox
@@ -463,6 +464,7 @@ const AlertsPage = () => {
                 label={LL.THRESHOLD()}
                 mono
                 fullWidth
+                helperText={LL.ALERT_THRESHOLD_HELP()}
                 {...f.text('threshold')}
               />
               <TextField

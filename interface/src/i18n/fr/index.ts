@@ -557,6 +557,8 @@ const fr: Translation = {
     "Activez d'abord l'e-mail dans les paramètres de l'application", // DeepL
   ALERT_MQTT_DISABLED: "Activez d'abord MQTT dans les paramètres MQTT", // DeepL
   ALERT_WEBHOOK_DISABLED: "Activez d'abord le webhook ci-dessus", // DeepL
+  ALERT_ENTITY_HELP: 'Une entité ou un calcul comme boiler/flowtemp - boiler/rettemp', // DeepL
+  ALERT_THRESHOLD_HELP: 'Un nombre, un texte ou un calcul comme boiler/rettemp + 20', // DeepL
   CHANNEL_EMAIL: 'E-mail',
   CHANNEL_MQTT: 'Message MQTT', // DeepL
   CHANNEL_WEBHOOK: 'Webhook',

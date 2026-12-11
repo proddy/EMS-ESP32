@@ -550,6 +550,8 @@ const nl: Translation = {
   ALERT_EMAIL_DISABLED: 'Schakel e-mail eerst in bij Toepassingsinstellingen', // DeepL
   ALERT_MQTT_DISABLED: 'Schakel MQTT eerst in bij MQTT-instellingen', // DeepL
   ALERT_WEBHOOK_DISABLED: 'Schakel eerst de webhook hierboven in', // DeepL
+  ALERT_ENTITY_HELP: 'Een entiteit of een berekening zoals boiler/flowtemp - boiler/rettemp', // DeepL
+  ALERT_THRESHOLD_HELP: 'Een getal, een tekst of een berekening zoals boiler/rettemp + 20', // DeepL
   CHANNEL_EMAIL: 'E-mail',
   CHANNEL_MQTT: 'MQTT-bericht', // DeepL
   CHANNEL_WEBHOOK: 'Webhook',

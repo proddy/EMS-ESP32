@@ -538,6 +538,8 @@ const bg: Translation = {
   ALERT_EMAIL_DISABLED: 'Enable email in Application Settings first', // DeepL
   ALERT_MQTT_DISABLED: 'Enable MQTT in MQTT Settings first', // DeepL
   ALERT_WEBHOOK_DISABLED: 'Enable the webhook above first', // DeepL
+  ALERT_ENTITY_HELP: 'Обект или изчисление, напр. boiler/flowtemp - boiler/rettemp', // DeepL
+  ALERT_THRESHOLD_HELP: 'Число, текст или изчисление, напр. boiler/rettemp + 20', // DeepL
   CHANNEL_EMAIL: 'Email', // DeepL
   CHANNEL_MQTT: 'MQTT message', // DeepL
   CHANNEL_WEBHOOK: 'Webhook', // DeepL

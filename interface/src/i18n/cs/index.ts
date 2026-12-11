@@ -546,6 +546,8 @@ const cs: Translation = {
   ALERT_EMAIL_DISABLED: 'Nejprve povolte e-mail v Nastavení aplikace', // DeepL
   ALERT_MQTT_DISABLED: 'Nejprve povolte MQTT v Nastavení MQTT', // DeepL
   ALERT_WEBHOOK_DISABLED: 'Nejprve povolte webhook výše', // DeepL
+  ALERT_ENTITY_HELP: 'Entita nebo výpočet, např. boiler/flowtemp - boiler/rettemp', // DeepL
+  ALERT_THRESHOLD_HELP: 'Číslo, text nebo výpočet, např. boiler/rettemp + 20', // DeepL
   CHANNEL_EMAIL: 'Email', // DeepL
   CHANNEL_MQTT: 'MQTT message', // DeepL
   CHANNEL_WEBHOOK: 'Webhook', // DeepL

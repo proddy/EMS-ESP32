@@ -541,6 +541,8 @@ const en: BaseTranslation = {
   ALERT_EMAIL_DISABLED: 'Enable email in Application Settings first',
   ALERT_MQTT_DISABLED: 'Enable MQTT in MQTT Settings first',
   ALERT_WEBHOOK_DISABLED: 'Enable the webhook above first',
+  ALERT_ENTITY_HELP: 'An entity, or a calculation like boiler/flowtemp - boiler/rettemp',
+  ALERT_THRESHOLD_HELP: 'A number, a text or a calculation like boiler/rettemp + 20',
   CHANNEL_EMAIL: 'Email',
   CHANNEL_MQTT: 'MQTT message',
   CHANNEL_WEBHOOK: 'Webhook',

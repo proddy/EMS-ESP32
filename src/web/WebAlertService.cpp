@@ -227,15 +227,15 @@ std::string WebAlertService::resolve_entity_(const char * entity) const {
         return {};
     }
 
+    std::string computed = compute(entity);
+    if (!computed.empty()) {
+        return computed;
+    }
+
+    // plain substitution for values compute() can't evaluate
     std::string expr = entity;
     commands(expr, false);
-    // commands() leaves the path unchanged when the entity is unknown
     if (Helpers::toLower(expr) == Helpers::toLower(entity)) {
-        // try compute() for a bare path / expression
-        std::string computed = compute(entity);
-        if (!computed.empty()) {
-            return computed;
-        }
         return {};
     }
 

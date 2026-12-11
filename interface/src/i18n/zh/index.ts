@@ -528,6 +528,8 @@ const zh: Translation = {
   ALERT_EMAIL_DISABLED: '请先在应用设置中启用电子邮件', // DeepL
   ALERT_MQTT_DISABLED: '请先在 MQTT 设置中启用 MQTT', // DeepL
   ALERT_WEBHOOK_DISABLED: '请先启用上方的 webhook', // DeepL
+  ALERT_ENTITY_HELP: '实体或计算式，例如 boiler/flowtemp - boiler/rettemp', // DeepL
+  ALERT_THRESHOLD_HELP: '数字、文本或计算式，例如 boiler/rettemp + 20', // DeepL
   CHANNEL_EMAIL: 'Email',
   CHANNEL_MQTT: 'MQTT message',
   CHANNEL_WEBHOOK: 'Webhook',
