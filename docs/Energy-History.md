@@ -45,7 +45,7 @@ The heat pump module counters are only used when the boiler doesn't have that co
 
 ## Starts and short cycling
 
-The Starts & Run Time card shows the starts per day or month for the burner (gas boilers, split into heating and hot water) or the compressor (heat pumps), with the average run length in minutes below each bar: minutes divided by starts. A bar is amber when the average run is under 5 minutes for a burner or 10 minutes for a compressor, and there were at least 3 starts per day, so a single hot water top-up isn't flagged. Many short runs (short cycling) wear the burner or compressor and usually mean the heat output is too high for the demand. A hybrid with a gas boiler and a heat pump module can switch between both. A heat pump module only reports starts, so it has no average run length.
+The Starts & Run Time card shows the starts per day or month for the burner (gas boilers, split into heating and hot water) or the compressor (heat pumps), with the average run length in minutes below each bar: minutes divided by starts. A bar is amber when the average run is under 5 minutes for a burner or 10 minutes for a compressor (both can be changed under User Profile > Dashboard, stored in that browser), and there were at least 3 starts per day, so a single hot water top-up isn't flagged. Many short runs (short cycling) wear the burner or compressor and usually mean the heat output is too high for the demand. A hybrid with a gas boiler and a heat pump module can switch between both. A heat pump module only reports starts, so it has no average run length.
 
 ## Outdoor temperature and degree days
 
