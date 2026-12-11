@@ -338,6 +338,7 @@ class EMSESP {
     static constexpr uint32_t EMS_FETCH_FREQUENCY     = 60000; // check every minute
     static constexpr uint32_t EMS_FETCH_JITTER        = 3000;  // +/- random ms on each fetch cycle
     static constexpr uint8_t  EMS_WAIT_KM_TIMEOUT     = 60;    // wait one minute
+    static constexpr uint8_t  EMS_WAIT_KM_POLLS       = 3;     // or until polled this often without the KM200 being polled
     static constexpr uint32_t DEVICE_STATUS_FREQUENCY = 10000; // check every 10 seconds if EMS devices are still online
 
     static uint8_t  last_version_request_src_;

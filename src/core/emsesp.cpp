@@ -1923,19 +1923,26 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         }
         uint8_t         poll_id      = (first_value ^ 0x80 ^ mask);
         static uint32_t connect_time = 0;
+        static uint8_t  wait_polls   = 0;
         // only wait for a KM200 at the start. Waiting again after each lost bus leaves our polls unanswered for a minute,
         // so the master polls EMS-ESP even less and the bus is lost again #3576
         if (!rxservice_.bus_connected() && !EMSbus::bus_was_connected()) {
             wait_km_     = true;
             connect_time = uuid::get_uptime_sec();
+            wait_polls   = 0;
         }
 
         if (poll_id == EMSbus::ems_bus_id()) {
             EMSbus::poll_received(uuid::get_uptime(), mask); // sets the flag indicating the EMS bus is active
+            if (wait_km_ && rxservice_.bus_connected() && wait_polls < EMS_WAIT_KM_POLLS) {
+                wait_polls++;
+            }
         }
 
         if (wait_km_) {
-            if (poll_id != EMSdevice::EMS_DEVICE_ID_MODEM && (uuid::get_uptime_sec() - connect_time) < EMS_WAIT_KM_TIMEOUT) {
+            // the master polls all active devices between two polls to us, so if the KM200 wasn't polled by now there is none
+            if (poll_id != EMSdevice::EMS_DEVICE_ID_MODEM && wait_polls < EMS_WAIT_KM_POLLS
+                && (uuid::get_uptime_sec() - connect_time) < EMS_WAIT_KM_TIMEOUT) {
                 // a remote restored after a restart answers its own polls, else the thermostat raises an error (#3539)
                 if (rxservice_.bus_connected()) {
                     Roomctrl::send(poll_id);

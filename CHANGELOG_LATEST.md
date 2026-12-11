@@ -64,7 +64,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MQTT status shows the base topic, since when the connection is up and the reason and time of the last lost connection. `/rest/mqttStatus` has new `host`, `port`, `base`, `connected_for`, `last_disconnect_ago` and `last_disconnect_reason` fields
 - every table in the Web UI with column headers can be sorted by clicking a header (ascending, descending, back to the original order); on phones the headers are buttons above the list
 - `/rest/systemStatus` has new `network_ip`, `mqtt_host`, `mqtt_port`, `log_errors`, `log_warnings` (since boot), `heap_size` and `reset_reason` fields for the Status overview; the last restart reason (for example software restart, crash, watchdog or brownout) is shown on the Status overview and in a new "Power and reset" card on the Hardware page
-- Status overview: the System Log tile shows the error and warning counts since the restart and the newest error or warning with its time (full text on hover), also when it is no longer in the log buffer. The dot is only red or yellow for one in the last 24 hours. `/rest/systemStatus` has new `log_last_error` and `log_last_warning` fields (`age` in seconds and `text`)
+- Status overview: the System Log tile shows the error count since the restart. The dot is only red for an error in the last 24 hours. `/rest/systemStatus` has new `log_last_error` and `log_last_warning` fields (`age` in seconds and `text`)
 - Modbus register map version at address 2 of the system unit (input register). It goes up whenever an existing register is moved or removed, so a Modbus client can check it and stop instead of using wrong registers. `scripts/modbus_register_diff.py` lists the moved, removed and new registers between two releases [#3454](https://github.com/emsesp/EMS-ESP32/issues/3454)
 - Modbus registers for pool devices (unit ID 21), which had none [#3454](https://github.com/emsesp/EMS-ESP32/issues/3454)
 - the short summary on the Help page, to paste into an issue or chat, also shows the Tx mode, EMS-ESP's bus ID, the bus quality and Tx failures, and lists every EMS device with its type, device ID and product ID. `/rest/systemStatus` has new `bus_id` and `tx_mode` fields for it
@@ -146,7 +146,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 ## Changed
 
 - Web UI opens faster on return visits: the browser keeps the script, style and image files until the next firmware update instead of checking them with the gateway on every page load
-- System Log buffer: when full, the oldest notice, info or debug line is dropped first, so errors and warnings stay longer and the Status overview counts match what the log shows
+- System Log buffer: when full, the oldest line that is not an error is dropped first, so errors stay longer and the Status overview count matches what the log shows
 - Devices page and `show devices`: a device that reports no brand (most thermostats, mixers and modules) shows the boiler's brand. The API, MQTT, fault code packs and Customizations still use the device's own brand [#2482](https://github.com/emsesp/EMS-ESP32/discussions/2482)
 - `thermostat/hc*/remotetemp` is a stateful temperature number (Home Assistant gets state and command topics); `-1` turns remote room-temperature emulation off
 - remote timeout (Application Settings) is measured in minutes; default when enabled is 5 minutes
@@ -202,6 +202,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - EMS1.0 faultCodes with two numbers shown with prefix `A` [faultcodes #10](https://github.com/emsesp/faultcodes/issues/10)
 - `Incomplete Rx` is logged as trace instead of a warning. A warning is logged when more than 5% of the telegrams in 10 minutes are incomplete
 - the log shows when the EMS bus is lost (no poll to EMS-ESP for 30 seconds) and when it's connected again, so a `connecting` bus status can be found in the log [#3576](https://github.com/emsesp/EMS-ESP32/issues/3576)
+- devices are found within seconds after a restart on a bus without a KM200. EMS-ESP used to wait a full minute for a KM200 before sending anything; it now stops waiting once the master has polled EMS-ESP 3 times without polling a KM200 (0x48)
 - when the bus status drops to `connecting` after it was connected, valid telegrams are still processed, and EMS-ESP keeps answering its polls instead of waiting a minute for a KM200 again, which made the master poll EMS-ESP even less [#3576](https://github.com/emsesp/EMS-ESP32/issues/3576)
 - `Invalid source` is logged as trace instead of a warning, and counted as an incomplete telegram. Tx retries are logged as trace, so they are also in the log of release builds
 - a background read that fails after 3 retries is logged as trace instead of an error, as it is read again with the next fetch. It is still counted in the read quality. Failed writes, reads asked for with `read` or a raw `send`, and reads that check a write are still logged as an error
