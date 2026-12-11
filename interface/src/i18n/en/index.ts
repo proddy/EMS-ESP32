@@ -970,6 +970,7 @@ const en: BaseTranslation = {
   SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
   SYS_STARTS_AVG: 'Average run {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Row below: average run in minutes. Amber means under {0} min (short cycling).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Starts & Run Time card: a bar turns amber when the average run is shorter than this (short cycling)', // draft, please review
   SYS_CURVE: 'Heat Curve', // draft, please review
   SYS_CURVE_NOW: '{flow} flow at {outdoor} outdoor', // draft, please review
   SYS_CURVE_ESTIMATE: "Estimated from the circuit settings, so the thermostat's own curve can differ a little. The dot is the flow temperature it asks for now.", // draft, please review

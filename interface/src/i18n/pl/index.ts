@@ -1006,6 +1006,7 @@ const pl: Translation = {
   SYS_STARTS_BAR: '{0}: {1} startów', // draft, please review
   SYS_STARTS_AVG: 'Średni czas pracy {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Dolny wiersz: średni czas pracy w minutach. Pomarańczowy oznacza poniżej {0} min (taktowanie).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Karta Starty i czas pracy: słupek zmienia kolor na pomarańczowy, gdy średni czas pracy jest krótszy (taktowanie)', // draft, please review
   SYS_CURVE: 'Krzywa grzewcza', // draft, please review
   SYS_CURVE_NOW: '{flow} zasilania przy {outdoor} na zewnątrz', // draft, please review
   SYS_CURVE_ESTIMATE: 'Oszacowana na podstawie ustawień obiegu; własna krzywa termostatu może się nieco różnić. Kropka to temperatura zasilania, której teraz żąda.', // draft, please review

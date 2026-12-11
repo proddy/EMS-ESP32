@@ -992,6 +992,7 @@ const nl: Translation = {
   SYS_STARTS_BAR: '{0}: {1} starts', // draft, please review
   SYS_STARTS_AVG: 'Gemiddelde looptijd {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Onderste rij: gemiddelde looptijd in minuten. Oranje betekent korter dan {0} min (pendelen).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Kaart Starts & looptijd: een balk wordt oranje als de gemiddelde looptijd korter is (pendelen)', // draft, please review
   SYS_CURVE: 'Stooklijn', // draft, please review
   SYS_CURVE_NOW: '{flow} aanvoer bij {outdoor} buiten', // draft, please review
   SYS_CURVE_ESTIMATE: 'Geschat uit de instellingen van de verwarmingskring; de eigen curve van de thermostaat kan iets afwijken. De stip is de aanvoertemperatuur die hij nu vraagt.', // draft, please review

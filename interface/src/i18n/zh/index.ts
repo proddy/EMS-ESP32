@@ -935,6 +935,7 @@ const zh: Translation = {
   SYS_STARTS_BAR: '{0}：启动 {1} 次', // draft, please review
   SYS_STARTS_AVG: '平均运行 {0} 分钟', // draft, please review
   SYS_STARTS_SHORT: '下行：平均运行分钟数。橙色表示低于 {0} 分钟（频繁启停）。', // draft, please review
+  SYS_STARTS_LIMIT_HELP: '启动次数与运行时间卡片：平均运行时间短于此值时柱状图显示为橙色（频繁启停）', // draft, please review
   SYS_CURVE: '供暖曲线', // draft, please review
   SYS_CURVE_NOW: '室外 {outdoor} 时供水 {flow}', // draft, please review
   SYS_CURVE_ESTIMATE: '根据回路设置估算；温控器自身的曲线可能略有不同。圆点是它当前请求的供水温度。', // draft, please review

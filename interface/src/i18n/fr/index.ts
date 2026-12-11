@@ -1004,6 +1004,7 @@ const fr: Translation = {
   SYS_STARTS_BAR: '{0} : {1} démarrages', // draft, please review
   SYS_STARTS_AVG: 'Durée moyenne {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Ligne du bas : durée moyenne en minutes. Orange = moins de {0} min (cycles courts).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Carte Démarrages et durée : une barre devient orange si la durée moyenne est plus courte (cycles courts)', // draft, please review
   SYS_CURVE: 'Courbe de chauffe', // draft, please review
   SYS_CURVE_NOW: '{flow} départ pour {outdoor} extérieur', // draft, please review
   SYS_CURVE_ESTIMATE: 'Estimée à partir des réglages du circuit ; la courbe du thermostat peut légèrement différer. Le point est la température de départ demandée maintenant.', // draft, please review

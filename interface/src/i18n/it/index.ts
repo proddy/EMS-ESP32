@@ -993,6 +993,7 @@ const it: Translation = {
   SYS_STARTS_BAR: '{0}: {1} avvii', // draft, please review
   SYS_STARTS_AVG: 'Durata media {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Riga sotto: durata media in minuti. Arancione = meno di {0} min (cicli brevi).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Scheda Avvii e tempo di funzionamento: una barra diventa arancione se la durata media è più breve (cicli brevi)', // draft, please review
   SYS_CURVE: 'Curva di riscaldamento', // draft, please review
   SYS_CURVE_NOW: '{flow} mandata con {outdoor} esterni', // draft, please review
   SYS_CURVE_ESTIMATE: 'Stimata dalle impostazioni del circuito; la curva del termostato può differire leggermente. Il punto è la temperatura di mandata richiesta ora.', // draft, please review

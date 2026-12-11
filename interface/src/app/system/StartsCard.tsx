@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, useContext, useMemo, useState } from 'react';
 
 import {
   type EnergyHistory,
@@ -8,7 +8,9 @@ import {
 
 import { useRequest } from 'alova/client';
 import { Segmented } from 'components/ui';
+import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
+import { usePersistState } from 'utils';
 
 import { Tile, type TileDrag } from './Tiles';
 import { findItem } from './model';
@@ -21,17 +23,37 @@ import type { SysItem } from './model';
 type Source = 'burner' | 'compressor';
 type Period = 'day' | 'month';
 
-const SOURCES: Record<
-  Source,
-  { starts: string; min: string; heatStarts?: string; shortMin: number }
-> = {
-  burner: {
-    starts: 'burn_starts',
-    min: 'burn_min',
-    heatStarts: 'heat_starts',
-    shortMin: 5
-  },
-  compressor: { starts: 'comp_starts', min: 'comp_min', shortMin: 10 }
+const SOURCES: Record<Source, { starts: string; min: string; heatStarts?: string }> =
+  {
+    burner: { starts: 'burn_starts', min: 'burn_min', heatStarts: 'heat_starts' },
+    compressor: { starts: 'comp_starts', min: 'comp_min' }
+  };
+
+/** Average run (minutes) below which a bar counts as short cycling. */
+export type ShortLimits = Record<Source, number>;
+
+const DEFAULT_LIMITS: ShortLimits = { burner: 5, compressor: 10 };
+
+export const SHORT_LIMIT_OPTIONS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20] as const;
+
+const validLimit = (v: unknown, fallback: number): number =>
+  typeof v === 'number' && v > 0 && v <= 60 ? v : fallback;
+
+/** Short-cycling limits of the signed-in user, kept in this browser like the card order. */
+export const useShortLimits = (): [ShortLimits, (l: ShortLimits) => void] => {
+  const { me } = useContext(AuthenticatedContext);
+  const [stored, setStored] = usePersistState<Partial<ShortLimits>>(
+    {},
+    `starts-limits:${me.username}`
+  );
+  const limits = useMemo(
+    () => ({
+      burner: validLimit(stored.burner, DEFAULT_LIMITS.burner),
+      compressor: validLimit(stored.compressor, DEFAULT_LIMITS.compressor)
+    }),
+    [stored]
+  );
+  return [limits, setStored];
 };
 
 /** A few short runs a day (e.g. a hot water top-up) aren't short cycling. */
@@ -107,6 +129,7 @@ const spanDays = (pt: EnergyHistoryPoint, period: Period): number => {
 const toBars = (
   data: EnergyHistory | undefined,
   src: Source,
+  shortMin: number,
   period: Period,
   locale: string,
   todayLabel: string
@@ -132,7 +155,7 @@ const toBars = (
       avg,
       short:
         avg !== undefined &&
-        avg < s.shortMin &&
+        avg < shortMin &&
         starts >= MIN_STARTS_PER_DAY * spanDays(pt, period),
       dim: !!pt.g || !!pt.x
     };
@@ -156,6 +179,7 @@ export const StartsCard = ({
   const { LL, locale } = useI18nContext();
   const [source, setSource] = useState<Source>();
   const [period, setPeriod] = useState<Period>('day');
+  const [limits] = useShortLimits();
 
   const { data: history, send: load } = useRequest(
     (p: Period = 'day') => readEnergyHistory(p, p === 'day' ? 14 : 24),
@@ -174,17 +198,24 @@ export const StartsCard = ({
   const active: Source | undefined =
     source && sources.includes(source) ? source : sources[0];
 
+  const shortMin = active ? limits[active] : 0;
   const bars = useMemo(
     () =>
       active
-        ? toBars(history, active, period, locale, LL.SYS_ENERGY_HISTORY_TODAY())
+        ? toBars(
+            history,
+            active,
+            shortMin,
+            period,
+            locale,
+            LL.SYS_ENERGY_HISTORY_TODAY()
+          )
         : [],
-    [history, active, period, locale, LL]
+    [history, active, shortMin, period, locale, LL]
   );
 
   if (!active) return null;
 
-  const shortMin = SOURCES[active].shortMin;
   const completed = bars.filter((b) => !b.running && !b.dim);
   const recent = period === 'day' ? completed.slice(-7) : completed;
   const sumStarts = recent.reduce((s, b) => s + b.starts, 0);

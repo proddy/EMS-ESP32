@@ -1004,6 +1004,7 @@ const de: Translation = {
   SYS_STARTS_BAR: '{0}: {1} Starts', // draft, please review
   SYS_STARTS_AVG: 'Mittlere Laufzeit {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Untere Zeile: mittlere Laufzeit in Minuten. Orange heißt unter {0} min (Takten).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Karte Starts & Laufzeit: ein Balken wird orange, wenn die mittlere Laufzeit kürzer ist (Takten)', // draft, please review
   SYS_CURVE: 'Heizkurve', // draft, please review
   SYS_CURVE_NOW: '{flow} Vorlauf bei {outdoor} außen', // draft, please review
   SYS_CURVE_ESTIMATE: 'Aus den Einstellungen des Heizkreises geschätzt, die Kurve des Thermostats kann etwas abweichen. Der Punkt ist die Vorlauftemperatur, die es gerade anfordert.', // draft, please review

@@ -984,6 +984,7 @@ const no: Translation = {
   SYS_STARTS_BAR: '{0}: {1} starter', // draft, please review
   SYS_STARTS_AVG: 'Snitt driftstid {0} min', // draft, please review
   SYS_STARTS_SHORT: 'Nederste rad: snitt driftstid i minutter. Oransje betyr under {0} min (korte sykluser).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Kortet Starter og driftstid: en stolpe blir oransje når snitt driftstid er kortere (korte sykluser)', // draft, please review
   SYS_CURVE: 'Varmekurve', // draft, please review
   SYS_CURVE_NOW: '{flow} tur ved {outdoor} ute', // draft, please review
   SYS_CURVE_ESTIMATE: 'Beregnet ut fra kretsens innstillinger; termostatens egen kurve kan avvike litt. Prikken er turtemperaturen den ber om nå.', // draft, please review

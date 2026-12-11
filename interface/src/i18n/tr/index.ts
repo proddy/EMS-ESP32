@@ -990,6 +990,7 @@ const tr: Translation = {
   SYS_STARTS_BAR: '{0}: {1} başlatma', // draft, please review
   SYS_STARTS_AVG: 'Ortalama çalışma {0} dk', // draft, please review
   SYS_STARTS_SHORT: 'Alt satır: dakika olarak ortalama çalışma. Turuncu, {0} dk altı demektir (kısa çevrim).', // draft, please review
+  SYS_STARTS_LIMIT_HELP: 'Başlatmalar ve çalışma süresi kartı: ortalama çalışma bundan kısaysa çubuk turuncu olur (kısa çevrim)', // draft, please review
   SYS_CURVE: 'Isıtma Eğrisi', // draft, please review
   SYS_CURVE_NOW: '{outdoor} dış sıcaklıkta {flow} gidiş', // draft, please review
   SYS_CURVE_ESTIMATE: 'Devre ayarlarından tahmin edilmiştir; termostatın kendi eğrisi biraz farklı olabilir. Nokta, şu anda istenen gidiş sıcaklığıdır.', // draft, please review
