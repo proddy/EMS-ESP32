@@ -559,6 +559,15 @@ const nl: Translation = {
   WEBHOOK_HELP: 'Gedeelde URL voor meldingen met webhook-kanaal', // DeepL
   WEBHOOK_URL: 'Webhook-URL',
   ENABLE_WEBHOOK: 'Webhook inschakelen', // DeepL
+  WEBHOOK_SERVICE: 'Dienst', // DeepL
+  WEBHOOK_GENERIC: 'Algemeen', // DeepL
+  WEBHOOK_GENERIC_HELP: 'Stuurt de melding als JSON naar je eigen URL, bijv. Home Assistant of Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'Pushmeldingen via ntfy.sh of je eigen ntfy-server. Abonneer op hetzelfde topic in de ntfy-app', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'Maak een applicatie aan op pushover.net en vul het API-token en je user key in', // DeepL
+  WEBHOOK_TOPIC_URL: 'Topic-URL', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Toegangstoken (optioneel)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API-token', // DeepL
+  WEBHOOK_USER_KEY: 'User key', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

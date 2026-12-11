@@ -558,6 +558,15 @@ const no: Translation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
   WEBHOOK_URL: 'Webhook URL', // DeepL
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+  WEBHOOK_SERVICE: 'Tjeneste', // DeepL
+  WEBHOOK_GENERIC: 'Generell', // DeepL
+  WEBHOOK_GENERIC_HELP: 'Sender varselet som JSON til din egen URL, f.eks. Home Assistant eller Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'Push-varsler via ntfy.sh eller din egen ntfy-server. Abonner på samme emne i ntfy-appen', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'Opprett en applikasjon på pushover.net og skriv inn API-token og brukernøkkelen din', // DeepL
+  WEBHOOK_TOPIC_URL: 'Emne-URL', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Tilgangstoken (valgfritt)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API-token', // DeepL
+  WEBHOOK_USER_KEY: 'Brukernøkkel', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

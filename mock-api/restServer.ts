@@ -5246,7 +5246,10 @@ let emsesp_alerts = {
     }
   ],
   webhook_url: '',
-  webhook_enabled: false
+  webhook_enabled: false,
+  webhook_type: 'generic',
+  webhook_token: '',
+  webhook_user: ''
 };
 
 // SPOT PRICE

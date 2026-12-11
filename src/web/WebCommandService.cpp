@@ -114,7 +114,7 @@ bool WebCommandService::queueProfile(const char * name) {
     return EMSESP::webProfileService.executeProfile(name);
 }
 
-bool WebCommandService::queueWebhook(const char * url, const char * body) {
+bool WebCommandService::queueWebhook(const char * url, const char * body, JsonObjectConst headers) {
 #ifndef EMSESP_STANDALONE
     if (commandQueue_ != nullptr) {
         CommandJob * job = new CommandJob();
@@ -126,6 +126,9 @@ bool WebCommandService::queueWebhook(const char * url, const char * body) {
         job->name      = url ? url : "";
         job->value     = body ? body : "";
         job->has_value = true;
+        if (headers.size()) {
+            serializeJson(headers, job->headers);
+        }
         if (xQueueSend(commandQueue_, &job, 0) != pdPASS) {
             EMSESP::logger().warning("Command queue full, dropping webhook");
             delete job;
@@ -228,7 +231,10 @@ void WebCommandService::command_task(void * pvParameters) {
             } else if (job->kind == CommandJob::Kind::Webhook) {
                 std::string  result;
                 JsonDocument headers;
-                int          code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
+                if (!job->headers.empty()) {
+                    deserializeJson(headers, job->headers);
+                }
+                int code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
                 if (code < 200 || code >= 300) {
                     EMSESP::logger().warning("Alert webhook failed with http code %d", code);
                 }

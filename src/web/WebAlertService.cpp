@@ -47,6 +47,9 @@ void WebAlertService::begin() {
         alertItems_      = &webAlerts.alertItems;
         webhook_url_     = &webAlerts.webhook_url;
         webhook_enabled_ = &webAlerts.webhook_enabled;
+        webhook_type_    = &webAlerts.webhook_type;
+        webhook_token_   = &webAlerts.webhook_token;
+        webhook_user_    = &webAlerts.webhook_user;
     });
 
     EMSESP::logger().info("Starting Alerts service");
@@ -114,6 +117,28 @@ const char * WebAlertService::notify_on_to_string(AlertNotifyOn n) {
     }
 }
 
+WebhookType WebAlertService::parse_webhook_type(const char * s) {
+    if (s && !strcmp(s, "ntfy")) {
+        return WebhookType::Ntfy;
+    }
+    if (s && !strcmp(s, "pushover")) {
+        return WebhookType::Pushover;
+    }
+    return WebhookType::Generic;
+}
+
+const char * WebAlertService::webhook_type_to_string(WebhookType t) {
+    switch (t) {
+    case WebhookType::Ntfy:
+        return "ntfy";
+    case WebhookType::Pushover:
+        return "pushover";
+    case WebhookType::Generic:
+    default:
+        return "generic";
+    }
+}
+
 void WebAlerts::read(WebAlerts & webAlerts, JsonObject root) {
     JsonArray items   = root["alerts"].to<JsonArray>();
     uint8_t   counter = 1;
@@ -143,6 +168,9 @@ void WebAlerts::read(WebAlerts & webAlerts, JsonObject root) {
 
     root["webhook_url"]     = webAlerts.webhook_url;
     root["webhook_enabled"] = webAlerts.webhook_enabled;
+    root["webhook_type"]    = WebAlertService::webhook_type_to_string(webAlerts.webhook_type);
+    root["webhook_token"]   = webAlerts.webhook_token;
+    root["webhook_user"]    = webAlerts.webhook_user;
 }
 
 StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
@@ -150,6 +178,9 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
     EMSESP::webAlertService.ha_reset();
     webAlerts.webhook_url     = root["webhook_url"] | "";
     webAlerts.webhook_enabled = root["webhook_enabled"] | false;
+    webAlerts.webhook_type    = WebAlertService::parse_webhook_type(root["webhook_type"] | "generic");
+    webAlerts.webhook_token   = root["webhook_token"] | "";
+    webAlerts.webhook_user    = root["webhook_user"] | "";
 
     auto items = root["alerts"].as<JsonArray>();
     for (const JsonObject item : items) {
@@ -282,33 +313,59 @@ void WebAlertService::send_mqtt_message_(const std::string & message) {
     EMSESP::system_.command_message(message.c_str(), 0, output);
 }
 
-void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, const std::string & value) {
-    if (!webhook_enabled_ || !*webhook_enabled_ || !webhook_url_ || webhook_url_->empty()) {
+void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message) {
+    if (!webhook_enabled_ || !*webhook_enabled_ || !webhook_url_ || !webhook_type_) {
         return;
     }
 
-    JsonDocument body;
-    body["event"]     = triggered ? "triggered" : "restored";
-    body["name"]      = (const char *)alert.name;
-    body["entity"]    = alert.entity;
-    body["op"]        = op_to_string(alert.op);
-    body["threshold"] = alert.threshold;
-    body["value"]     = value;
-    body["device"]    = "ems-esp";
-#ifndef EMSESP_STANDALONE
-    body["ts"] = (uint32_t)time(nullptr);
-#else
-    body["ts"] = uuid::get_uptime_sec();
-#endif
+    const WebhookType type = *webhook_type_;
+    const char *      url  = (type == WebhookType::Pushover) ? "https://api.pushover.net/1/messages.json" : webhook_url_->c_str();
+    if (!url[0]) {
+        return;
+    }
 
-    std::string payload;
-    serializeJson(body, payload);
+    JsonDocument headers;
+    std::string  payload;
+
+    if (type == WebhookType::Ntfy) {
+        // header values must be ASCII, so the alert name stays in the body
+        payload                 = message;
+        headers["Content-Type"] = "text/plain; charset=utf-8";
+        headers["Title"]        = "EMS-ESP";
+        headers["Priority"]     = triggered ? "high" : "default";
+        headers["Tags"]         = triggered ? "warning" : "white_check_mark";
+        if (!webhook_token_->empty()) {
+            headers["Authorization"] = std::string("Bearer ") + webhook_token_->c_str();
+        }
+    } else {
+        JsonDocument body;
+        if (type == WebhookType::Pushover) {
+            body["token"]    = webhook_token_->c_str();
+            body["user"]     = webhook_user_->c_str();
+            body["title"]    = "EMS-ESP";
+            body["message"]  = message;
+            body["priority"] = triggered ? 1 : 0;
+        } else {
+            body["event"]     = triggered ? "triggered" : "restored";
+            body["name"]      = (const char *)alert.name;
+            body["entity"]    = alert.entity;
+            body["op"]        = op_to_string(alert.op);
+            body["threshold"] = alert.threshold;
+            body["value"]     = value;
+            body["device"]    = "ems-esp";
+#ifndef EMSESP_STANDALONE
+            body["ts"] = (uint32_t)time(nullptr);
+#else
+            body["ts"] = uuid::get_uptime_sec();
+#endif
+        }
+        serializeJson(body, payload);
+    }
 
     // offload blocking HTTP to the command worker when available
-    if (!EMSESP::webCommandService.queueWebhook(webhook_url_->c_str(), payload.c_str())) {
-        std::string  result;
-        JsonDocument headers;
-        HttpClient::request(webhook_url_->c_str(), "POST", payload, headers.as<JsonObjectConst>(), result);
+    if (!EMSESP::webCommandService.queueWebhook(url, payload.c_str(), headers.as<JsonObjectConst>())) {
+        std::string result;
+        HttpClient::request(url, "POST", payload, headers.as<JsonObjectConst>(), result);
     }
 }
 
@@ -330,7 +387,7 @@ void WebAlertService::notify_(AlertItem & alert, bool triggered, const std::stri
         send_mqtt_message_(message);
     }
     if (alert.channels.webhook) {
-        send_webhook_(alert, triggered, value);
+        send_webhook_(alert, triggered, value, message);
     }
 
     alert.last_notify_ms = uuid::get_uptime();
@@ -580,7 +637,7 @@ bool WebAlertService::testChannel(const char * channel) {
         dummy.entity           = "test";
         dummy.threshold        = "0";
         dummy.channels.webhook = true;
-        send_webhook_(dummy, true, "0");
+        send_webhook_(dummy, true, "0", msg);
         return true;
     }
 

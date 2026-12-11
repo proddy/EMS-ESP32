@@ -547,6 +547,15 @@ const bg: Translation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
   WEBHOOK_URL: 'Webhook URL', // DeepL
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+  WEBHOOK_SERVICE: 'Услуга', // DeepL
+  WEBHOOK_GENERIC: 'Общ', // DeepL
+  WEBHOOK_GENERIC_HELP: 'Изпраща сигнала като JSON към ваш собствен URL, напр. Home Assistant или Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'Push известия чрез ntfy.sh или ваш собствен ntfy сървър. Абонирайте се за същата тема в приложението ntfy', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'Създайте приложение в pushover.net и въведете неговия API токен и вашия потребителски ключ', // DeepL
+  WEBHOOK_TOPIC_URL: 'URL на темата', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Токен за достъп (по избор)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API токен', // DeepL
+  WEBHOOK_USER_KEY: 'Потребителски ключ', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

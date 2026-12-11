@@ -550,6 +550,15 @@ const en: BaseTranslation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel',
   WEBHOOK_URL: 'Webhook URL',
   ENABLE_WEBHOOK: 'Enable Webhook',
+  WEBHOOK_SERVICE: 'Service',
+  WEBHOOK_GENERIC: 'Generic',
+  WEBHOOK_GENERIC_HELP: 'Sends the alert as JSON to your own URL, e.g. Home Assistant or Node-RED',
+  WEBHOOK_NTFY_HELP: 'Push notifications via ntfy.sh or your own ntfy server. Subscribe to the same topic in the ntfy app',
+  WEBHOOK_PUSHOVER_HELP: 'Create an application at pushover.net and enter its API token and your user key',
+  WEBHOOK_TOPIC_URL: 'Topic URL',
+  WEBHOOK_ACCESS_TOKEN: 'Access token (optional)',
+  WEBHOOK_APP_TOKEN: 'API token',
+  WEBHOOK_USER_KEY: 'User key',
 
   SPOT_PRICE: 'Spot Price',
   SPOT_PRICE_HELP:

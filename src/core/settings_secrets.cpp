@@ -33,6 +33,8 @@ static constexpr SecretField SECRET_FIELDS[] = {
     {"Security", "jwt_secret"},
     {"Settings", "email_pass"},
     {"Alerts", "webhook_url"},
+    {"Alerts", "webhook_token"},
+    {"Alerts", "webhook_user"},
 };
 
 // secrets inside arrays: the array, the field that identifies an entry, and the secret field

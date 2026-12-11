@@ -82,6 +82,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - MV200 ventilation module: add read-only `operatingtime` and `filterremainingtime` in minutes, inferred from a Bosch 5000c's bus logs and controller display.
 - Scheduler: a weekly entry can also be limited to certain months and to one day of the month, for example every 1st of the month, or only on 1 November. Both are optional, so existing entries keep running every month [#3577](https://github.com/emsesp/EMS-ESP32/issues/3577)
 - Heat pump defrost energy `nrgdefrost` (0x04AE, offset 8-11, kWh). The counter only rises while defrosting and holds the heat taken back from the heating circuit plus the compressor electricity. The Energy Use tile shows it below the heat supplied in the Total and Heating tabs, with its share in percent; the heat supplied is already net of it [#3579](https://github.com/emsesp/EMS-ESP32/issues/3579)
+- Alerts: the webhook can now send push notifications to ntfy (ntfy.sh or your own server, with an optional access token) or Pushover (API token and user key) without any extra setup, besides the existing generic JSON webhook. The message is the same text as the email and MQTT message, sent with a higher priority when an alert is triggered than when it is restored. A Test button sends a test notification, and the tokens are left out of settings backups like the webhook URL
 
 
 ## Fixed

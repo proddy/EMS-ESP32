@@ -35,6 +35,8 @@ enum class AlertOp : uint8_t { LT = 0, LE, GT, GE, EQ, NE };
 
 enum class AlertNotifyOn : uint8_t { Both = 0, Triggered, Restored };
 
+enum class WebhookType : uint8_t { Generic = 0, Ntfy, Pushover };
+
 class AlertChannels {
   public:
     bool email        = false;
@@ -67,6 +69,9 @@ class WebAlerts {
     std::list<AlertItem, AllocatorPSRAM<AlertItem>> alertItems;
     stringPSRAM                                     webhook_url;
     bool                                            webhook_enabled = false;
+    WebhookType                                     webhook_type    = WebhookType::Generic;
+    stringPSRAM                                     webhook_token; // ntfy access token or Pushover application token
+    stringPSRAM                                     webhook_user;  // Pushover user key
 
     static void              read(WebAlerts & webAlerts, JsonObject root);
     static StateUpdateResult update(JsonObject root, WebAlerts & webAlerts);
@@ -93,6 +98,8 @@ class WebAlertService : public StatefulService<WebAlerts> {
     static const char *  op_to_string(AlertOp op);
     static AlertNotifyOn parse_notify_on(const char * s);
     static const char *  notify_on_to_string(AlertNotifyOn n);
+    static WebhookType   parse_webhook_type(const char * s);
+    static const char *  webhook_type_to_string(WebhookType t);
 
   private:
     void        evaluate_(AlertItem & alert, bool force_test = false);
@@ -103,7 +110,7 @@ class WebAlertService : public StatefulService<WebAlerts> {
     void        notify_(AlertItem & alert, bool triggered, const std::string & value);
     void        send_email_(const std::string & message);
     void        send_mqtt_message_(const std::string & message);
-    void        send_webhook_(const AlertItem & alert, bool triggered, const std::string & value);
+    void        send_webhook_(const AlertItem & alert, bool triggered, const std::string & value, const std::string & message);
     void        handleTest(AsyncWebServerRequest * request, JsonVariant json);
 
     HttpEndpoint<WebAlerts>  _httpEndpoint;
@@ -113,6 +120,9 @@ class WebAlertService : public StatefulService<WebAlerts> {
     std::list<AlertItem, AllocatorPSRAM<AlertItem>> * alertItems_      = nullptr;
     stringPSRAM *                                     webhook_url_     = nullptr;
     bool *                                            webhook_enabled_ = nullptr;
+    WebhookType *                                     webhook_type_    = nullptr;
+    stringPSRAM *                                     webhook_token_   = nullptr;
+    stringPSRAM *                                     webhook_user_    = nullptr;
 
     std::list<AlertItem *, AllocatorPSRAM<AlertItem *>> pending_; // onChange queue
 };

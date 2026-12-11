@@ -35,7 +35,7 @@ import type { PendingState } from 'utils';
 
 import EntityDialog from './EntityDialog';
 import ListPage, { PendingTag, pendingClass } from './ListPage';
-import type { AlertItem, AlertNotifyOn, AlertOp } from './types';
+import type { AlertItem, AlertNotifyOn, AlertOp, WebhookType } from './types';
 import { alertItemValidation } from './validators';
 
 const MIN_ID = -100;
@@ -73,6 +73,22 @@ const emptyAlert = (id: number, channels: AlertItem['channels']): AlertItem => (
   message_rest: ''
 });
 
+interface Webhook {
+  url: string;
+  enabled: boolean;
+  type: WebhookType;
+  token: string;
+  user: string;
+}
+
+const NO_WEBHOOK: Webhook = {
+  url: '',
+  enabled: false,
+  type: 'generic',
+  token: '',
+  user: ''
+};
+
 interface Editing {
   key?: string;
   state?: PendingState;
@@ -82,12 +98,12 @@ interface Editing {
 const AlertsPage = () => {
   const { LL } = useI18nContext();
   const [editing, setEditing] = useState<Editing>();
-  const [webhookUrl, setWebhookUrl] = useState('');
-  const [webhookEnabled, setWebhookEnabled] = useState(false);
-  const [savedWebhookUrl, setSavedWebhookUrl] = useState('');
-  const [savedWebhookEnabled, setSavedWebhookEnabled] = useState(false);
-  const webhookDirty =
-    webhookUrl !== savedWebhookUrl || webhookEnabled !== savedWebhookEnabled;
+  const [webhook, setWebhook] = useState<Webhook>(NO_WEBHOOK);
+  const [savedWebhook, setSavedWebhook] = useState<Webhook>(NO_WEBHOOK);
+  const webhookDirty = JSON.stringify(webhook) !== JSON.stringify(savedWebhook);
+  const webhookEnabled = webhook.enabled;
+  const setHook = (patch: Partial<Webhook>) =>
+    setWebhook((w) => ({ ...w, ...patch }));
 
   const toPayload = useCallback(
     (items: AlertItem[]) => ({
@@ -120,19 +136,25 @@ const AlertsPage = () => {
           message_rest
         })
       ),
-      webhook_url: webhookUrl,
-      webhook_enabled: webhookEnabled
+      webhook_url: webhook.url,
+      webhook_enabled: webhook.enabled,
+      webhook_type: webhook.type,
+      webhook_token: webhook.token,
+      webhook_user: webhook.user
     }),
-    [webhookUrl, webhookEnabled]
+    [webhook]
   );
 
   useRequest(readAlerts, { force: true }).onSuccess(({ data }) => {
-    const url = data.webhook_url ?? '';
-    const enabled = !!data.webhook_enabled;
-    setWebhookUrl(url);
-    setWebhookEnabled(enabled);
-    setSavedWebhookUrl(url);
-    setSavedWebhookEnabled(enabled);
+    const w: Webhook = {
+      url: data.webhook_url ?? '',
+      enabled: !!data.webhook_enabled,
+      type: data.webhook_type ?? 'generic',
+      token: data.webhook_token ?? '',
+      user: data.webhook_user ?? ''
+    };
+    setWebhook(w);
+    setSavedWebhook(w);
   });
 
   const { data: settings } = useRequest(readSettings, { force: true });
@@ -164,8 +186,7 @@ const AlertsPage = () => {
     { immediate: false }
   )
     .onSuccess(() => {
-      setSavedWebhookUrl(webhookUrl);
-      setSavedWebhookEnabled(webhookEnabled);
+      setSavedWebhook(webhook);
       toast.success(LL.ALERTS_UPDATED());
     })
     .onError((e) => toast.error(String(e.error?.message || e.error)));
@@ -295,30 +316,95 @@ const AlertsPage = () => {
         title={LL.WEBHOOK()}
         desc={`${LL.WEBHOOK_HELP()}.`}
         actions={
-          <Button
-            icon="check"
-            disabled={!webhookDirty}
-            onClick={() => void saveWebhook()}
-          >
-            {LL.UPDATE()}
-          </Button>
+          <>
+            <Button
+              icon="play_arrow"
+              color="neutral"
+              disabled={webhookDirty || !savedWebhook.enabled}
+              onClick={() => void runTest({ channel: 'webhook' })}
+            >
+              {LL.TEST()}
+            </Button>
+            <Button
+              icon="check"
+              disabled={!webhookDirty}
+              onClick={() => void saveWebhook()}
+            >
+              {LL.UPDATE()}
+            </Button>
+          </>
         }
       >
         <div className="form">
           <Switch
             label={LL.ENABLE_WEBHOOK()}
-            checked={webhookEnabled}
-            onChange={setWebhookEnabled}
+            checked={webhook.enabled}
+            onChange={(enabled) => setHook({ enabled })}
           />
-          <TextField
-            label={LL.WEBHOOK_URL()}
-            name="webhook_url"
-            mono
+          <Segmented
+            label={LL.WEBHOOK_SERVICE()}
             fullWidth
-            value={webhookUrl}
-            disabled={!webhookEnabled}
-            onChange={(e) => setWebhookUrl(e.target.value)}
+            options={[
+              { value: 'generic', label: LL.WEBHOOK_GENERIC() },
+              { value: 'ntfy', label: 'ntfy' },
+              { value: 'pushover', label: 'Pushover' }
+            ]}
+            value={webhook.type}
+            onChange={(v) => setHook({ type: v as WebhookType })}
+            helperText={
+              webhook.type === 'ntfy'
+                ? LL.WEBHOOK_NTFY_HELP()
+                : webhook.type === 'pushover'
+                  ? LL.WEBHOOK_PUSHOVER_HELP()
+                  : LL.WEBHOOK_GENERIC_HELP()
+            }
           />
+          {webhook.type !== 'pushover' && (
+            <TextField
+              label={
+                webhook.type === 'ntfy' ? LL.WEBHOOK_TOPIC_URL() : LL.WEBHOOK_URL()
+              }
+              name="webhook_url"
+              mono
+              fullWidth
+              placeholder={
+                webhook.type === 'ntfy' ? 'https://ntfy.sh/my-heating' : undefined
+              }
+              value={webhook.url}
+              disabled={!webhook.enabled}
+              onChange={(e) => setHook({ url: e.target.value })}
+            />
+          )}
+          {webhook.type !== 'generic' && (
+            <TextField
+              label={
+                webhook.type === 'ntfy'
+                  ? LL.WEBHOOK_ACCESS_TOKEN()
+                  : LL.WEBHOOK_APP_TOKEN()
+              }
+              name="webhook_token"
+              type="password"
+              autoComplete="new-password"
+              mono
+              fullWidth
+              value={webhook.token}
+              disabled={!webhook.enabled}
+              onChange={(e) => setHook({ token: e.target.value })}
+            />
+          )}
+          {webhook.type === 'pushover' && (
+            <TextField
+              label={LL.WEBHOOK_USER_KEY()}
+              name="webhook_user"
+              type="password"
+              autoComplete="new-password"
+              mono
+              fullWidth
+              value={webhook.user}
+              disabled={!webhook.enabled}
+              onChange={(e) => setHook({ user: e.target.value })}
+            />
+          )}
         </div>
       </Section>
 

@@ -565,6 +565,15 @@ const de: Translation = {
   WEBHOOK_HELP: 'Gemeinsame URL für Alarme mit aktiviertem Webhook-Kanal', // DeepL
   WEBHOOK_URL: 'Webhook-URL',
   ENABLE_WEBHOOK: 'Webhook aktivieren', // DeepL
+  WEBHOOK_SERVICE: 'Dienst', // DeepL
+  WEBHOOK_GENERIC: 'Allgemein', // DeepL
+  WEBHOOK_GENERIC_HELP: 'Sendet den Alarm als JSON an eine eigene URL, z. B. Home Assistant oder Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'Push-Nachrichten über ntfy.sh oder einen eigenen ntfy-Server. Dasselbe Topic in der ntfy-App abonnieren', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'Auf pushover.net eine Anwendung anlegen und deren API-Token und den eigenen User-Key eintragen', // DeepL
+  WEBHOOK_TOPIC_URL: 'Topic-URL', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Zugriffstoken (optional)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API-Token', // DeepL
+  WEBHOOK_USER_KEY: 'User-Key', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

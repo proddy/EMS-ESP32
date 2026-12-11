@@ -560,6 +560,15 @@ const tr: Translation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
   WEBHOOK_URL: 'Webhook URL', // DeepL
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+  WEBHOOK_SERVICE: 'Servis', // DeepL
+  WEBHOOK_GENERIC: 'Genel', // DeepL
+  WEBHOOK_GENERIC_HELP: 'Uyarıyı JSON olarak kendi URL\'nize gönderir, ör. Home Assistant veya Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'ntfy.sh veya kendi ntfy sunucunuz üzerinden anlık bildirimler. ntfy uygulamasında aynı konuya abone olun', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'pushover.net üzerinde bir uygulama oluşturun ve API anahtarını ile kullanıcı anahtarınızı girin', // DeepL
+  WEBHOOK_TOPIC_URL: 'Konu URL\'si', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Erişim anahtarı (isteğe bağlı)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API anahtarı', // DeepL
+  WEBHOOK_USER_KEY: 'Kullanıcı anahtarı', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

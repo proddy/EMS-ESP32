@@ -562,6 +562,15 @@ const hu: Translation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
   WEBHOOK_URL: 'Webhook URL', // DeepL
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+  WEBHOOK_SERVICE: 'Szolgáltatás', // DeepL
+  WEBHOOK_GENERIC: 'Általános', // DeepL
+  WEBHOOK_GENERIC_HELP: 'A riasztást JSON-ként küldi a saját URL-re, pl. Home Assistant vagy Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'Push értesítések ntfy.sh-n vagy saját ntfy szerveren keresztül. Iratkozzon fel ugyanarra a témára az ntfy alkalmazásban', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'Hozzon létre egy alkalmazást a pushover.net oldalon, és adja meg az API tokenjét és a felhasználói kulcsát', // DeepL
+  WEBHOOK_TOPIC_URL: 'Téma URL', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Hozzáférési token (opcionális)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API token', // DeepL
+  WEBHOOK_USER_KEY: 'Felhasználói kulcs', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

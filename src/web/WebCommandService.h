@@ -60,7 +60,8 @@ class CommandJob {
 
     Kind        kind = Kind::Command;
     std::string name;  // command/profile name, or webhook URL
-    std::string value; // command value, or webhook JSON body
+    std::string value;   // command value, or webhook body
+    std::string headers; // webhook headers as a JSON object, empty if none
     bool        has_value = false;
 };
 
@@ -86,7 +87,7 @@ class WebCommandService : public StatefulService<WebCommands> {
 
     bool queueCommand(const char * name, const char * value = nullptr);
     bool queueProfile(const char * name);
-    bool queueWebhook(const char * url, const char * body); // returns false if no worker (caller should run inline)
+    bool queueWebhook(const char * url, const char * body, JsonObjectConst headers); // returns false if no worker (caller should run inline)
     bool dispatchCommand(const char * name, const char * value = nullptr);
 
     static bool isUrlCommand(const std::string & command);   // true if the command definition is a HTTP/URL command

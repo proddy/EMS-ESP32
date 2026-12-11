@@ -558,6 +558,15 @@ const sk: Translation = {
   WEBHOOK_HELP: 'Shared URL used by alerts that enable the webhook channel', // DeepL
   WEBHOOK_URL: 'Webhook URL', // DeepL
   ENABLE_WEBHOOK: 'Enable Webhook', // DeepL
+  WEBHOOK_SERVICE: 'Služba', // DeepL
+  WEBHOOK_GENERIC: 'Všeobecný', // DeepL
+  WEBHOOK_GENERIC_HELP: 'Odošle upozornenie ako JSON na vlastnú URL, napr. Home Assistant alebo Node-RED', // DeepL
+  WEBHOOK_NTFY_HELP: 'Push notifikácie cez ntfy.sh alebo vlastný ntfy server. V aplikácii ntfy sa prihláste na odber rovnakej témy', // DeepL
+  WEBHOOK_PUSHOVER_HELP: 'Na pushover.net vytvorte aplikáciu a zadajte jej API token a váš používateľský kľúč', // DeepL
+  WEBHOOK_TOPIC_URL: 'URL témy', // DeepL
+  WEBHOOK_ACCESS_TOKEN: 'Prístupový token (voliteľný)', // DeepL
+  WEBHOOK_APP_TOKEN: 'API token', // DeepL
+  WEBHOOK_USER_KEY: 'Používateľský kľúč', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:
