@@ -130,6 +130,8 @@ const bg: Translation = {
   LOG_HEX: 'Записване на EMS телеграмите в шестнадесетичен формат',
   ENABLE_SYSLOG: 'Активиране на Syslog',
   LOG_LEVEL: 'Ниво на лога',
+  LOG_RECORD_LEVEL: 'Ниво на запис', // draft, please review
+  LOG_SHOW_LEVEL: 'Ниво на показване', // draft, please review
   MARK_INTERVAL: 'Интервал за MARK съобщения',
   SECONDS: 'секунди',
   MINUTES: 'минути',

@@ -140,6 +140,8 @@ const sv: Translation = {
   LOG_HEX: 'Logga EMS-telegram i hexadecimal form', // DeepL
   ENABLE_SYSLOG: 'Aktivera Syslog',
   LOG_LEVEL: 'Logg nivå', // DeepL
+  LOG_RECORD_LEVEL: 'Registreringsnivå', // draft, please review
+  LOG_SHOW_LEVEL: 'Visningsnivå', // draft, please review
   MARK_INTERVAL: 'Markera intervall', // DeepL
   SECONDS: 'sekunder',
   MINUTES: 'minuter',

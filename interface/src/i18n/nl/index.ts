@@ -141,6 +141,8 @@ const nl: Translation = {
   LOG_HEX: 'Log EMS-telegrammen in hexadecimaal', // DeepL
   ENABLE_SYSLOG: 'Syslog inschakelen', // DeepL
   LOG_LEVEL: 'Logboekniveau', // DeepL
+  LOG_RECORD_LEVEL: 'Opnameniveau', // draft, please review
+  LOG_SHOW_LEVEL: 'Weergaveniveau', // draft, please review
   MARK_INTERVAL: 'Markeer interval', // DeepL
   SECONDS: 'seconden',
   MINUTES: 'minuten',

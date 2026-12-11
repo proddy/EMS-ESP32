@@ -140,6 +140,8 @@ const de: Translation = {
   LOG_HEX: 'Protokollieren Sie EMS-Telegramme im Hexadezimalformat', // DeepL
   ENABLE_SYSLOG: 'Syslog aktivieren',
   LOG_LEVEL: 'Protokollierungsstufe', // DeepL
+  LOG_RECORD_LEVEL: 'Aufzeichnungsstufe',
+  LOG_SHOW_LEVEL: 'Anzeigestufe',
   MARK_INTERVAL: 'Intervall markieren', // DeepL
   SECONDS: 'Sekunden',
   MINUTES: 'Minuten',

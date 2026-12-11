@@ -138,6 +138,8 @@ const en: BaseTranslation = {
   LOG_HEX: 'Log EMS telegrams in hexadecimal',
   ENABLE_SYSLOG: 'Enable Syslog',
   LOG_LEVEL: 'Log Level',
+  LOG_RECORD_LEVEL: 'Record Level',
+  LOG_SHOW_LEVEL: 'Show Level',
   MARK_INTERVAL: 'Mark Interval',
   SECONDS: 'seconds',
   MINUTES: 'minutes',

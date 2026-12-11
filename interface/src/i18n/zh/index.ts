@@ -137,6 +137,8 @@ const zh: Translation = {
   LOG_HEX: '以十六进制记录 EMS 报文',
   ENABLE_SYSLOG: '启用 Syslog',
   LOG_LEVEL: '日志级别',
+  LOG_RECORD_LEVEL: '记录级别', // draft, please review
+  LOG_SHOW_LEVEL: '显示级别', // draft, please review
   MARK_INTERVAL: '标记间隔',
   SECONDS: '秒',
   MINUTES: '分钟',

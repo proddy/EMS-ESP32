@@ -139,6 +139,8 @@ const no: Translation = {
   LOG_HEX: 'Logg EMS-telegrammer i heksadesimalformat', // DeepL
   ENABLE_SYSLOG: 'Aktiver Syslog',
   LOG_LEVEL: 'Lognivå', // DeepL
+  LOG_RECORD_LEVEL: 'Registreringsnivå', // draft, please review
+  LOG_SHOW_LEVEL: 'Visningsnivå', // draft, please review
   MARK_INTERVAL: 'Merk intervall', // DeepL
   SECONDS: 'sekunder',
   MINUTES: 'minutter',

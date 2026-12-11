@@ -141,6 +141,8 @@ const pl: Translation = {
   LOG_HEX: 'Rejestruj telegramy EMS w formacie szesnastkowym', // DeepL
   ENABLE_SYSLOG: 'Włącz Syslog', // DeepL
   LOG_LEVEL: 'Poziom logowania',
+  LOG_RECORD_LEVEL: 'Poziom zapisu', // draft, please review
+  LOG_SHOW_LEVEL: 'Poziom wyświetlania', // draft, please review
   MARK_INTERVAL: 'Zaznacz przedział', // DeepL
   SECONDS: 'sekund',
   MINUTES: 'minuty', // DeepL

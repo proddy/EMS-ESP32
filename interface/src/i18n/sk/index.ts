@@ -139,6 +139,8 @@ const sk: Translation = {
   LOG_HEX: 'Zaznamenávajte telegramy EMS v hexadecimálnom formáte', // DeepL
   ENABLE_SYSLOG: 'Zapnúť Syslog', // DeepL
   LOG_LEVEL: 'Úroveň protokolovania', // DeepL
+  LOG_RECORD_LEVEL: 'Úroveň záznamu', // draft, please review
+  LOG_SHOW_LEVEL: 'Úroveň zobrazenia', // draft, please review
   MARK_INTERVAL: 'Označte interval', // DeepL
   SECONDS: 'sekúnd', // DeepL
   MINUTES: 'minúty',

@@ -196,9 +196,7 @@ const SystemStatus = () => {
             icon="list_alt"
             color="#40828f"
             title={LL.SYSTEM_LOG()}
-            text={
-              hasLogCounts ? LL.NUM_ERRORS({ num: errors }) : LL.VIEW_LOG()
-            }
+            text={hasLogCounts ? LL.NUM_ERRORS({ num: errors }) : LL.VIEW_LOG()}
             state={hasLogCounts ? logState : undefined}
           />
         </Tiles>

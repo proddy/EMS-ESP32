@@ -140,6 +140,8 @@ const hu: Translation = {
   LOG_HEX: 'Az EMS-telegramok hexadecimális formátumban történő naplózása', // DeepL
   ENABLE_SYSLOG: 'Syslog engedélyezése',
   LOG_LEVEL: 'Naplózási szint',
+  LOG_RECORD_LEVEL: 'Rögzítési szint', // draft, please review
+  LOG_SHOW_LEVEL: 'Megjelenítési szint', // draft, please review
   MARK_INTERVAL: 'Jelölje meg az intervallumot', // DeepL
   SECONDS: 'másodperc',
   MINUTES: 'percek', // DeepL

@@ -140,6 +140,8 @@ const tr: Translation = {
   LOG_HEX: 'EMS telgraflarını onaltılık olarak kaydedin', // DeepL
   ENABLE_SYSLOG: "Syslog'u etkinleştirin", // DeepL
   LOG_LEVEL: 'Günlük seviyesi', // DeepL
+  LOG_RECORD_LEVEL: 'Kayıt seviyesi', // draft, please review
+  LOG_SHOW_LEVEL: 'Gösterim seviyesi', // draft, please review
   MARK_INTERVAL: 'Aralık işareti', // DeepL
   SECONDS: 'saniye', // DeepL
   MINUTES: 'dakika', // DeepL

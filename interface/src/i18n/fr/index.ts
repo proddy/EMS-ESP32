@@ -141,6 +141,8 @@ const fr: Translation = {
   LOG_HEX: 'Enregistrez les télégrammes EMS au format hexadécimal', // DeepL
   ENABLE_SYSLOG: 'Activer Syslog', // DeepL
   LOG_LEVEL: 'Niveau de journalisation', // DeepL
+  LOG_RECORD_LEVEL: "Niveau d'enregistrement", // draft, please review
+  LOG_SHOW_LEVEL: "Niveau d'affichage", // draft, please review
   MARK_INTERVAL: "Marquer l'intervalle", // DeepL
   SECONDS: 'secondes',
   MINUTES: 'minutes',

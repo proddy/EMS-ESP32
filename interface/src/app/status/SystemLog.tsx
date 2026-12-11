@@ -124,6 +124,8 @@ const SystemLog = () => {
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [blocks, setBlocks] = useState<ConsoleBlock[]>([]);
   const [query, setQuery] = useState('');
+  // most detailed level shown; undefined follows the record level
+  const [showLevel, setShowLevel] = useState<number>();
   const [autoScroll, setAutoScroll] = useState(true);
   // id of the last line shown; later lines are held back while paused
   const [pausedAt, setPausedAt] = useState<number>();
@@ -148,17 +150,23 @@ const SystemLog = () => {
       toast.error(LL.LOG_NO_CONNECTION());
     });
 
+  const recordLevel = settings?.level ?? LogLevel.ALL;
+  const viewLevel = Math.min(showLevel ?? recordLevel, recordLevel);
+
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return entries.filter(
       (e) =>
+        e.l <= viewLevel &&
         (pausedAt === undefined || e.i <= pausedAt) &&
         (!q || `${e.t} ${levelLabel(e.l)} ${e.n} ${e.m}`.toLowerCase().includes(q))
     );
-  }, [entries, query, pausedAt]);
+  }, [entries, query, pausedAt, viewLevel]);
 
   const held =
-    pausedAt === undefined ? 0 : entries.filter((e) => e.i > pausedAt).length;
+    pausedAt === undefined
+      ? 0
+      : entries.filter((e) => e.i > pausedAt && e.l <= viewLevel).length;
 
   const blocksAfter = useMemo(() => {
     const map = new Map<number, ConsoleBlock[]>();
@@ -183,6 +191,9 @@ const SystemLog = () => {
 
   const compact = settings.compact;
   const showConsole = me.admin && settings.developer_mode;
+  const showOptions = LEVEL_OPTIONS.filter(
+    (o) => Number(o.value) >= LogLevel.ERROR && Number(o.value) <= recordLevel
+  );
 
   // admins change the device setting straight away, guests only change the view
   const changeSetting = async (change: Partial<LogSettings>) => {
@@ -276,12 +287,23 @@ const SystemLog = () => {
     <Section className="log-page">
       <div className="log-toolbar">
         <Listbox
-          label={LL.LOG_LEVEL()}
+          label={LL.LOG_RECORD_LEVEL()}
           options={LEVEL_OPTIONS}
           value={String(settings.level)}
           disabled={!me.admin}
-          onChange={(v) => void changeSetting({ level: Number(v) })}
+          onChange={(v) => {
+            setShowLevel(undefined);
+            void changeSetting({ level: Number(v) });
+          }}
         />
+        {showOptions.length > 0 && (
+          <Listbox
+            label={LL.LOG_SHOW_LEVEL()}
+            options={showOptions}
+            value={String(viewLevel)}
+            onChange={(v) => setShowLevel(Number(v))}
+          />
+        )}
         {settings.psram && (
           <Listbox
             label={LL.BUFFER_SIZE()}
