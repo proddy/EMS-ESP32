@@ -194,6 +194,7 @@ class EMSESP {
     static void dump_all_telegrams(uuid::console::Shell & shell);
 
     static void incoming_telegram(uint8_t * data, const uint8_t length);
+    static void dropped_telegram(const uint8_t * data, const uint8_t length);
 
     static bool sensor_enabled() {
         return (temperaturesensor_.sensor_enabled());

@@ -502,10 +502,6 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
         }
     }
 
-    // make a copy of the telegram with new dest (without read-flag)
-    telegram_last_ = std::make_shared<Telegram>(
-        telegram->operation, telegram->src, dest & 0x7F, telegram->type_id, telegram->offset, telegram->message_data, telegram->message_length);
-
     uint8_t length       = message_p;
     telegram_raw[length] = calculate_crc(telegram_raw, length); // generate and append CRC to the end
     length++;                                                   // add one since we want to now include the CRC
@@ -517,17 +513,22 @@ void TxService::send_telegram(const std::shared_ptr<const Telegram> & telegram, 
         return;
     }
 
-    LOG_DEBUG("Sending %s Tx [#%d], telegram: %s",
-              (telegram->operation != Telegram::Operation::TX_READ) ? "write" : "read",
-              id,
-              Helpers::data_to_hex(telegram_raw, length - 1).c_str()); // exclude the last CRC byte
-
     set_post_send_query(validateid);
 
     //
     // this is the core send command to the UART
+    // nothing slow before this: the master polls the next device soon after polling us, and any delay pushes our last byte into that poll (#3549)
     //
     uint16_t status = EMSuart::transmit(telegram_raw, length);
+
+    // make a copy of the telegram with new dest (without read-flag)
+    telegram_last_ = std::make_shared<Telegram>(
+        telegram->operation, telegram->src, dest & 0x7F, telegram->type_id, telegram->offset, telegram->message_data, telegram->message_length);
+
+    LOG_DEBUG("Sending %s Tx [#%d], telegram: %s",
+              (telegram->operation != Telegram::Operation::TX_READ) ? "write" : "read",
+              id,
+              Helpers::data_to_hex(telegram_raw, length - 1).c_str()); // exclude the last CRC byte
 
     if (status == EMS_TX_STATUS_ERR) {
         LOG_ERROR("Failed to transmit Tx via UART.");

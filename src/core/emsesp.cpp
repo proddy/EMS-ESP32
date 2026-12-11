@@ -1949,6 +1949,15 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
     }
 }
 
+// a frame the UART discarded before incoming_telegram(): wrong length, e.g. two telegrams merged by a missed <BRK>, or a full Rx buffer (data is null)
+void EMSESP::dropped_telegram(const uint8_t * data, const uint8_t length) {
+    if (data == nullptr) {
+        LOG_TRACE("Dropped Rx: buffer full after %d bytes", length);
+        return;
+    }
+    LOG_TRACE("Dropped Rx (%d bytes): %s", length, Helpers::data_to_hex(data, length).c_str());
+}
+
 // log and publish when an EMS device goes offline or comes back
 void EMSESP::check_device_status() {
     if (!device_status_force_ && (uuid::get_uptime() - last_device_status_ < DEVICE_STATUS_FREQUENCY)) {

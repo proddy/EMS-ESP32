@@ -53,11 +53,14 @@ void EMSuart::uart_event_task(void * pvParameters) {
                 uart_read_bytes(EMSUART_NUM, telegram, length, portMAX_DELAY);
                 if (length == 2 || (length >= 6 && length <= EMS_MAXBUFFERSIZE)) {
                     EMSESP::incoming_telegram(telegram, (uint8_t)(length - 1));
+                } else if (length > 2) {
+                    EMSESP::dropped_telegram(telegram, (uint8_t)(length - 1));
                 }
 
                 length = 0;
             } else if (event.type == UART_BUFFER_FULL) {
                 uart_flush_input(EMSUART_NUM);
+                EMSESP::dropped_telegram(nullptr, length);
                 length = 0;
             }
         }
