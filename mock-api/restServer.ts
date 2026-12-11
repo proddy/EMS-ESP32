@@ -277,8 +277,10 @@ let system_status = {
     'zh',
     'bg'
   ],
-  // languages: ['en'], // 4MB flash boards
+  // languages: ['en', 'de'], // 4MB flash boards
   feature_price: true, // false when built with NO_EMSESP_FEATURE_PRICE
+  feature_mail: true, // false when built with NO_EMSESP_FEATURE_MAIL
+  feature_modbus: true, // false when built with NO_EMSESP_FEATURE_MODBUS
   model: 'BBQKees Electronics E32V2.2 rev.2.2/2024074',
   board: 'E32V2_2', // from eFuse
   board_profile: settings.board_profile, // active settings profile
@@ -373,8 +375,12 @@ const MOCK_DATA_PRESETS: { name: string; values: Partial<MockData> }[] = [
     values: { offline: true }
   },
   {
-    name: '4MB board, no PSRAM',
+    name: '4MB board, no PSRAM (EN/DE Web UI, no price, email or Modbus)',
     values: { flash: '4MB', psram: false }
+  },
+  {
+    name: '4MB board with PSRAM, S2 mini (EN/DE Web UI, keeps price, email and Modbus)',
+    values: { flash: '4MB', psram: true, model: '', board: '' }
   },
   {
     name: '16MB board, no PSRAM',
@@ -522,9 +528,11 @@ function applyMockData() {
           'zh',
           'bg'
         ]
-      : ['en'];
-  // match firmware: NO_EMSESP_FEATURE_PRICE on most 4MB boards (not s2_4M_P)
+      : ['en', 'de']; // EMSESP_EN_DE_ONLY
+  // match firmware: NO_EMSESP_FEATURE_PRICE, _MAIL and _MODBUS on most 4MB boards (not s2_4M_P)
   system_status.feature_price = layout.flash > 4096 || v.psram;
+  system_status.feature_mail = system_status.feature_price;
+  system_status.feature_modbus = system_status.feature_price;
 
   const psram_size = system_status.esp_platform === 'ESP32' ? 4096 : 8189;
   system_status.psram = v.psram;
@@ -3362,7 +3370,7 @@ const emsesp_devicedata_8 = {
       id: '00heating pump modulation'
     },
     {
-      v: 30.29,
+      v: 4.29,
       u: 1,
       id: '00outside temperature'
     },
@@ -4432,7 +4440,7 @@ const emsesp_devicedata_10 = {
       id: '00floor drying'
     },
     {
-      v: 30.299999237060547,
+      v: 4.300000190734863,
       u: 1,
       id: '00damped outdoor temperature'
     },
@@ -5907,7 +5915,7 @@ function demoGuard(request: Request) {
     return;
   }
   const path = new URL(request.url).pathname;
-  if (path === MOCK_DATA_ENDPOINT) {
+  if (path.startsWith(MOCK_DATA_ENDPOINT)) {
     return status(404);
   }
   if (request.method !== 'POST') {
@@ -5925,6 +5933,8 @@ function demoGuard(request: Request) {
 }
 
 const MOCK_DATA_ENDPOINT = REST_ENDPOINT_ROOT + 'mockData';
+// read by mockServer.js for the <meta name="emsesp-locales"> that progmem-generator.js --locales adds
+const MOCK_DATA_LOCALES_ENDPOINT = MOCK_DATA_ENDPOINT + 'Locales';
 const DEMO_IGNORED_SAVES = new Set([
   LOG_SETTINGS_ENDPOINT,
   NETWORK_SETTINGS_ENDPOINT,
@@ -6098,6 +6108,10 @@ router
   })
   .get(ACTIVITY_ENDPOINT, () => activity)
   .get(MOCK_DATA_ENDPOINT, mock_data_page)
+  .get(
+    MOCK_DATA_LOCALES_ENDPOINT,
+    () => new Response(mock_data.flash === '4MB' ? 'en,de' : '') // WWWData_en_de.h
+  )
   .get(SYSTEM_STATUS_ENDPOINT, async () => {
     if (countHardwarePoll >= 2) {
       countHardwarePoll = 0;
@@ -6639,7 +6653,11 @@ router
       'heat_starts',
       'heat_min',
       'comp_starts',
-      'comp_min'
+      'comp_min',
+      'hdd',
+      't_mean',
+      't_min',
+      't_max'
     ];
     if (energyHistoryCleared) {
       return {
@@ -6657,15 +6675,23 @@ router
     const heating = mock_data.heating;
     const present =
       heating === 'gas'
-        ? ['gas_heat', 'gas_dhw', 'nrg_heat', 'nrg_dhw', ...counters.slice(18, 22)]
+        ? [
+            'gas_heat',
+            'gas_dhw',
+            'nrg_heat',
+            'nrg_dhw',
+            ...counters.slice(18, 22),
+            ...counters.slice(24)
+          ]
         : heating === 'gas-nrg'
-          ? ['nrg_heat', 'nrg_dhw', ...counters.slice(18, 22)]
+          ? ['nrg_heat', 'nrg_dhw', ...counters.slice(18, 22), ...counters.slice(24)]
           : [
               ...counters.slice(0, 11),
               'gas_heat',
               'gas_dhw',
               'comp_starts',
-              'comp_min'
+              'comp_min',
+              ...counters.slice(24)
             ];
     const hp = heating === 'heatpump';
     const hasMeter = heating !== 'gas-nrg';
@@ -6694,49 +6720,25 @@ router
         0
       ];
     };
-    for (let i = 1; i <= n; i++) {
-      const compr = 8 + ((i * 3) % 7);
-      const boost = i % 4 === 0 ? 2 : 0.5;
-      const env = 18 + ((i * 5) % 11);
-      const dhw_c = 2 + (i % 3);
-      const dhw_b = i % 5 === 0 ? 1 : 0;
-      const dhw_s = 5 + (i % 4);
-      const heat_c = compr - 1;
-      const heat_b = boost;
-      const heat_s = env - 2;
-      const solar = i % 3 === 0 ? 1.5 : 0.4;
-      const gas_heat = 12 + ((i * 7) % 9);
-      const gas_dhw = 3 + (i % 4);
-      // burner energy is about 90 % of the gas used
-      const nrg_heat = hp ? 0 : Math.round(gas_heat * 9) / 10;
-      const nrg_dhw = hp ? 0 : Math.round(gas_dhw * 9) / 10;
-      const v = [
-        ...(hp
-          ? [
-              compr,
-              boost,
-              compr + boost + env,
-              heat_c,
-              heat_b,
-              heat_c + heat_b + heat_s,
-              dhw_c,
-              dhw_b,
-              dhw_s,
-              solar,
-              compr + boost
-            ]
-          : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
-        0,
-        hasMeter ? gas_heat : 0,
-        hasMeter ? gas_dhw : 0,
-        nrg_heat,
-        nrg_dhw,
-        0,
-        0,
-        ...startsOf(i)
+    // outdoor: degree days (base 15.5 °C), then mean / min / max; months follow the seasons
+    const tempsOf = (i: number, when: Date): number[] => {
+      const mean =
+        period === 'month'
+          ? Math.round(
+              (9 - 8 * Math.cos(((when.getMonth() - 0.5) / 6) * Math.PI)) * 10
+            ) / 10
+          : Math.round((2 + ((i * 7) % 11) - (i % 4) * 0.6) * 10) / 10;
+      const swing = period === 'month' ? 9 : 3 + (i % 3);
+      const hdd = Math.max(0, 15.5 - mean) * (period === 'month' ? 30 : 1);
+      return [
+        Math.round(hdd * 10) / 10,
+        mean,
+        Math.round((mean - swing) * 10) / 10,
+        Math.round((mean + swing) * 10) / 10
       ];
-      const cons = hp ? compr + boost : 0;
-      const supp = compr + boost + env;
+    };
+    const r1 = (x: number): number => Math.round(x * 10) / 10;
+    for (let i = 1; i <= n; i++) {
       // synthetic YYYYMMDD: day view = last n calendar days; month view = end of each prior month
       const when = new Date(today);
       if (period === 'month') {
@@ -6747,6 +6749,52 @@ router
       } else {
         when.setDate(when.getDate() - (n - i + 1));
       }
+      const temps = tempsOf(i, when);
+      // heating follows the degree days (about 1.1 kWh electricity or 4 kWh gas each), hot water doesn't
+      const hdd = temps[0] ?? 0;
+      const heat_c = r1(hdd * (0.9 + (i % 4) * 0.1));
+      const heat_b = r1(i % 4 === 0 ? heat_c * 0.15 : heat_c * 0.03);
+      const heat_s = r1(heat_c * (1.8 + (i % 5) * 0.15));
+      const dhw_c = r1((2 + (i % 3)) * per);
+      const dhw_b = r1((i % 5 === 0 ? 1 : 0) * per);
+      const dhw_s = r1((dhw_c + dhw_b) * 2.4);
+      const compr = r1(heat_c + dhw_c);
+      const boost = r1(heat_b + dhw_b);
+      const env = r1(heat_s + dhw_s);
+      const solar = r1((i % 3 === 0 ? 1.5 : 0.4) * per);
+      const gas_heat = r1(hdd * (3.6 + (i % 3) * 0.4));
+      const gas_dhw = r1((3 + (i % 4)) * per);
+      // burner energy is about 90 % of the gas used
+      const nrg_heat = hp ? 0 : r1(gas_heat * 0.9);
+      const nrg_dhw = hp ? 0 : r1(gas_dhw * 0.9);
+      const v = [
+        ...(hp
+          ? [
+              compr,
+              boost,
+              r1(compr + boost + env),
+              heat_c,
+              heat_b,
+              r1(heat_c + heat_b + heat_s),
+              dhw_c,
+              dhw_b,
+              r1(dhw_c + dhw_b + dhw_s),
+              solar,
+              r1(compr + boost)
+            ]
+          : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+        0,
+        hasMeter ? gas_heat : 0,
+        hasMeter ? gas_dhw : 0,
+        nrg_heat,
+        nrg_dhw,
+        0,
+        0,
+        ...startsOf(i),
+        ...temps
+      ];
+      const cons = hp ? compr + boost : 0;
+      const supp = compr + boost + env;
       const d =
         when.getFullYear() * 10000 + (when.getMonth() + 1) * 100 + when.getDate();
       const prevWhen = new Date(when);
@@ -6778,6 +6826,19 @@ router
       points.push(pt);
     }
     if (period === 'day') {
+      // today's outdoor range ends at the live outdoor temperature of the boiler shown in this mode
+      const node = (hp ? emsesp_devicedata_8 : emsesp_devicedata_3).nodes.find(
+        (x) => x.id === '00outside temperature'
+      );
+      const live = typeof node?.v === 'number' ? node.v : 5;
+      const dayPart = (today.getHours() * 60 + today.getMinutes()) / 1440;
+      const tMean = r1(live - 1.5);
+      const todayTemps = [
+        r1(Math.max(0, 15.5 - tMean) * dayPart),
+        tMean,
+        r1(live - 4),
+        r1(live)
+      ];
       const d =
         today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
       const yest = new Date(today);
@@ -6791,8 +6852,31 @@ router
               d,
               p,
               v: [
-                3.2, 0.2, 12.1, 2.4, 0.2, 9.0, 0.8, 0, 3.1, 0.2, 3.4, 0, 6.5, 1.8, 0,
-                0, 0, 0, 0, 0, 0, 0, 5, 210
+                3.2,
+                0.2,
+                12.1,
+                2.4,
+                0.2,
+                9.0,
+                0.8,
+                0,
+                3.1,
+                0.2,
+                3.4,
+                0,
+                6.5,
+                1.8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5,
+                210,
+                ...todayTemps
               ],
               cop: 3.56
             }
@@ -6824,7 +6908,8 @@ router
                 4,
                 40,
                 0,
-                0
+                0,
+                ...todayTemps
               ]
             }
       );

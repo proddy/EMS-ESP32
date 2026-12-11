@@ -8,6 +8,7 @@ import {
   testAlert,
   writeAlerts
 } from 'api/app';
+import { readSystemStatus } from 'api/system';
 
 import { useRequest } from 'alova/client';
 import {
@@ -138,6 +139,9 @@ const AlertsPage = () => {
   const { data: mqttSettings } = useRequest(MqttApi.readMqttSettings, {
     force: true
   });
+  const { data: status } = useRequest(readSystemStatus);
+  // email is left out of some builds (4 MB boards)
+  const hasMail = status?.feature_mail !== false;
   const emailReady = !!settings?.email_enabled;
   const mqttReady = !!mqttSettings?.enabled;
 
@@ -402,15 +406,17 @@ const AlertsPage = () => {
                 value={f.values.notify_on}
                 onChange={(v) => f.set({ notify_on: v as AlertNotifyOn })}
               />
-              <Switch
-                label={LL.CHANNEL_EMAIL()}
-                checked={f.values.channels.email}
-                disabled={!emailReady}
-                helperText={emailReady ? undefined : LL.ALERT_EMAIL_DISABLED()}
-                onChange={(email) =>
-                  f.set({ channels: { ...f.values.channels, email } })
-                }
-              />
+              {hasMail && (
+                <Switch
+                  label={LL.CHANNEL_EMAIL()}
+                  checked={f.values.channels.email}
+                  disabled={!emailReady}
+                  helperText={emailReady ? undefined : LL.ALERT_EMAIL_DISABLED()}
+                  onChange={(email) =>
+                    f.set({ channels: { ...f.values.channels, email } })
+                  }
+                />
+              )}
               <Switch
                 label={LL.CHANNEL_MQTT()}
                 checked={f.values.channels.mqtt_message}

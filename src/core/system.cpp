@@ -45,9 +45,13 @@
 #endif
 
 #ifndef EMSESP_STANDALONE
+#ifndef NO_EMSESP_FEATURE_MAIL
 #define ENABLE_SMTP
+#endif
 #include <ESP_SSLClient.h>
+#ifndef NO_EMSESP_FEATURE_MAIL
 #include <ReadyMail.h>
+#endif
 #include <OtaUpdater.h>
 #include <CoreDump.h>
 
@@ -119,12 +123,14 @@ std::vector<uint8_t, AllocatorPSRAM<uint8_t>>                     System::valid_
 std::vector<System::GpioUsage, AllocatorPSRAM<System::GpioUsage>> System::used_gpios_;
 
 #ifndef EMSESP_STANDALONE
+#ifndef NO_EMSESP_FEATURE_MAIL
 // TLSHandshakeCallback is a C function pointer, so STARTTLS needs a process-wide client slot.
 static ESP_SSLClient * sendmail_ssl_client = nullptr;
 
 static void sendmail_tls_handshake(bool & success) {
     success = sendmail_ssl_client != nullptr && sendmail_ssl_client->connectSSL();
 }
+#endif
 
 // Print the full set of addresses for an interface. Every DNS server is listed, labelled with its
 // own family since the slots are shared, and every IPv6 address with its scope.
@@ -193,6 +199,7 @@ bool System::command_send(const char * value, const int8_t id) {
     return EMSESP::txservice_.send_raw(value); // ignore id
 }
 
+#ifndef NO_EMSESP_FEATURE_MAIL
 // send email via SMTP
 bool System::command_sendmail(const char * value, const int8_t) {
     bool     enabled = false;
@@ -333,6 +340,7 @@ bool System::command_sendmail(const char * value, const int8_t) {
 #endif
     return success;
 }
+#endif
 
 // return string of languages and count
 std::string System::languages_string() {
@@ -866,6 +874,7 @@ void System::syslog_init() {
 // start or reconfigure modbus
 void System::modbus_init() {
     EMSESP::webSettingsService.read([&](WebSettings & settings) {
+#ifndef NO_EMSESP_FEATURE_MODBUS
         if (settings.modbus_enabled) {
             if (EMSESP::modbus_ == nullptr) {
                 EMSESP::modbus_ = new Modbus;
@@ -879,8 +888,11 @@ void System::modbus_init() {
             delete EMSESP::modbus_;
             EMSESP::modbus_ = nullptr;
         }
+        modbus_enabled_ = settings.modbus_enabled;
+#else
+        modbus_enabled_ = false; // not in this build
+#endif
 
-        modbus_enabled_     = settings.modbus_enabled;
         modbus_port_        = settings.modbus_port;
         modbus_max_clients_ = settings.modbus_max_clients;
         modbus_timeout_     = settings.modbus_timeout;
@@ -1347,7 +1359,9 @@ void System::commands_init() {
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(read), MAKE_CF_CB_STATIC(System::command_read), FL_(read_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(send), MAKE_CF_CB_STATIC(System::command_send), FL_(send_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(fetch), MAKE_CF_CB_STATIC(System::command_fetch), FL_(fetch_cmd), CommandFlag::ADMIN_ONLY);
+#ifndef NO_EMSESP_FEATURE_MAIL
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(sendmail), MAKE_CF_CB_STATIC(System::command_sendmail), FL_(sendmail_cmd), CommandFlag::ADMIN_ONLY);
+#endif
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(restart), MAKE_CF_CB_STATIC(System::command_restart), FL_(restart_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(format), MAKE_CF_CB_STATIC(System::command_format), FL_(format_cmd), CommandFlag::ADMIN_ONLY);
     Command::add(EMSdevice::DeviceType::SYSTEM, F_(coredump), MAKE_CF_CB_STATIC(System::command_coredump), FL_(coredump_cmd), CommandFlag::ADMIN_ONLY);

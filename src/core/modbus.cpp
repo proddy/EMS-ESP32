@@ -1,6 +1,8 @@
 /**
  * TODO: verwendete libs in readme hinzufügen
  */
+#ifndef NO_EMSESP_FEATURE_MODBUS
+
 #include "modbus.h"
 #include "modbus_entity_parameters.hpp"
 #include "emsesp.h"
@@ -501,3 +503,5 @@ int Modbus::getRegisterStartAddress(const DeviceValue & dv) {
 #endif
 
 } // namespace emsesp
+
+#endif // !NO_EMSESP_FEATURE_MODBUS

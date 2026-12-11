@@ -60,7 +60,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: wwwdata
-          path: src/ESP32React/WWWData.h
+          path: |
+            src/ESP32React/WWWData.h
+            src/ESP32React/WWWData_en_de.h
           if-no-files-found: error
 
   modbus:

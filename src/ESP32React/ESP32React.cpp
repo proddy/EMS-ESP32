@@ -1,6 +1,11 @@
 #include "ESP32React.h"
 
-#include "WWWData.h" // include auto-generated static web resources
+// include auto-generated static web resources
+#ifdef EMSESP_EN_DE_ONLY
+#include "WWWData_en_de.h" // only the English and German UI translations, like the entities
+#else
+#include "WWWData.h"
+#endif
 #include "../core/host_check.h"
 
 #include <string.h>

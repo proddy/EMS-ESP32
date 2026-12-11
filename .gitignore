@@ -32,6 +32,7 @@ analyse.html
 interface/vite.config.ts.timestamp*
 *.local
 src/ESP32React/WWWData.h
+src/ESP32React/WWWData_en_de.h
 recovery/WWWData.h
 /interface/dist-recovery
 
