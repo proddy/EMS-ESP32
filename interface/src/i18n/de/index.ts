@@ -367,6 +367,7 @@ const de: Translation = {
     'Es muss sich um einen SHA-1-Fingerabdruck (40 Hexadezimalziffern) handeln.', // DeepL
   V_EXAMPLE: 'Muss wie folgt aussehen: {example}', // DeepL
   V_NOT_DEFAULT: 'Wählen Sie ein anderes Passwort',
+  V_NO_JSON: 'Web-Abfragen sind hier nicht erlaubt', // draft, please review
   ZERO_DISABLES: '0 schaltet die Funktion aus', // DeepL
   MINUS_ONE_DISABLES: '-1 schaltet die Funktion aus', // DeepL
   LED_TYPE: 'LED-Typ',

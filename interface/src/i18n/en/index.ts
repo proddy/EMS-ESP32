@@ -354,6 +354,7 @@ const en: BaseTranslation = {
   V_FINGERPRINT: 'Must be a SHA-1 fingerprint (40 hex digits)',
   V_EXAMPLE: 'Must Look Like {example}',
   V_NOT_DEFAULT: 'Choose a Different Password',
+  V_NO_JSON: 'Web requests aren\'t allowed here', // draft, please review
   ZERO_DISABLES: '0 Turns It Off',
   MINUS_ONE_DISABLES: '-1 Turns It Off',
   LED_TYPE: 'LED Type',

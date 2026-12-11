@@ -363,6 +363,7 @@ const hu: Translation = {
   V_FINGERPRINT: 'SHA-1 ujjlenyomatnak kell lennie (40 hexadecimális számjegy)',
   V_EXAMPLE: 'Így kell kinéznie: {example}',
   V_NOT_DEFAULT: 'Válasszon másik jelszót', // DeepL
+  V_NO_JSON: 'Webes lekérések itt nem engedélyezettek', // draft, please review
   ZERO_DISABLES: 'A 0 kikapcsolja', // DeepL
   MINUS_ONE_DISABLES: '-1 kikapcsolja',
   LED_TYPE: 'LED-típus', // DeepL

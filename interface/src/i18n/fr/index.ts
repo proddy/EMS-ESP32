@@ -365,6 +365,7 @@ const fr: Translation = {
   V_FINGERPRINT: "Il doit s'agir d'une empreinte SHA-1 (40 caractères hexadécimaux)", // DeepL
   V_EXAMPLE: 'Ils doivent se présenter comme suit : {example}', // DeepL
   V_NOT_DEFAULT: 'Choisissez un mot de passe différent', // DeepL
+  V_NO_JSON: 'Les requêtes web ne sont pas autorisées ici', // draft, please review
   ZERO_DISABLES: '0 désactive la fonction', // DeepL
   MINUS_ONE_DISABLES: "-1 permet de l'éteindre", // DeepL
   LED_TYPE: 'Type de LED',

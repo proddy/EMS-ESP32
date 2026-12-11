@@ -348,6 +348,7 @@ const bg: Translation = {
   V_FINGERPRINT: 'Трябва да е SHA-1 отпечатък (40 шестнадесетични знака)',
   V_EXAMPLE: 'Трябва да изглежда като {example}',
   V_NOT_DEFAULT: 'Изберете различна парола',
+  V_NO_JSON: 'Уеб заявки не са разрешени тук', // draft, please review
   ZERO_DISABLES: '0 изключва функцията',
   MINUS_ONE_DISABLES: '-1 изключва функцията',
   LED_TYPE: 'Тип на LED индикатора',

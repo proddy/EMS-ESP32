@@ -365,6 +365,7 @@ const pl: Translation = {
   V_FINGERPRINT: 'Musi to być odcisk SHA-1 (40 cyfr szesnastkowych)', // DeepL
   V_EXAMPLE: 'Powinny wyglądać tak: {example}', // DeepL
   V_NOT_DEFAULT: 'Wybierz inne hasło',
+  V_NO_JSON: 'Zapytania sieciowe nie są tu dozwolone', // draft, please review
   ZERO_DISABLES: '0 wyłącza urządzenie', // DeepL
   MINUS_ONE_DISABLES: '-1 wyłącza urządzenie', // DeepL
   LED_TYPE: 'Typ diody LED', // DeepL

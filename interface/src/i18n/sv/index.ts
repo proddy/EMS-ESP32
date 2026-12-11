@@ -359,6 +359,7 @@ const sv: Translation = {
   V_FINGERPRINT: 'Måste vara ett SHA-1-fingeravtryck (40 hexadecimala siffror)',
   V_EXAMPLE: 'Ska se ut som {example}', // DeepL
   V_NOT_DEFAULT: 'Välj ett annat lösenord',
+  V_NO_JSON: 'Webbanrop är inte tillåtna här', // draft, please review
   ZERO_DISABLES: '0 stänger av den', // DeepL
   MINUS_ONE_DISABLES: '-1 stänger av den', // DeepL
   LED_TYPE: 'LED-typ',

@@ -362,6 +362,7 @@ const it: Translation = {
   V_FINGERPRINT: 'Deve essere un fingerprint SHA-1 (40 cifre esadecimali)', // DeepL
   V_EXAMPLE: 'Devono avere questo aspetto: {example}', // DeepL
   V_NOT_DEFAULT: 'Scegli una password diversa', // DeepL
+  V_NO_JSON: 'Le richieste web non sono consentite qui', // draft, please review
   ZERO_DISABLES: '0 lo spegne', // DeepL
   MINUS_ONE_DISABLES: '-1 lo spegne', // DeepL
   LED_TYPE: 'Tipo di LED',

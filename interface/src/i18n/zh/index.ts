@@ -344,6 +344,7 @@ const zh: Translation = {
   V_FINGERPRINT: '必须是 SHA-1 指纹（40 个十六进制数字）',
   V_EXAMPLE: '格式必须类似 {example}',
   V_NOT_DEFAULT: '请选择其他密码',
+  V_NO_JSON: '此处不允许网络请求', // draft, please review
   ZERO_DISABLES: '0 表示关闭',
   MINUS_ONE_DISABLES: '-1 表示关闭',
   LED_TYPE: 'LED 类型',

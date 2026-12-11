@@ -216,6 +216,13 @@ StateUpdateResult WebAlerts::update(JsonObject root, WebAlerts & webAlerts) {
             continue;
         }
 
+        // compute() would resolve a {"url": ...} value with a blocking request on every check
+        if (ai.entity.find('{') != std::string::npos || ai.threshold.find('{') != std::string::npos || ai.message_trig.find('{') != std::string::npos
+            || ai.message_rest.find('{') != std::string::npos) {
+            EMSESP::logger().warning("Alert %s dropped: web requests ({...}) aren't allowed in alerts", ai.name);
+            continue;
+        }
+
         webAlerts.alertItems.push_back(ai);
     }
 

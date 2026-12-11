@@ -361,6 +361,7 @@ const nl: Translation = {
   V_FINGERPRINT: 'Moet een SHA-1-vingerafdruk zijn (40 hexadecimale cijfers)',
   V_EXAMPLE: 'Moet er zo uitzien: {example}', // DeepL
   V_NOT_DEFAULT: 'Kies een ander wachtwoord',
+  V_NO_JSON: 'Webverzoeken zijn hier niet toegestaan', // draft, please review
   ZERO_DISABLES: '0 schakelt het uit',
   MINUS_ONE_DISABLES: '-1 schakelt het uit',
   LED_TYPE: 'Type LED', // DeepL

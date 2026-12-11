@@ -360,6 +360,7 @@ const no: Translation = {
   V_FINGERPRINT: 'Må være et SHA-1-fingeravtrykk (40 heksadesimale siffer)', // DeepL
   V_EXAMPLE: 'Må se ut som {example}',
   V_NOT_DEFAULT: 'Velg et annet passord',
+  V_NO_JSON: 'Webforespørsler er ikke tillatt her', // draft, please review
   ZERO_DISABLES: '0 slår den av', // DeepL
   MINUS_ONE_DISABLES: '-1 slår den av', // DeepL
   LED_TYPE: 'LED-type',

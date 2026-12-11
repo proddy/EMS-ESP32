@@ -6992,6 +6992,13 @@ router
   .get(EMSESP_PROFILES_ENDPOINT, () => emsesp_profiles)
   .post(EMSESP_ALERTS_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    // like the firmware: alerts with a {...} web request in a text field are dropped
+    content.alerts = (content.alerts ?? []).filter(
+      (a: any) =>
+        ![a.entity, a.threshold, a.message_trig, a.message_rest].some((s) =>
+          String(s ?? '').includes('{')
+        )
+    );
     emsesp_alerts = content;
     console.log('alerts saved', emsesp_alerts);
     return status(200);

@@ -362,6 +362,7 @@ const tr: Translation = {
   V_FINGERPRINT: 'SHA-1 parmak izi (40 onaltılık basamak) olmalıdır', // DeepL
   V_EXAMPLE: '{example} gibi görünmelidir', // DeepL
   V_NOT_DEFAULT: 'Farklı bir şifre seçin',
+  V_NO_JSON: 'Web istekleri burada kullanılamaz', // draft, please review
   ZERO_DISABLES: '0, cihazı kapatır', // DeepL
   MINUS_ONE_DISABLES: '-1, cihazı kapatır', // DeepL
   LED_TYPE: 'LED türü',

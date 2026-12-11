@@ -361,6 +361,7 @@ const sk: Translation = {
   V_FINGERPRINT: 'Musí ísť o SHA-1 odtlačok (40 hexadecimálnych číslic)', // DeepL
   V_EXAMPLE: 'Musia vyzerať takto: {example}', // DeepL
   V_NOT_DEFAULT: 'Zvoľte iné heslo',
+  V_NO_JSON: 'Webové požiadavky tu nie sú povolené', // draft, please review
   ZERO_DISABLES: '0 to vypne', // DeepL
   MINUS_ONE_DISABLES: '-1 vypne zariadenie', // DeepL
   LED_TYPE: 'Typ LED',

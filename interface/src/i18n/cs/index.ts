@@ -358,6 +358,7 @@ const cs: Translation = {
   V_FINGERPRINT: 'Musí se jednat o otisk SHA-1 (40 hexadecimálních číslic)', // DeepL
   V_EXAMPLE: 'Musí vypadat takto: {example}', // DeepL
   V_NOT_DEFAULT: 'Zvolte jiné heslo',
+  V_NO_JSON: 'Webové požadavky zde nejsou povoleny', // draft, please review
   ZERO_DISABLES: '0 vypne',
   MINUS_ONE_DISABLES: '-1 vypne zařízení', // DeepL
   LED_TYPE: 'Typ LED',
