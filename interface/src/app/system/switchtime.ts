@@ -145,19 +145,32 @@ export const nextPoint = (
   nowMinutes: number
 ): SwitchPoint | undefined => day.points.find((p) => p.minutes > nowMinutes);
 
-export const modeColor = (mode: string): string => {
+export interface ModeStyle {
+  background: string;
+  color: string;
+}
+
+// cool for lowered, warm for heating; white text on these light fills is unreadable
+const DARK_TEXT = 'rgba(0, 0, 0, 0.87)';
+const OFF: ModeStyle = { background: 'var(--fill)', color: 'var(--text)' };
+const COOL: ModeStyle = { background: '#90caf9', color: DARK_TEXT };
+const MILD: ModeStyle = { background: '#ffcc80', color: DARK_TEXT };
+const WARM: ModeStyle = { background: 'var(--warning)', color: DARK_TEXT };
+const OTHER: ModeStyle = { background: '#ce93d8', color: DARK_TEXT };
+
+export const modeStyle = (mode: string): ModeStyle => {
   const m = mode.toLowerCase();
-  if (m === 'off' || m === 'nofrost') return 'var(--fill)';
-  if (m === 'eco' || m === 'eco+') return '#81c784';
-  if (m === 'comfort' || m === 'on' || m === 'heat') return 'var(--warning)';
+  if (m === 'off' || m === 'nofrost') return OFF;
+  if (m === 'eco' || m === 'eco+') return COOL;
+  if (m === 'comfort' || m === 'on' || m === 'heat') return WARM;
   // absolute temperature: warmer = stronger orange
   const n = Number(m);
   if (Number.isFinite(n)) {
-    if (n < 18) return '#90caf9';
-    if (n < 21) return '#81c784';
-    return 'var(--warning)';
+    if (n < 18) return COOL;
+    if (n < 21) return MILD;
+    return WARM;
   }
-  return 'var(--primary)';
+  return OTHER;
 };
 
 /** Translate a switch-program mode for display (keep absolute temps as-is). */
