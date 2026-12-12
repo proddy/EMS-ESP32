@@ -4300,7 +4300,7 @@ bool Boiler::set_pumpKickHour(const char * value, const int8_t) {
 
 bool Boiler::set_pumpKickDay(const char * value, const int8_t) {
     uint8_t v;
-    if (Helpers::value2enum(value, v, FL_(enum_dayOfWeek))) {
+    if (Helpers::value2enum(value, v, FL_(enum_dayOfWeek)) && v < 7) {
         write_command(0xEB, 1, v + 1, 0xEB);
         return true;
     }
