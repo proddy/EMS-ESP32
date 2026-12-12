@@ -1197,16 +1197,19 @@ void EMSESP::process_version(const std::shared_ptr<const Telegram> & telegram) {
     // for empty telegram add device with empty product, version and brand
     // a read that failed all retries also ends as an empty reply, so a device is only added when it stays silent
     // a second time (the next UBADevices asks again), else one bad read adds it as generic (#3549)
+    // a real reply clears the mark, so this also holds after the device is erased or rescanned
+    static std::bitset<128> empty_once;
+    const uint8_t           id = telegram->src & 0x7F;
     if (msg_len == 0) {
-        static std::bitset<128> empty_once;
-        const uint8_t           id = telegram->src & 0x7F;
         if (!empty_once.test(id)) {
             empty_once.set(id);
             return;
         }
+        empty_once.reset(id);
         (void)add_device(telegram->src, 0, "00.00", 0);
         return;
     }
+    empty_once.reset(id);
 
     if (msg_len < 3) {
         (void)add_device(telegram->src, telegram->message_data[0], "00.00", 0);
