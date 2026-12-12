@@ -87,7 +87,6 @@ class EnergyHistory {
         T_MEAN, // outdoor temperature of the day (or month) itself, not a delta
         T_MIN,
         T_MAX
-
     };
 
     static void start(); // call once after LittleFS is mounted
