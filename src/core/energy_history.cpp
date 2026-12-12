@@ -306,7 +306,7 @@ void EnergyHistory::loop() {
 
 void EnergyHistory::widen_sample(const uint8_t * raw, uint8_t old_n, uint16_t old_ver, Sample & out) {
     const bool    no_cool = old_ver <= 3 && old_n > SUPP_COOL + 1 && old_n <= 28;
-    const uint8_t keep    = no_cool ? COMP_COOL : (old_n > N_COUNTERS ? N_COUNTERS : old_n);
+    const uint8_t keep    = no_cool ? static_cast<uint8_t>(COMP_COOL) : (old_n > N_COUNTERS ? N_COUNTERS : old_n);
     for (auto & c : out.c) {
         c = MISSING;
     }
