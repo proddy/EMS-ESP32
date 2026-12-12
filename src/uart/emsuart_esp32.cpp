@@ -170,7 +170,10 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
 
     // TXMODE is hardware controlled mode
     if (tx_mode_ == EMS_TXMODE_HW) {
-        uart_write_bytes_with_break(EMSUART_NUM, buf, len, 10); // a longer <BRK> is missed by EMS 1.0 boilers (#3549)
+        uart_write_bytes(EMSUART_NUM, buf, len);
+        uart_wait_tx_done(EMSUART_NUM, pdMS_TO_TICKS(50));
+        delayMicroseconds(EMSUART_TX_BRK_GAP);
+        uart_gen_break(EMSUART_TX_BRK_EMS);
         return EMS_TX_STATUS_OK;
     }
 
@@ -212,6 +215,7 @@ uint8_t EMSuart::transmit(const uint8_t * buf, const uint8_t len) {
         } while ((rx1 == rx0) && (--timeoutcnt));
     }
 
+    delayMicroseconds(EMSUART_TX_BRK_GAP);
     uart_gen_break(EMSUART_TX_BRK_EMS);
     return EMS_TX_STATUS_OK;
 }

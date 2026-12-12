@@ -54,6 +54,8 @@
 #define EMSUART_TX_BUSY_WAIT (EMSUART_TX_BIT_TIME / 8) // 13
 #define EMSUART_TX_TIMEOUT (20 * EMSUART_TX_BIT_TIME / EMSUART_TX_BUSY_WAIT)
 #define EMSUART_TX_BRK_EMS (EMSUART_TX_BIT_TIME * 10) // a longer <BRK> is missed by EMS 1.0 boilers (#3549)
+// idle before the <BRK>, some bus masters read a <BRK> right after the stop bit as a framing error and miss it (#3549)
+#define EMSUART_TX_BRK_GAP (EMSUART_TX_BIT_TIME * 2)
 
 // HT3/Junkers - Time to send one Byte (8 Bits, 1 Start Bit, 1 Stop Bit) plus 7 bit delay. The -8 is for lag compensation.
 // since we use a faster processor the lag is negligible
@@ -62,7 +64,7 @@
 
 // EMS+ - Time to send one Byte (8 Bits, 1 Start Bit, 1 Stop Bit) and delay of another Bytetime.
 #define EMSUART_TX_WAIT_PLUS (EMSUART_TX_BIT_TIME * 20) // 2080
-#define EMSUART_TX_BRK_PLUS (EMSUART_TX_BIT_TIME * 11)
+#define EMSUART_TX_BRK_PLUS (EMSUART_TX_BIT_TIME * 10)
 
 namespace emsesp {
 
