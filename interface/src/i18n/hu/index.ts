@@ -572,10 +572,13 @@ const hu: Translation = {
   WEBHOOK_GENERIC_HELP: 'A riasztást JSON-ként küldi a saját URL-re, pl. Home Assistant vagy Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: 'Push értesítések ntfy.sh-n vagy saját ntfy szerveren keresztül. Iratkozzon fel ugyanarra a témára az ntfy alkalmazásban', // DeepL
   WEBHOOK_PUSHOVER_HELP: 'Hozzon létre egy alkalmazást a pushover.net oldalon, és adja meg az API tokenjét és a felhasználói kulcsát', // DeepL
+  WEBHOOK_TELEGRAM_HELP: 'Hozzon létre egy botot a @BotFatherrel, küldjön neki üzenetet, majd adja meg a tokenjét és a chat azonosítóját', // DeepL
   WEBHOOK_TOPIC_URL: 'Téma URL', // DeepL
   WEBHOOK_ACCESS_TOKEN: 'Hozzáférési token (opcionális)', // DeepL
   WEBHOOK_APP_TOKEN: 'API token', // DeepL
   WEBHOOK_USER_KEY: 'Felhasználói kulcs', // DeepL
+  WEBHOOK_BOT_TOKEN: 'Bot token', // DeepL
+  WEBHOOK_CHAT_ID: 'Chat azonosító', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

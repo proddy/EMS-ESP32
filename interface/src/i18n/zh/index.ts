@@ -547,10 +547,13 @@ const zh: Translation = {
   WEBHOOK_GENERIC_HELP: '以 JSON 格式将警报发送到您自己的 URL，例如 Home Assistant 或 Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: '通过 ntfy.sh 或您自己的 ntfy 服务器推送通知。在 ntfy 应用中订阅相同的主题', // DeepL
   WEBHOOK_PUSHOVER_HELP: '在 pushover.net 创建一个应用，并填写其 API 令牌和您的用户密钥', // DeepL
+  WEBHOOK_TELEGRAM_HELP: '通过 @BotFather 创建一个机器人，给它发一条消息，然后填写它的令牌和您的聊天 ID', // DeepL
   WEBHOOK_TOPIC_URL: '主题 URL', // DeepL
   WEBHOOK_ACCESS_TOKEN: '访问令牌（可选）', // DeepL
   WEBHOOK_APP_TOKEN: 'API 令牌', // DeepL
   WEBHOOK_USER_KEY: '用户密钥', // DeepL
+  WEBHOOK_BOT_TOKEN: '机器人令牌', // DeepL
+  WEBHOOK_CHAT_ID: '聊天 ID', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

@@ -35,7 +35,7 @@ enum class AlertOp : uint8_t { LT = 0, LE, GT, GE, EQ, NE };
 
 enum class AlertNotifyOn : uint8_t { Both = 0, Triggered, Restored };
 
-enum class WebhookType : uint8_t { Generic = 0, Ntfy, Pushover };
+enum class WebhookType : uint8_t { Generic = 0, Ntfy, Pushover, Telegram };
 
 class AlertChannels {
   public:
@@ -70,8 +70,8 @@ class WebAlerts {
     stringPSRAM                                     webhook_url;
     bool                                            webhook_enabled = false;
     WebhookType                                     webhook_type    = WebhookType::Generic;
-    stringPSRAM                                     webhook_token; // ntfy access token or Pushover application token
-    stringPSRAM                                     webhook_user;  // Pushover user key
+    stringPSRAM                                     webhook_token; // ntfy access token, Pushover application token or Telegram bot token
+    stringPSRAM                                     webhook_user;  // Pushover user key or Telegram chat id
 
     static void              read(WebAlerts & webAlerts, JsonObject root);
     static StateUpdateResult update(JsonObject root, WebAlerts & webAlerts);

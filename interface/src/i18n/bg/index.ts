@@ -557,10 +557,13 @@ const bg: Translation = {
   WEBHOOK_GENERIC_HELP: 'Изпраща сигнала като JSON към ваш собствен URL, напр. Home Assistant или Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: 'Push известия чрез ntfy.sh или ваш собствен ntfy сървър. Абонирайте се за същата тема в приложението ntfy', // DeepL
   WEBHOOK_PUSHOVER_HELP: 'Създайте приложение в pushover.net и въведете неговия API токен и вашия потребителски ключ', // DeepL
+  WEBHOOK_TELEGRAM_HELP: 'Създайте бот с @BotFather, изпратете му съобщение и въведете неговия токен и вашия chat id', // DeepL
   WEBHOOK_TOPIC_URL: 'URL на темата', // DeepL
   WEBHOOK_ACCESS_TOKEN: 'Токен за достъп (по избор)', // DeepL
   WEBHOOK_APP_TOKEN: 'API токен', // DeepL
   WEBHOOK_USER_KEY: 'Потребителски ключ', // DeepL
+  WEBHOOK_BOT_TOKEN: 'Токен на бота', // DeepL
+  WEBHOOK_CHAT_ID: 'Chat ID', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

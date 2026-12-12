@@ -574,10 +574,13 @@ const pl: Translation = {
   WEBHOOK_GENERIC_HELP: 'Wysyła alert jako JSON na własny adres URL, np. Home Assistant lub Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: 'Powiadomienia push przez ntfy.sh lub własny serwer ntfy. Zasubskrybuj ten sam temat w aplikacji ntfy', // DeepL
   WEBHOOK_PUSHOVER_HELP: 'Utwórz aplikację na pushover.net i wpisz jej token API oraz swój klucz użytkownika', // DeepL
+  WEBHOOK_TELEGRAM_HELP: 'Utwórz bota przez @BotFather, wyślij mu wiadomość i wpisz jego token oraz swój identyfikator czatu', // DeepL
   WEBHOOK_TOPIC_URL: 'URL tematu', // DeepL
   WEBHOOK_ACCESS_TOKEN: 'Token dostępu (opcjonalnie)', // DeepL
   WEBHOOK_APP_TOKEN: 'Token API', // DeepL
   WEBHOOK_USER_KEY: 'Klucz użytkownika', // DeepL
+  WEBHOOK_BOT_TOKEN: 'Token bota', // DeepL
+  WEBHOOK_CHAT_ID: 'Identyfikator czatu', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

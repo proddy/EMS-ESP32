@@ -575,10 +575,13 @@ const de: Translation = {
   WEBHOOK_GENERIC_HELP: 'Sendet den Alarm als JSON an eine eigene URL, z. B. Home Assistant oder Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: 'Push-Nachrichten über ntfy.sh oder einen eigenen ntfy-Server. Dasselbe Topic in der ntfy-App abonnieren', // DeepL
   WEBHOOK_PUSHOVER_HELP: 'Auf pushover.net eine Anwendung anlegen und deren API-Token und den eigenen User-Key eintragen', // DeepL
+  WEBHOOK_TELEGRAM_HELP: 'Mit @BotFather einen Bot anlegen, ihm schreiben und dessen Token sowie die eigene Chat-ID eintragen', // DeepL
   WEBHOOK_TOPIC_URL: 'Topic-URL', // DeepL
   WEBHOOK_ACCESS_TOKEN: 'Zugriffstoken (optional)', // DeepL
   WEBHOOK_APP_TOKEN: 'API-Token', // DeepL
   WEBHOOK_USER_KEY: 'User-Key', // DeepL
+  WEBHOOK_BOT_TOKEN: 'Bot-Token', // DeepL
+  WEBHOOK_CHAT_ID: 'Chat-ID', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

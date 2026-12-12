@@ -347,7 +347,8 @@ const AlertsPage = () => {
             options={[
               { value: 'generic', label: LL.WEBHOOK_GENERIC() },
               { value: 'ntfy', label: 'ntfy' },
-              { value: 'pushover', label: 'Pushover' }
+              { value: 'pushover', label: 'Pushover' },
+              { value: 'telegram', label: 'Telegram' }
             ]}
             value={webhook.type}
             onChange={(v) => setHook({ type: v as WebhookType })}
@@ -356,10 +357,12 @@ const AlertsPage = () => {
                 ? LL.WEBHOOK_NTFY_HELP()
                 : webhook.type === 'pushover'
                   ? LL.WEBHOOK_PUSHOVER_HELP()
-                  : LL.WEBHOOK_GENERIC_HELP()
+                  : webhook.type === 'telegram'
+                    ? LL.WEBHOOK_TELEGRAM_HELP()
+                    : LL.WEBHOOK_GENERIC_HELP()
             }
           />
-          {webhook.type !== 'pushover' && (
+          {(webhook.type === 'generic' || webhook.type === 'ntfy') && (
             <TextField
               label={
                 webhook.type === 'ntfy' ? LL.WEBHOOK_TOPIC_URL() : LL.WEBHOOK_URL()
@@ -380,7 +383,9 @@ const AlertsPage = () => {
               label={
                 webhook.type === 'ntfy'
                   ? LL.WEBHOOK_ACCESS_TOKEN()
-                  : LL.WEBHOOK_APP_TOKEN()
+                  : webhook.type === 'telegram'
+                    ? LL.WEBHOOK_BOT_TOKEN()
+                    : LL.WEBHOOK_APP_TOKEN()
               }
               name="webhook_token"
               type="password"
@@ -392,14 +397,17 @@ const AlertsPage = () => {
               onChange={(e) => setHook({ token: e.target.value })}
             />
           )}
-          {webhook.type === 'pushover' && (
+          {(webhook.type === 'pushover' || webhook.type === 'telegram') && (
             <TextField
-              label={LL.WEBHOOK_USER_KEY()}
+              label={
+                webhook.type === 'telegram' ? LL.WEBHOOK_CHAT_ID() : LL.WEBHOOK_USER_KEY()
+              }
               name="webhook_user"
-              type="password"
-              autoComplete="new-password"
+              type={webhook.type === 'telegram' ? 'text' : 'password'}
+              autoComplete={webhook.type === 'telegram' ? 'off' : 'new-password'}
               mono
               fullWidth
+              placeholder={webhook.type === 'telegram' ? '123456789' : undefined}
               value={webhook.user}
               disabled={!webhook.enabled}
               onChange={(e) => setHook({ user: e.target.value })}

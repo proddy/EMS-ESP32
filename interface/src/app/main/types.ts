@@ -457,7 +457,7 @@ export interface AlertItem {
   deleted?: boolean;
 }
 
-export type WebhookType = 'generic' | 'ntfy' | 'pushover';
+export type WebhookType = 'generic' | 'ntfy' | 'pushover' | 'telegram';
 
 export interface Alerts {
   readonly alerts: readonly AlertItem[];

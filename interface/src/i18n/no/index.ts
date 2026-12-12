@@ -568,10 +568,13 @@ const no: Translation = {
   WEBHOOK_GENERIC_HELP: 'Sender varselet som JSON til din egen URL, f.eks. Home Assistant eller Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: 'Push-varsler via ntfy.sh eller din egen ntfy-server. Abonner på samme emne i ntfy-appen', // DeepL
   WEBHOOK_PUSHOVER_HELP: 'Opprett en applikasjon på pushover.net og skriv inn API-token og brukernøkkelen din', // DeepL
+  WEBHOOK_TELEGRAM_HELP: 'Opprett en bot med @BotFather, send den en melding og skriv inn tokenet og chat-id-en din', // DeepL
   WEBHOOK_TOPIC_URL: 'Emne-URL', // DeepL
   WEBHOOK_ACCESS_TOKEN: 'Tilgangstoken (valgfritt)', // DeepL
   WEBHOOK_APP_TOKEN: 'API-token', // DeepL
   WEBHOOK_USER_KEY: 'Brukernøkkel', // DeepL
+  WEBHOOK_BOT_TOKEN: 'Bot-token', // DeepL
+  WEBHOOK_CHAT_ID: 'Chat-id', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:

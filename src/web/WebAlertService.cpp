@@ -29,6 +29,18 @@
 
 namespace emsesp {
 
+// a token pasted from BotFather often has a trailing newline, which would split the request line
+static void trim_ends(std::string & s) {
+    const char * ws = " \t\r\n";
+    auto         b  = s.find_first_not_of(ws);
+    if (b == std::string::npos) {
+        s.clear();
+        return;
+    }
+    s.erase(0, b);
+    s.erase(s.find_last_not_of(ws) + 1);
+}
+
 WebAlertService::WebAlertService(AsyncWebServer * server, FS * fs, SecurityManager * securityManager)
     : _httpEndpoint(WebAlerts::read, WebAlerts::update, this, server, EMSESP_ALERTS_SERVICE_PATH, securityManager, AuthenticationPredicates::IS_ADMIN)
     , _fsPersistence(WebAlerts::read, WebAlerts::update, this, fs, EMSESP_ALERTS_FILE) {
@@ -124,6 +136,9 @@ WebhookType WebAlertService::parse_webhook_type(const char * s) {
     if (s && !strcmp(s, "pushover")) {
         return WebhookType::Pushover;
     }
+    if (s && !strcmp(s, "telegram")) {
+        return WebhookType::Telegram;
+    }
     return WebhookType::Generic;
 }
 
@@ -133,6 +148,8 @@ const char * WebAlertService::webhook_type_to_string(WebhookType t) {
         return "ntfy";
     case WebhookType::Pushover:
         return "pushover";
+    case WebhookType::Telegram:
+        return "telegram";
     case WebhookType::Generic:
     default:
         return "generic";
@@ -326,7 +343,24 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
     }
 
     const WebhookType type = *webhook_type_;
-    const char *      url  = (type == WebhookType::Pushover) ? "https://api.pushover.net/1/messages.json" : webhook_url_->c_str();
+    // the bot token lives in the path; built here so it is not stored next to the URL
+    std::string  telegram_url;
+    std::string  telegram_chat;
+    const char * url = webhook_url_->c_str();
+    if (type == WebhookType::Pushover) {
+        url = "https://api.pushover.net/1/messages.json";
+    } else if (type == WebhookType::Telegram) {
+        std::string token = webhook_token_->c_str();
+        telegram_chat     = webhook_user_->c_str();
+        trim_ends(token);
+        trim_ends(telegram_chat);
+        if (token.empty() || telegram_chat.empty() || token.find_first_of("\r\n") != std::string::npos) {
+            EMSESP::logger().warning("Telegram webhook skipped: bot token or chat id is missing");
+            return;
+        }
+        telegram_url = "https://api.telegram.org/bot" + token + "/sendMessage";
+        url          = telegram_url.c_str();
+    }
     if (!url[0]) {
         return;
     }
@@ -356,6 +390,12 @@ void WebAlertService::send_webhook_(const AlertItem & alert, bool triggered, con
             body["title"]    = title;
             body["message"]  = message;
             body["priority"] = triggered ? 1 : 0;
+        } else if (type == WebhookType::Telegram) {
+            // no separate title: the hostname is the first line so several gateways can be told apart.
+            // a restored alert is silent; a triggered one notifies
+            body["chat_id"]              = telegram_chat;
+            body["text"]                 = title + "\n" + message;
+            body["disable_notification"] = !triggered;
         } else {
             body["event"]     = triggered ? "triggered" : "restored";
             body["name"]      = (const char *)alert.name;

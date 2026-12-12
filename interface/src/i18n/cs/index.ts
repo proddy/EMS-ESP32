@@ -565,10 +565,13 @@ const cs: Translation = {
   WEBHOOK_GENERIC_HELP: 'Odešle upozornění jako JSON na vlastní URL, např. Home Assistant nebo Node-RED', // DeepL
   WEBHOOK_NTFY_HELP: 'Push oznámení přes ntfy.sh nebo vlastní ntfy server. V aplikaci ntfy se přihlaste k odběru stejného tématu', // DeepL
   WEBHOOK_PUSHOVER_HELP: 'Na pushover.net vytvořte aplikaci a zadejte její API token a váš uživatelský klíč', // DeepL
+  WEBHOOK_TELEGRAM_HELP: 'Vytvořte bota přes @BotFather, napište mu a zadejte jeho token a své chat ID', // DeepL
   WEBHOOK_TOPIC_URL: 'URL tématu', // DeepL
   WEBHOOK_ACCESS_TOKEN: 'Přístupový token (volitelný)', // DeepL
   WEBHOOK_APP_TOKEN: 'API token', // DeepL
   WEBHOOK_USER_KEY: 'Uživatelský klíč', // DeepL
+  WEBHOOK_BOT_TOKEN: 'Token bota', // DeepL
+  WEBHOOK_CHAT_ID: 'Chat ID', // DeepL
 
   SPOT_PRICE: 'Spot Price', // DeepL
   SPOT_PRICE_HELP:
