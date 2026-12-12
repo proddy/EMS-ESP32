@@ -109,7 +109,7 @@ void energy_history_widen_test() {
         raw[1 + i] = 1000u * (i + 1);
     }
     EnergyHistory::Sample s;
-    EnergyHistory::widen_sample((const uint8_t *)raw, 12, s);
+    EnergyHistory::widen_sample((const uint8_t *)raw, 12, 3, s);
     TEST_ASSERT_EQUAL_UINT32(20261130, s.ymd);
     for (uint8_t i = 0; i < 12; i++) {
         TEST_ASSERT_EQUAL_UINT32(1000u * (i + 1), s.c[i]);
@@ -149,7 +149,7 @@ void energy_history_widen_starts_test() {
     }
     raw[1 + EnergyHistory::COMP_TOTAL] = 1000;
     EnergyHistory::Sample s;
-    EnergyHistory::widen_sample((const uint8_t *)raw, 18, s);
+    EnergyHistory::widen_sample((const uint8_t *)raw, 18, 3, s);
     TEST_ASSERT_EQUAL_UINT32(1000, s.c[EnergyHistory::COMP_TOTAL]);
     for (uint8_t i = EnergyHistory::BURN_STARTS; i < EnergyHistory::N_COUNTERS; i++) {
         TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[i]);
@@ -190,6 +190,36 @@ void energy_history_widen_starts_test() {
 }
 
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+// a v3 file with 28 counters has the starts at slot 18, before cooling: the kWh stay, the rest moves up two slots
+void energy_history_widen_v3_28_test() {
+    uint32_t raw[1 + 28];
+    raw[0] = 20261205;
+    for (uint8_t i = 0; i < 28; i++) {
+        raw[1 + i] = 1000u * (i + 1);
+    }
+    EnergyHistory::Sample s;
+    EnergyHistory::widen_sample((const uint8_t *)raw, 28, 3, s);
+    TEST_ASSERT_EQUAL_UINT32(20261205, s.ymd);
+    for (uint8_t i = 0; i < EnergyHistory::COMP_COOL; i++) {
+        TEST_ASSERT_EQUAL_UINT32(1000u * (i + 1), s.c[i]);
+    }
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[EnergyHistory::COMP_COOL]);
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[EnergyHistory::SUPP_COOL]);
+    for (uint8_t i = EnergyHistory::COMP_COOL; i < 28; i++) {
+        TEST_ASSERT_EQUAL_UINT32(1000u * (i + 1), s.c[i + 2]);
+    }
+    TEST_ASSERT_EQUAL_UINT32(1000u * 19, s.c[EnergyHistory::BURN_STARTS]);
+    TEST_ASSERT_EQUAL_UINT32(1000u * 28, s.c[EnergyHistory::T_MAX]);
+
+    // a v4 file is only padded at the end
+    EnergyHistory::widen_sample((const uint8_t *)raw, 28, 4, s);
+    for (uint8_t i = 0; i < 28; i++) {
+        TEST_ASSERT_EQUAL_UINT32(1000u * (i + 1), s.c[i]);
+    }
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[28]);
+    TEST_ASSERT_EQUAL_UINT32(EnergyHistory::MISSING, s.c[29]);
+}
+
 static void eh_temps(EnergyHistory::Sample & s, int16_t mean, int16_t lo, int16_t hi, uint32_t hdd) {
     s.c[EnergyHistory::T_MEAN] = EnergyHistory::TEMP_ZERO + mean;
     s.c[EnergyHistory::T_MIN]  = EnergyHistory::TEMP_ZERO + lo;
@@ -551,6 +581,7 @@ void run_energy_history_tests() {
     RUN_TEST(energy_history_widen_test);
     RUN_TEST(energy_history_widen_starts_test);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
+    RUN_TEST(energy_history_widen_v3_28_test);
     RUN_TEST(energy_history_outdoor_test);
     RUN_TEST(energy_history_month_temps_test);
     RUN_TEST(energy_history_outdoor_restore_test);

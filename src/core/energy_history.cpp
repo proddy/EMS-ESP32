@@ -304,27 +304,31 @@ void EnergyHistory::loop() {
     }
 }
 
-void EnergyHistory::widen_sample(const uint8_t * raw, uint8_t old_n, Sample & out) {
-    if (old_n > N_COUNTERS) {
-        old_n = N_COUNTERS;
-    }
+void EnergyHistory::widen_sample(const uint8_t * raw, uint8_t old_n, uint16_t old_ver, Sample & out) {
+    const bool    no_cool = old_ver <= 3 && old_n > SUPP_COOL + 1 && old_n <= 28;
+    const uint8_t keep    = no_cool ? COMP_COOL : (old_n > N_COUNTERS ? N_COUNTERS : old_n);
     for (auto & c : out.c) {
         c = MISSING;
     }
-    memcpy(&out, raw, sizeof(uint32_t) * (1 + old_n));
+    memcpy(&out, raw, sizeof(uint32_t) * (1 + keep));
+    for (uint8_t i = keep; no_cool && i < old_n && i + 2 < N_COUNTERS; i++) {
+        memcpy(&out.c[i + 2], raw + sizeof(uint32_t) * (1 + i), sizeof(uint32_t));
+    }
 }
 
 #ifndef EMSESP_STANDALONE
 static constexpr const char * TMP_PATH = "/energy_history.tmp";
 
-// rewrite a file from a build with fewer counters, padding the new slots with MISSING so its history is kept
+// rewrite a file from an older build in the current layout, with the new slots set to MISSING so its history is kept
 static bool migrate_file(File & in, EnergyHistory::Header h) {
-    const uint8_t old_n    = h.n_counters;
-    const size_t  old_size = sizeof(uint32_t) * (1 + old_n);
-    File          out      = LittleFS.open(TMP_PATH, "w");
+    const uint8_t  old_n    = h.n_counters;
+    const uint16_t old_ver  = h.version;
+    const size_t   old_size = sizeof(uint32_t) * (1 + old_n);
+    File           out      = LittleFS.open(TMP_PATH, "w");
     if (!out) {
         return false;
     }
+    h.version    = EnergyHistory::FILE_VER;
     h.n_counters = EnergyHistory::N_COUNTERS;
     bool ok      = out.write((const uint8_t *)&h, HEADER_SIZE) == HEADER_SIZE;
     in.seek(HEADER_SIZE);
@@ -332,7 +336,7 @@ static bool migrate_file(File & in, EnergyHistory::Header h) {
         uint8_t               raw[SAMPLE_SIZE];
         EnergyHistory::Sample s;
         ok = in.read(raw, old_size) == old_size;
-        EnergyHistory::widen_sample(raw, old_n, s);
+        EnergyHistory::widen_sample(raw, old_n, old_ver, s);
         ok = ok && out.write((const uint8_t *)&s, SAMPLE_SIZE) == SAMPLE_SIZE;
     }
     out.close();
@@ -345,7 +349,7 @@ static bool migrate_file(File & in, EnergyHistory::Header h) {
     if (!LittleFS.rename(TMP_PATH, EnergyHistory::FILE_PATH)) {
         return false; // the temporary copy is renamed by load() on the next boot
     }
-    eh_log().info("Energy history file upgraded from %u to %u counters", old_n, EnergyHistory::N_COUNTERS);
+    eh_log().info("Energy history file upgraded from v%u with %u counters to v%u with %u", old_ver, old_n, EnergyHistory::FILE_VER, EnergyHistory::N_COUNTERS);
     return true;
 }
 #endif
@@ -374,9 +378,8 @@ bool EnergyHistory::load() {
         LittleFS.remove(FILE_PATH);
         return false;
     }
-    // 21-28 counters come from dev builds that stored starts at slot 18, before cooling took slots 18-19: can't be padded
-    const bool old_layout = header_.n_counters > SUPP_COOL + 1 && header_.n_counters <= 28;
-    if (header_.magic == FILE_MAGIC && header_.version == FILE_VER && header_.n_counters && header_.n_counters < N_COUNTERS && !old_layout) {
+    const bool upgrade = header_.version == 3 || (header_.version == FILE_VER && header_.n_counters < N_COUNTERS);
+    if (header_.magic == FILE_MAGIC && upgrade && header_.n_counters && header_.n_counters <= N_COUNTERS) {
         if (migrate_file(f, header_)) {
             return load();
         }

@@ -48,7 +48,7 @@ class EnergyHistory {
     static constexpr uint16_t N_MONTHS = 60;
 #endif
     static constexpr uint32_t     FILE_MAGIC = 0x48534D45; // 'EMSH'
-    static constexpr uint16_t     FILE_VER   = 3;          // v3: missing counters stored as MISSING, not 0
+    static constexpr uint16_t     FILE_VER   = 4;          // v4: cooling at slots 18-19, starts from slot 20
     static constexpr uint32_t     MISSING    = 0xFFFFFFFF; // counter not reported when sampled
     static constexpr uint32_t     EXCLUDED   = 0x80000000; // top bit of a day's ymd: hidden by the user (dates need 25 bits)
     static constexpr const char * FILE_PATH  = "/energy_history.bin";
@@ -123,8 +123,9 @@ class EnergyHistory {
     static int ymd_day_diff(uint32_t a, uint32_t b);
     // true when a month bar from prev to cur doesn't cover exactly one calendar month
     static bool month_gap(uint32_t prev, uint32_t cur);
-    // a stored sample of a file with old_n counters, with the newer slots set to MISSING
-    static void widen_sample(const uint8_t * raw, uint8_t old_n, Sample & out);
+    // a stored sample of a file with old_n counters, with the newer slots set to MISSING. v3 files with 21-28 counters
+    // have the starts at slot 18, before cooling: those move up two slots
+    static void widen_sample(const uint8_t * raw, uint8_t old_n, uint16_t old_ver, Sample & out);
 #ifdef EMSESP_ENERGY_HISTORY_OUTDOOR
     // mean of the day means, lowest and highest outdoor temperature of the stored days in month ym (YYYYMM),
     // plus extra_n samples summing to extra_sum (today); false when there is nothing
