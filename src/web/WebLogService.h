@@ -22,6 +22,7 @@
 #define EMSESP_EVENT_SOURCE_LOG_PATH "/es/log"
 #define EMSESP_LOG_SETTINGS_PATH "/rest/logSettings"
 #include <esp32-psram.h>
+#include <mutex>
 
 using ::uuid::console::Shell;
 
@@ -101,6 +102,10 @@ class WebLogService : public uuid::log::Handler {
     void getSetValues(AsyncWebServerRequest * request, JsonVariant json);
 
     char * messagetime(char * out, const uint64_t t, const size_t bufsize);
+
+    // operator<< runs in whichever task logs (e.g. the UART task); the readers run in the main loop and the web task.
+    // Never log while holding it: the logger calls operator<<, which takes it again
+    mutable std::mutex mutex_;
 
     std::deque<QueuedLogMessage, AllocatorPSRAM<QueuedLogMessage>> log_messages_; // Queued log messages, in the order they were received
     size_t           maximum_log_messages_ = MAX_LOG_MESSAGES;                    // Maximum number of log messages to buffer before they are output

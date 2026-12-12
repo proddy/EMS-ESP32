@@ -2325,6 +2325,8 @@ void EMSESP::start() {
     esp32React.getSecurityManager()->compactRoutes(); // all routes are registered by now
 #endif
     webServer.begin(); // start the web server
+
+    system_.start_loop_watch(); // restart if the main loop gets stuck
 }
 
 void EMSESP::start_serial_console() {
@@ -2352,7 +2354,8 @@ void EMSESP::shell_prompt() {
 
 // main loop calling all services
 void EMSESP::loop() {
-    uuid::loop(); // store system uptime
+    uuid::loop();         // store system uptime
+    System::loop_alive(); // for the stuck loop check
 
     // handle network (Wifi, ETH and AP)
     network_.loop();

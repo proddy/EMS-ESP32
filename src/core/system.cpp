@@ -28,6 +28,7 @@
 #include "esp_partition.h"
 #include <esp_mac.h>
 #include "esp_efuse.h"
+#include <esp_timer.h>
 #include <nvs.h>
 #endif
 
@@ -73,6 +74,29 @@ namespace emsesp {
 static constexpr uint32_t       CRASH_COUNT_MAGIC = 0x43524153;
 RTC_NOINIT_ATTR static uint32_t crash_count_magic_;
 RTC_NOINIT_ATTR static uint32_t crash_count_;
+
+static constexpr uint32_t       LOOP_STALL_MS    = 120000;     // well above any blocking call in the loop, below the 5 min device offline timeout
+static constexpr uint32_t       LOOP_STALL_MAGIC = 0x53544C4C; // 'STLL'
+RTC_NOINIT_ATTR static uint32_t loop_stall_magic_;
+static volatile uint32_t        loop_alive_ms_ = 0;
+static esp_timer_handle_t       loop_watch_    = nullptr;
+
+static uint32_t loop_watch_now_ms() {
+    return static_cast<uint32_t>(esp_timer_get_time() / 1000);
+}
+
+// runs in the esp_timer task, so it must not log: the stuck loop may hold the logger's mutex
+static void loop_watch_check(void *) {
+    const uint8_t status = EMSESP::system_.systemStatus();
+    if (status == SYSTEM_STATUS::SYSTEM_STATUS_PENDING_UPLOAD || status >= SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) {
+        loop_alive_ms_ = loop_watch_now_ms(); // a firmware download from a URL blocks the loop on purpose
+        return;
+    }
+    if (loop_watch_now_ms() - loop_alive_ms_ > LOOP_STALL_MS) {
+        loop_stall_magic_ = LOOP_STALL_MAGIC;
+        abort();
+    }
+}
 #endif
 
 // Languages supported. Note: the order is important
@@ -974,6 +998,33 @@ void System::check_crash_loop() {
     }
     Serial.printf("Can't fall back to the recovery firmware in the %s partition: %s\n", factory->label, esp_err_to_name(err));
 #endif
+#endif
+}
+
+void System::start_loop_watch() {
+#ifndef EMSESP_STANDALONE
+    if (loop_stall_magic_ == LOOP_STALL_MAGIC && esp_reset_reason() == ESP_RST_PANIC) {
+        LOG_ERROR("Restarted because the main loop was stuck for %lu seconds, see the crash dump", (unsigned long)(LOOP_STALL_MS / 1000));
+    }
+    loop_stall_magic_ = 0;
+    loop_alive_ms_    = loop_watch_now_ms();
+    if (loop_watch_) {
+        return;
+    }
+
+    esp_timer_create_args_t args = {};
+    args.callback                = loop_watch_check;
+    args.name                    = "loop_watch";
+    args.skip_unhandled_events   = true;
+    if (esp_timer_create(&args, &loop_watch_) != ESP_OK || esp_timer_start_periodic(loop_watch_, 10 * 1000000ULL) != ESP_OK) {
+        LOG_WARNING("Main loop check not started");
+    }
+#endif
+}
+
+void System::loop_alive() {
+#ifndef EMSESP_STANDALONE
+    loop_alive_ms_ = loop_watch_now_ms();
 #endif
 }
 

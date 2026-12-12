@@ -84,6 +84,11 @@ class System {
 
     static void check_crash_loop(); // call at boot once NVS is open, may restart into the factory partition
 
+    // the loop task isn't on the task watchdog. A stuck main loop leaves the web UI, MQTT and UART tasks running,
+    // so nothing would restart it: a timer aborts instead, which leaves a core dump with the stack of every task
+    void        start_loop_watch();
+    static void loop_alive(); // call on every pass of the main loop
+
     void        recovery_installed();          // called on the AsyncTCP task after the recovery firmware was written
     void        recovery_installed_deferred(); // called from the main loop after the recovery firmware was downloaded from a URL
     void        recovery_installed_apply();    // called on the AsyncTCP task, handles the deferred call
