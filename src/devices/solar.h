@@ -167,10 +167,6 @@ class Solar : public EMSdevice {
     bool set_TurnonDiff(const char * value, const int8_t id);
     bool set_TurnoffDiff(const char * value, const int8_t id);
 
-    bool set_Pump2MinMod(const char * value, const int8_t id);
-    bool set_TurnonDiff2(const char * value, const int8_t id);
-    bool set_TurnoffDiff2(const char * value, const int8_t id);
-
     bool set_SM10MaxFlow(const char * value, const int8_t id);
     // SM100
     bool set_heatTransferSystem(const char * value, const int8_t id);

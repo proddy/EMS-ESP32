@@ -309,10 +309,6 @@ uint8_t EMSdevice::device_name_2_device_type(const char * topic) {
         return DeviceType::ANALOGSENSOR;
     }
 
-    if (!strcmp(lowtopic, F_(scheduler))) {
-        return DeviceType::SCHEDULER;
-    }
-
     if (!strcmp(lowtopic, F_(commands))) {
         return DeviceType::COMMAND;
     }

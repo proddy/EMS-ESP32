@@ -308,7 +308,7 @@ const Version = () => {
       });
     if (started) {
       setInstall(undefined);
-      await doRestart();
+      setRestarting(true); // the gateway restarts itself when the download is done
     }
   };
 

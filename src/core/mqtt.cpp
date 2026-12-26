@@ -780,7 +780,9 @@ bool Mqtt::queue_message(const uint8_t operation, const std::string & topic, con
 #ifndef EMSESP_STANDALONE
     if (packet_id == 0) {
         LOG_WARNING("%s failed: %s", operation == Operation::PUBLISH ? "Publish" : operation == Operation::SUBSCRIBE ? "Subscribe" : "Unsubscribe", fulltopic);
-        mqtt_publish_fails_++;
+        if (operation == Operation::PUBLISH) {
+            mqtt_publish_fails_++;
+        }
     } else {
         queuecount_++; // loop() reads the real size, until then a burst (retained HA configs) still meets the limit
     }

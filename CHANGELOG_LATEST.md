@@ -378,6 +378,13 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Home Assistant: the thermostat mode always showed `auto` with the enum format set to Index
 - Saving the schedules no longer runs unchanged conditions again that are still true
 - Alerts: a refused webhook is also logged on boards without PSRAM
+- Firmware install from a URL: the Web UI no longer sends an extra restart, which could boot the old version while the download was still running
+- Solar module: the minimum modulation and on/off differences of the second pump (`pump2minmod`, `turnondiff2`, `turnoffdiff2`) are read-only. The first one was accepted but never sent, the other two were written to a different telegram than the one that is read
+- Activity page: the success count and quality of the temperature sensors counted the failures wrong
+- Dashboard: with Fahrenheit, the notice of a temporary temperature on RC300 thermostats is shown, with its Stop button
+- Dashboard: the Energy and Starts cards refresh every 5 minutes
+- Console: `set tx_mode` only accepts 0 to 5
+- MQTT: a failed subscribe is no longer counted as a failed publish
 
 ## Changed
 

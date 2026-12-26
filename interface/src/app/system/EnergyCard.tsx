@@ -13,6 +13,7 @@ import { useRequest } from 'alova/client';
 import { ConfirmDialog, IconButton, Segmented, toast } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
+import { useInterval } from 'utils';
 
 import { Tile, type TileDrag } from './Tiles';
 import { downloadEnergyHistory } from './energyExport';
@@ -798,6 +799,7 @@ export const EnergyCard = ({
       force: true
     }
   );
+  useInterval(() => void loadHistory(histPeriod), 300000);
 
   const present = history?.present;
   const gasSrc = useMemo(

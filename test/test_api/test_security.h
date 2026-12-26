@@ -535,6 +535,17 @@ void security_test_web_console_shell() {
     web_shell->run("set admin password; show users");
     TEST_ASSERT_NOT_NULL(strstr(output_buffer, "needs interactive input"));
     TEST_ASSERT_NULL(strstr(output_buffer, "admin"));
+
+    // a wrong Tx mode isn't saved
+    uint8_t before = 0, after = 0;
+    EMSESP::webSettingsService.read([&](WebSettings & settings) { before = settings.tx_mode; });
+    for (const char * command : {"set tx_mode abc", "set tx_mode 6", "set tx_mode -1"}) {
+        output_buffer[0] = '\0';
+        web_shell->run(command);
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(output_buffer, "Invalid Tx mode"), command);
+    }
+    EMSESP::webSettingsService.read([&](WebSettings & settings) { after = settings.tx_mode; });
+    TEST_ASSERT_EQUAL(before, after);
 }
 
 // exported settings leave out passwords and keys

@@ -54,10 +54,11 @@ void WebActivityService::webActivityService(AsyncWebServerRequest * request) {
     if (EMSESP::sensor_enabled()) {
         statJson       = statsJson.add<JsonObject>();
         statJson["id"] = 3;
-        statJson["s"]  = EMSESP::temperaturesensor_.reads() - EMSESP::temperaturesensor_.fails();
+        statJson["s"]  = EMSESP::temperaturesensor_.reads();
         statJson["f"]  = EMSESP::temperaturesensor_.fails();
-        statJson["q"] =
-            EMSESP::temperaturesensor_.reads() == 0 ? 100 : 100 - (uint8_t)((100 * EMSESP::temperaturesensor_.fails()) / EMSESP::temperaturesensor_.reads());
+        // reads() counts only the good ones
+        const uint32_t tries = EMSESP::temperaturesensor_.reads() + EMSESP::temperaturesensor_.fails();
+        statJson["q"]        = tries == 0 ? 100 : 100 - (uint8_t)((100 * EMSESP::temperaturesensor_.fails()) / tries);
     }
 
     if (EMSESP::analog_enabled()) {
