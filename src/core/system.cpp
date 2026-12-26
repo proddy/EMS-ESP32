@@ -808,7 +808,7 @@ void System::syslog_init() {
     if (syslog_enabled_) {
         // start & configure syslog
         // 10 is smaller than one DEBUG/ALL bus burst (about 30 telegrams, two lines each).
-        // The queue is PSRAM-backed and drains at one UDP packet per 10 ms, so 100 holds
+        // The queue is PSRAM-backed and drains at one UDP packet per 10 ms at most, so 100 holds
         // the burst until the next quiet period.
         syslog_.maximum_log_messages(100);
         syslog_.log_level((uuid::log::Level)syslog_level_);
@@ -816,12 +816,15 @@ void System::syslog_init() {
         syslog_.destination(syslog_host_.c_str(), syslog_port_);
         syslog_.hostname(hostname());
         EMSESP::logger().info("Starting Syslog service");
-    } else if (syslog_.started()) {
-        // in case service is still running, this flushes the queue
-        // https://github.com/emsesp/EMS-ESP/issues/496
-        EMSESP::logger().info("Stopping Syslog");
-        syslog_.loop();
-        syslog_.log_level(uuid::log::Level::OFF); // stop server
+    } else {
+        if (syslog_.started()) {
+            // https://github.com/emsesp/EMS-ESP/issues/496
+            EMSESP::logger().info("Stopping Syslog");
+            syslog_.loop(); // sends this message, if nothing else is queued
+        }
+        // also when nothing was ever sent, or it keeps collecting messages
+        syslog_.log_level(uuid::log::Level::OFF);
+        syslog_.destination(""); // drops the queue
         syslog_.mark_interval(0);
     }
 

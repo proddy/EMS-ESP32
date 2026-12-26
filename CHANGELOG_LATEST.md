@@ -344,6 +344,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - saving the Alerts page no longer sends the notifications of alerts that are already triggered again
 - console: a `;` at the end of a line, or Ctrl+W on a line starting with a space, could crash EMS-ESP; a `;` inside quotes split the command; `call system send` with more than about 20 bytes was cut off and still sent; Shift+Tab ran F10, Ctrl+Left typed `5D` and the history skipped an entry; commands after `exit` or a password prompt on the same line no longer run
 - telnet: a client that stopped reading (a laptop gone to sleep) could block EMS-ESP for 10 seconds, it is now disconnected after 1 second; `Login incorrect` was never shown; a lost connection frees its session after 30 seconds instead of 10 minutes; a client sending only telnet commands could hold up EMS-ESP without logging in
+- syslog: the UTC offset in the timestamps was wrong by 24 hours in time zones around UTC+12 to UTC+14, such as New Zealand; nothing was sent to an IPv6 server; a server name that could not be looked up blocked the main loop again and again, it is now tried every 30 seconds; a server that gets another address is found again within an hour; messages are sent up to 10 times faster so fewer are dropped at DEBUG; timestamps have microseconds; turning syslog off always stops collecting messages and drops the queue
 
 ## Changed
 

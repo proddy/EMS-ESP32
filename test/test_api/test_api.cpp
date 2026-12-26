@@ -1444,6 +1444,7 @@ void collectorarea_test() {
 #include "test_energy_history.h"
 #include "test_echo_split.h"
 #include "test_temp_history.h"
+#include "test_syslog.h"
 #include "test_web_services.h"
 #include "test_button.h"
 #include "test_telnet.h"
@@ -1497,6 +1498,7 @@ int main() {
     run_ota_updater_tests();
     run_energy_history_tests();
     run_temp_history_tests();
+    run_syslog_tests();
     run_web_services_tests();
     run_button_tests();
     run_telnet_tests();
