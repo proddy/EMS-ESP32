@@ -573,6 +573,24 @@ describe('plant data', () => {
     expect(plantCircuits(stopped)[0]).toMatchObject({ on: false, hasPump: true });
   });
 
+  it('asks PC1 for the first circuit of a heat pump without a mixer module', () => {
+    const plant = (...pumps: SysItem[]) =>
+      plantCircuits([...pumps, ...circuit(1), ...circuit(2)]);
+    const [first, second] = plant(item('boiler:pc1on', 'off'));
+    expect(first).toMatchObject({ on: false, hasPump: true });
+    expect(second).toMatchObject({ on: true, hasPump: false });
+    expect(plant(item('boiler:pc1rate', 40))[0]!.on).toBe(true);
+    expect(plant(item('boiler:pc1rate', 0))[0]!.on).toBe(false);
+    // no reading: the speed, else the demand
+    const none = item('boiler:pc1on', '');
+    expect(plant(none, item('boiler:pc1rate', 0))[0]!.on).toBe(false);
+    expect(plant(none)[0]).toMatchObject({ on: true, hasPump: false });
+    // its own mixer module wins
+    expect(
+      plantCircuits([item('boiler:pc1on', 'off'), ...circuit(1, true)])[0]!.on
+    ).toBe(true);
+  });
+
   it('calls a set temperature of 0 set back', () => {
     const [c] = plantCircuits([item('thermostat:hc/seltemp', 0, 'hc1')]);
     expect(c).toMatchObject({ setback: true, target: undefined });

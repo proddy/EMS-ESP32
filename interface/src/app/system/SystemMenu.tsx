@@ -14,6 +14,7 @@ import { AwayCard, hasAway } from './AwayCard';
 import { EnergyCard, hasEnergyBreakdown } from './EnergyCard';
 import { FaultPanel } from './Faults';
 import { HeatCurveCard, hasHeatCurve } from './HeatCurveCard';
+import { HeatLossCard } from './HeatLossCard';
 import Home from './Home';
 import { TitleSlotContext } from './HomeHeader';
 import { HpSchematic, hasHpSchematic } from './HpSchematic';
@@ -326,7 +327,12 @@ const SystemMenu = memo(() => {
       </>
     );
   } else if (current === 'energy' && hasEnergyBreakdown(data.items)) {
-    tiles = <EnergyCard items={data.items} />;
+    tiles = (
+      <>
+        <EnergyCard items={data.items} />
+        <HeatLossCard items={data.items} />
+      </>
+    );
   } else if (current === 'thermostat' && hasAway(data.items)) {
     tiles = <AwayCard items={data.items} onReload={data.reload} />;
   } else if (current === 'custom') {
