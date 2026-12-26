@@ -4111,8 +4111,7 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
             // the signature proves who built it, not which version it is. Without this an older official build could
             // be sent instead, as the server isn't verified. Builds up to 3.10.0-dev.36 have no version in the image
             esp_app_desc_t desc;
-            if (!saved_allow_custom
-                && !(OtaUpdater::readAppDesc(buf, n, desc) && FirmwareURL::names_image(saved_url.c_str(), desc.project_name, desc.version))) {
+            if (!saved_allow_custom && !(OtaUpdater::readAppDesc(buf, n, desc) && FirmwareURL::names_image(saved_url.c_str(), desc.project_name, desc.version))) {
                 LOG_ERROR("Firmware upload failed - the version in the file doesn't match its name");
                 ota->abort();
 
