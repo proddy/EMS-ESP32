@@ -80,6 +80,7 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
         }
     }
 
+    const auto previous = std::move(webScheduler.scheduleItems);
     webScheduler.scheduleItems.clear();
     webScheduler.version++;
     EMSESP::webSchedulerService.ha_reset();
@@ -112,6 +113,16 @@ StateUpdateResult WebScheduler::update(JsonObject root, WebScheduler & webSchedu
         const auto key = Helpers::nvs_key('s', webScheduler.scheduleItems.back().name);
         if (EMSESP::nvs_.isKey(key.c_str())) {
             webScheduler.scheduleItems.back().active = EMSESP::nvs_.getBool(key.c_str());
+        }
+
+        // an unchanged schedule keeps its state, so a save doesn't run a condition again that is still true
+        auto & item = webScheduler.scheduleItems.back();
+        for (const ScheduleItem & old : previous) {
+            if (item.active && old.active && !strcmp(old.name, item.name) && old.flags == item.flags && old.time == item.time && old.cmd_name == item.cmd_name
+                && old.is_profile == item.is_profile) {
+                item.retry_cnt = old.retry_cnt;
+                break;
+            }
         }
 
         Command::add(

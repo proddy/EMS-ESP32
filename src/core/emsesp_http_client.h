@@ -32,6 +32,11 @@ class HttpClient {
     static int
     request(std::string url, const std::string & method, const std::string & value, JsonObjectConst headers, std::string & result, const char * ca_cert = nullptr);
 
+    // any 2xx answer, e.g. 204 from a server that has nothing to say
+    static bool is_success(const int code) {
+        return code >= 200 && code < 300;
+    }
+
     // ESP_SSLClient (BearSSL) settings, shared by every TLS client in the project.
     // The RX buffer must hold one full TLS record: servers such as GitHub's CDN send up-to-16 KB
     // records and don't negotiate max_fragment_length, so a smaller buffer can't decode the body

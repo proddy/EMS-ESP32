@@ -607,25 +607,9 @@ bool WebPriceService::hour_ok_(const ScenarioItem & sc, uint8_t hour) const {
     return hour < PRICE_HOURS && sc.hours[hour];
 }
 
-std::string WebPriceService::resolve_entity_(const char * entity) const {
-    if (!entity || !entity[0]) {
-        return {};
-    }
-    std::string expr = entity;
-    commands(expr, false);
-    if (Helpers::toLower(expr) == Helpers::toLower(entity)) {
-        std::string computed = compute(entity);
-        if (!computed.empty()) {
-            return computed;
-        }
-        return {};
-    }
-    return expr;
-}
-
 bool WebPriceService::conditions_ok_(const ScenarioItem & sc) const {
     for (const ScenarioCondition & c : sc.conditions) {
-        std::string val = resolve_entity_(c.entity.c_str());
+        std::string val = WebAlertService::resolve_entity(c.entity.c_str());
         if (val.empty()) {
             return false;
         }

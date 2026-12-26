@@ -156,7 +156,6 @@ class WebPriceService : public StatefulService<WebPriceSettings> {
     void                 fill_price_json_(JsonObject out) const;
     bool                 match_scenario_(const ScenarioItem & sc, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank) const;
     bool                 conditions_ok_(const ScenarioItem & sc) const;
-    std::string          resolve_entity_(const char * entity) const;
     bool                 day_ok_(ScenarioDays days, int wday) const;
     bool                 hour_ok_(const ScenarioItem & sc, uint8_t hour) const;
     const ScenarioItem * pick_winner_(const ScenarioList & scenarios, uint8_t hour, float price_kwh, float avg_kwh, uint8_t rank, int wday) const;
