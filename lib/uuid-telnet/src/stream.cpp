@@ -84,6 +84,7 @@ restart:
                 goto restart;
 
             case IAC:
+            default:
                 previous_raw_in_ = 0;
                 goto restart;
             }

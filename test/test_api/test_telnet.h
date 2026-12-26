@@ -109,6 +109,10 @@ void telnet_test_read() {
     telnet_test::assert_bytes("ab",
                               s.receive("a\xFF\xFA\x18xyz\xFF\xFFz\xFF\xF0"
                                         "b"s)); // sub-negotiation is skipped
+    telnet_test::assert_bytes("b",
+                              s.receive("\xFF\xFA\x18\xFF\xF1"
+                                        "a\xFF\xF0"
+                                        "b"s)); // also with an invalid command in it
     TEST_ASSERT_EQUAL(0, s.connection->out.size());
 
     s.connection->in = "x";
