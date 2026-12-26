@@ -477,14 +477,17 @@ class KeyStream : public Stream {
     int peek() override {
         return pos_ < keys_.length() ? (unsigned char)keys_[pos_] : -1;
     }
-    size_t write(uint8_t) override {
-        return 1;
+    size_t write(uint8_t data) override {
+        return write(&data, 1);
     }
-    size_t write(const uint8_t *, size_t size) override {
+    size_t write(const uint8_t * buffer, size_t size) override {
+        output_.append(reinterpret_cast<const char *>(buffer), size);
         return size;
     }
     void flush() override {
     }
+
+    std::string output_;
 
   private:
     std::string keys_;
@@ -499,9 +502,21 @@ std::string run_keys(const std::string & keys) {
     commands->add_command(0, 0, {"run"}, {"[text]"}, [&](Shell &, const std::vector<std::string> & arguments) {
         result += (arguments.empty() ? "" : arguments[0]) + "|";
     });
+    // two devices with the same command
+    commands->add_command(
+        0,
+        0,
+        {"pick"},
+        {"<name>"},
+        [&](Shell &, const std::vector<std::string> & arguments) { result += arguments[0] + "|"; },
+        [](Shell &, const std::vector<std::string> &, const std::string &) -> const std::vector<std::string> {
+            return {"a_name_that_is_not_stored_inline", "a_name_that_is_not_stored_inline"};
+        });
+    commands->add_command(0, 0, {"help"}, [&](Shell &, const std::vector<std::string> &) { result += "F1|"; });
     commands->add_command(0, 0, {"stop"}, [](Shell & shell, const std::vector<std::string> &) { shell.stop(); });
     commands->add_command(0, 0, {"ask"}, [&](Shell & shell, const std::vector<std::string> &) {
-        shell.enter_password("?", [&](Shell &, bool, const std::string & password) { result += "password " + password + "|"; });
+        shell.enter_password("?",
+                             [&](Shell &, bool completed, const std::string & password) { result += "password " + (completed ? password : "refused") + "|"; });
     });
     commands->add_command(0, 0, string_vector{"call", "system", "settings"}, [&](Shell &, const std::vector<std::string> &) { result += "F10|"; });
 
@@ -542,9 +557,74 @@ void console_keys_test() {
     TEST_ASSERT_EQUAL_STRING("F10|", run_keys("\033[21~").c_str());
     TEST_ASSERT_EQUAL_STRING("ba|", run_keys("run a\033[1;5Db\r").c_str());
 
+    // the Esc key alone is ignored
+    TEST_ASSERT_EQUAL_STRING("P|", run_keys("run \033P\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("A|", run_keys("\033\rrun A\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("F1|", run_keys("\033OP").c_str());
+
+    // completion with the same suggestion twice
+    TEST_ASSERT_EQUAL_STRING("a_name_that_is_not_stored_inline|", run_keys("pick a_\t\r").c_str());
+
     // history: up to the oldest, then one down
     TEST_ASSERT_EQUAL_STRING("1|2|3|4|5|1|", run_keys("run 1\rrun 2\rrun 3\rrun 4\rrun 5\r\033[A\033[A\033[A\033[A\033[A\033[A\r").c_str());
     TEST_ASSERT_EQUAL_STRING("1|2|3|4|5|2|", run_keys("run 1\rrun 2\rrun 3\rrun 4\rrun 5\r\033[A\033[A\033[A\033[A\033[A\033[B\r").c_str());
+}
+
+void console_utf8_test() {
+    TEST_ASSERT_EQUAL_STRING("M\u00fcller|", run_keys("run M\u00fcller\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password p\u00e4ss|", run_keys("ask\rp\u00e4ss\r").c_str());
+
+    // backspace, delete and the arrow keys take a whole character, of 2, 3 or 4 bytes
+    TEST_ASSERT_EQUAL_STRING("ab|", run_keys("run a\u00fc\bb\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password ab|", run_keys("ask\ra\u20ac\bb\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("ax\U0001F600|", run_keys("run a\U0001F600\033[Dx\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("a\u20acxb|", run_keys("run a\u20acb\033[D\033[D\033[Cx\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("ab|", run_keys("run a\u00fcb\033[D\033[D\033[3~\r").c_str());
+
+    // Latin-1 or a character that is cut off is refused, not stored
+    TEST_ASSERT_EQUAL_STRING("ok|", run_keys("run M\xfcller\rrun ok\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password refused|", run_keys("ask\rp\xe4ss\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password refused|", run_keys("ask\rp\xc3\r").c_str());
+}
+
+void console_log_test() {
+    using namespace uuid::console;
+
+    // the screen cursor goes back to its place after a log message
+    KeyStream key_stream("run a\u00fcb\033[D\033[D");
+    auto      key_shell = std::make_shared<Shell>(key_stream, std::make_shared<Commands>());
+    key_shell->start();
+    while (key_stream.available()) {
+        key_shell->loop_one();
+    }
+    key_stream.output_.clear();
+    Shell::logger().info("hello");
+    key_shell->loop_one();
+    TEST_ASSERT_NOT_NULL(strstr(key_stream.output_.c_str(), "hello"));
+    TEST_ASSERT_NOT_NULL(strstr(key_stream.output_.c_str(), "$ run a\u00fcb\033[2D"));
+    key_shell->stop();
+
+    // nothing is logged before the login, also when another task logs while the banner is shown
+    class LoginShell : public Shell {
+      public:
+        using Shell::Shell;
+
+      protected:
+        void display_banner() override {
+            Shell::logger().info("secret");
+            enter_password("Password: ", [](Shell &, bool, const std::string &) {});
+            Shell::logger().info("secret");
+        }
+    };
+    KeyStream login_stream("");
+    auto      login_shell = std::make_shared<LoginShell>(login_stream, std::make_shared<Commands>());
+    login_shell->start();
+    Shell::logger().info("secret");
+    login_shell->loop_one();
+    TEST_ASSERT_NOT_NULL(strstr(login_stream.output_.c_str(), "Password: "));
+    TEST_ASSERT_NULL(strstr(login_stream.output_.c_str(), "secret"));
+    login_shell->stop();
+    Shell::loop_all(); // unregisters both
 }
 
 // simulate console commands
@@ -553,6 +633,8 @@ void run_console_tests() {
     RUN_TEST(console_test2);
     RUN_TEST(console_test3);
     RUN_TEST(console_keys_test);
+    RUN_TEST(console_utf8_test);
+    RUN_TEST(console_log_test);
 }
 
 // auto-generate the tests

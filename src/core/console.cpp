@@ -631,9 +631,8 @@ void EMSESPShell::display_banner() {
     }
 }
 
-// nothing is shown or accepted until the login succeeds, not even the log
+// nothing is shown or accepted until the login succeeds, start() leaves the log off
 void EMSESPShell::start_login() {
-    uuid::log::Logger::unregister_handler(this);
     idle_timeout_after_login_ = idle_timeout();
     idle_timeout(LOGIN_TIMEOUT_S);
 

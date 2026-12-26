@@ -369,13 +369,13 @@ void EMSESP::show_ems(uuid::console::Shell & shell) {
         shell.printfln("EMS Bus info:");
         EMSESP::webSettingsService.read([&](WebSettings const & settings) { shell.printfln("  Tx mode: %d", settings.tx_mode); });
         shell.printfln("  Bus protocol: %s", EMSbus::is_ht3() ? "HT3" : "Buderus");
-        shell.printfln("  #recognized EMS devices: %d", EMSESP::emsdevices.size());
-        shell.printfln("  #telegrams received: %d", rxservice_.telegram_count());
-        shell.printfln("  #read requests sent: %d", txservice_.telegram_read_count());
-        shell.printfln("  #write requests sent: %d", txservice_.telegram_write_count());
-        shell.printfln("  #incomplete telegrams: %d", rxservice_.telegram_error_count());
-        shell.printfln("  #read fails (after %d retries): %d", TxService::MAXIMUM_TX_RETRIES, txservice_.telegram_read_fail_count());
-        shell.printfln("  #write fails (after %d retries): %d", TxService::MAXIMUM_TX_RETRIES, txservice_.telegram_write_fail_count());
+        shell.printfln("  #recognized EMS devices: %u", static_cast<unsigned int>(EMSESP::emsdevices.size()));
+        shell.printfln("  #telegrams received: %u", static_cast<unsigned int>(rxservice_.telegram_count()));
+        shell.printfln("  #read requests sent: %u", static_cast<unsigned int>(txservice_.telegram_read_count()));
+        shell.printfln("  #write requests sent: %u", static_cast<unsigned int>(txservice_.telegram_write_count()));
+        shell.printfln("  #incomplete telegrams: %u", static_cast<unsigned int>(rxservice_.telegram_error_count()));
+        shell.printfln("  #read fails (after %d retries): %u", TxService::MAXIMUM_TX_RETRIES, static_cast<unsigned int>(txservice_.telegram_read_fail_count()));
+        shell.printfln("  #write fails (after %d retries): %u", TxService::MAXIMUM_TX_RETRIES, static_cast<unsigned int>(txservice_.telegram_write_fail_count()));
         shell.printfln("  Rx line quality: %d%%", rxservice_.quality());
         shell.printfln("  Tx line quality: %d%%", (txservice_.read_quality() + txservice_.write_quality()) / 2);
         shell.println();
@@ -386,7 +386,7 @@ void EMSESP::show_ems(uuid::console::Shell & shell) {
     if (rx_telegrams.empty()) {
         shell.printfln("Rx Queue is empty");
     } else {
-        shell.printfln("Rx Queue (%ld telegram%s):", rx_telegrams.size(), rx_telegrams.size() == 1 ? "" : "s");
+        shell.printfln("Rx Queue (%u telegram%s):", static_cast<unsigned int>(rx_telegrams.size()), rx_telegrams.size() == 1 ? "" : "s");
         for (const auto & it : rx_telegrams) {
             shell.printfln(" [%02d] %s", it.id_, pretty_telegram(it.telegram_).c_str());
         }
@@ -399,7 +399,7 @@ void EMSESP::show_ems(uuid::console::Shell & shell) {
     if (tx_telegrams.empty()) {
         shell.printfln("Tx Queue is empty");
     } else {
-        shell.printfln("Tx Queue (%ld telegram%s):", tx_telegrams.size(), tx_telegrams.size() == 1 ? "" : "s");
+        shell.printfln("Tx Queue (%u telegram%s):", static_cast<unsigned int>(tx_telegrams.size()), tx_telegrams.size() == 1 ? "" : "s");
 
         std::string op;
         for (const auto & it : tx_telegrams) {

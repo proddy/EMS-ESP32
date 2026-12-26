@@ -185,7 +185,7 @@ void Mqtt::show_mqtt(uuid::console::Shell & shell) {
     shell.printfln("MQTT is %s", connected() ? F_(connected) : F_(disconnected));
     shell.printfln("MQTT Entity ID format is %d", entity_format_);
 
-    shell.printfln("MQTT publish errors: %lu", mqtt_publish_fails_);
+    shell.printfln("MQTT publish errors: %u", static_cast<unsigned int>(mqtt_publish_fails_));
     shell.printfln("MQTT queue: %d", queuecount_);
     shell.println();
 

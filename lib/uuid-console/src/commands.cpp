@@ -130,10 +130,9 @@ bool Commands::find_longest_common_prefix(const std::multimap<size_t, const Comm
         bool   all_match    = true;
         size_t chars_prefix = 0;
 
-        for (size_t length = 0; all_match; length++) {
+        for (size_t length = 0; all_match && pgm_read_byte(first + length); length++) {
             for (auto command_it = std::next(commands.begin()); command_it != commands.end(); command_it++) {
-                // This relies on the null terminator character limiting the
-                // length before it becomes longer than any of the strings
+                // The null terminator of a shorter string never matches
 
                 if (pgm_read_byte(first + length) != pgm_read_byte((*std::next(command_it->second->name_.begin(), component_prefix)) + length)) {
                     all_match = false;
@@ -166,10 +165,9 @@ std::string Commands::find_longest_common_prefix(const std::vector<std::string> 
     bool   all_match    = true;
     size_t chars_prefix = 0;
 
-    for (size_t length = 0; all_match; length++) {
+    for (size_t length = 0; all_match && length < first.length(); length++) {
         for (auto argument_it = std::next(arguments.begin()); argument_it != arguments.end(); argument_it++) {
-            // This relies on the null terminator character limiting the
-            // length before it becomes longer than any of the strings
+            // The null terminator of a shorter string never matches
             if (first[length] != (*argument_it)[length]) {
                 all_match = false;
                 break;

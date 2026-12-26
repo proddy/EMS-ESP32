@@ -159,7 +159,7 @@ void WebLogService::show(Shell & shell) {
     }
 
     shell.println();
-    shell.printfln("Last %d messages:", count);
+    shell.printfln("Last %u messages:", static_cast<unsigned int>(count));
     shell.println();
 
     unsigned long shown = 0;

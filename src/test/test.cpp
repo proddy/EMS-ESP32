@@ -2330,7 +2330,7 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
 
         doc.shrinkToFit();
         JsonObject jo = doc.as<JsonObject>();
-        shell.printfln("Length of JSON payload = %d", measureJson(jo));
+        shell.printfln("Length of JSON payload = %u", static_cast<unsigned int>(measureJson(jo)));
 
         Mqtt::queue_publish("test", jo);
         Mqtt::show_mqtt(shell); // show queue
@@ -2787,7 +2787,7 @@ void Test::run_test(uuid::console::Shell & shell, const std::string & cmd, const
 #pragma GCC diagnostic ignored "-Wdiv-by-zero"
 #pragma GCC diagnostic ignored "-Wunused-variable"
         uint8_t a = 2 / 0;
-        shell.printfln("Testing %s", a);
+        shell.printfln("Testing %d", a);
 #pragma GCC diagnostic pop
         ok = true;
     }

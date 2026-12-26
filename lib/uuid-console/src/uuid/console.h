@@ -23,7 +23,6 @@
 
 #include <cstdarg>
 #include <cstdint>
-#include <deque>
 #include <functional>
 #include <iterator>
 #include <limits>
@@ -140,50 +139,9 @@ class Commands {
             return arguments_;
         }
 
-        /**
-		 * Get the function to be used when the command is executed.
-		 *
-		 * @return Function that can be used to execute the command.
-		 * @since 0.9.0
-		 */
-        inline const command_function & function() const {
-            return command_.function_;
-        };
-
-        /**
-		 * Get the function to be used to perform argument completions for the command.
-		 *
-		 * @return Function that can be used to perform argument completions for the command.
-		 * @since 0.9.0
-		 */
-        inline const argument_completion_function & arg_function() const {
-            return command_.arg_function_;
-        };
-
-        /**
-		 * Get the shell flags that must be set for this command to be available.
-		 *
-		 * @return Shell flags.
-		 * @since 0.9.0
-		 */
-        inline int flags() const {
-            return command_.flags_;
-        }
-
-        /**
-		 * Get the shell flags that must not be set for this command to be available.
-		 *
-		 * @return Shell flags.
-		 * @since 0.9.0
-		 */
-        inline int not_flags() const {
-            return command_.not_flags_;
-        }
-
       private:
-        const Commands::Command & command_;   /*!< Command that is available. @since 0.9.0 */
-        std::vector<std::string>  name_;      /*!< Name of the command. @since 0.9.0 */
-        std::vector<std::string>  arguments_; /*!< Help text for arguments that the command accepts. @since 0.9.0 */
+        std::vector<std::string> name_;      /*!< Name of the command. @since 0.9.0 */
+        std::vector<std::string> arguments_; /*!< Help text for arguments that the command accepts. @since 0.9.0 */
     };
 
     /**
@@ -219,12 +177,11 @@ class Commands {
 			 * the shell change.
 			 *
 			 * @param[in] shell Shell that is accessing commands.
-			 * @param[in] begin Beginning of command iterators.
 			 * @param[in] command Initial command iterator.
 			 * @param[in] end End of command iterators.
 			 * @since 0.9.0
 			 */
-            const_iterator(const Shell & shell, const command_iterator & begin, const command_iterator & command, const command_iterator & end);
+            const_iterator(const Shell & shell, const command_iterator & command, const command_iterator & end);
 
             /**
 			 * Dereference the current available command.
@@ -304,7 +261,6 @@ class Commands {
             void update();
 
             const Shell &                     shell_;             /*!< Shell that is accessing commands. @since 0.9.0 */
-            const command_iterator            begin_;             /*!< Beginning of command iterators. @since 0.9.0 */
             command_iterator                  command_;           /*!< Current command iterator. @since 0.9.0 */
             const command_iterator            end_;               /*!< End of command iterators. @since 0.9.0 */
             std::shared_ptr<AvailableCommand> available_command_; /*!< Current available command. @since 0.9.0 */
@@ -645,8 +601,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * Create a new Shell operating on a Stream with the given commands,
 	 * default context and initial flags.
 	 *
-	 * The default context is put on the stack and cannot be removed.
-	 *
 	 * The Stream must remain valid until the Shell has been destroyed.
 	 * Monitor the Shell using a std::weak_ptr and destroy the Stream
 	 * only after it has expired.
@@ -756,22 +710,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     void log_level(uuid::log::Level level);
 
     /**
-	 * Get the maximum length of a command line.
-	 *
-	 * @return The maximum length of a command line in bytes.
-	 * @since 0.6.0
-	 */
-    size_t maximum_command_line_length() const;
-    /**
-	 * Set the maximum length of a command line.
-	 *
-	 * Defaults to Shell::MAX_COMMAND_LINE_LENGTH.
-	 *
-	 * @param[in] length The maximum length of a command line in bytes.
-	 * @since 0.6.0
-	 */
-    void maximum_command_line_length(size_t length);
-    /**
 	 * Get the maximum number of queued log messages.
 	 *
 	 * @return The maximum number of queued log messages.
@@ -805,7 +743,7 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     void idle_timeout(unsigned long timeout);
 
     /**
-	 * Get the context at the top of the stack.
+	 * Get the context of this shell.
 	 *
 	 * The current context affects which commands are available.
 	 *
@@ -813,22 +751,7 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * @since 0.1.0
 	 */
     inline unsigned int context() const {
-        if (!context_.empty()) {
-            return context_.back();
-        } else {
-            return 0;
-        }
-    }
-    /**
-	 * Push a new context onto the stack.
-	 *
-	 * The current context affects which commands are available.
-	 *
-	 * @param[in] context New context.
-	 * @since 0.1.0
-	 */
-    inline void enter_context(unsigned int context) {
-        context_.emplace_back(context);
+        return context_;
     }
 
     /**
@@ -990,7 +913,7 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * @return The number of bytes that were output.
 	 * @since 0.1.0
 	 */
-    size_t printf(const char * format, ...) /* __attribute__((format(printf, 2, 3))) */;
+    size_t printf(const char * format, ...) __attribute__((format(printf, 2, 3)));
 
     /**
 	 * Output a message followed by CRLF end of line characters.
@@ -1000,7 +923,7 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * @return The number of bytes that were output, including CRLF.
 	 * @since 0.1.0
 	 */
-    size_t printfln(const char * format, ...) /* __attribute__((format (printf, 2, 3))) */;
+    size_t printfln(const char * format, ...) __attribute__((format(printf, 2, 3)));
 
     /**
 	 * Get the available commands in the current context and with the
@@ -1335,23 +1258,26 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     size_t vprintf(const char * format, va_list ap);
 
     // added for EMS-ESP
-    void        redraw_line();
-    void        set_command_str(const char * str);
-    std::string line_old_[MAX_LINES]; /*!< old Command line buffer.*/
-    uint8_t     line_no_ = 0;
-    uint8_t     cursor_  = 0; /*!< cursor position from end of line */
-    uint8_t     esc_     = 0; /*!< esc sequence running */
+    void          redraw_line();
+    void          cursor_left();
+    void          cursor_right();
+    void          delete_character();
+    static size_t count_characters(const std::string & text);
+    void          set_command_str(const char * str);
+    std::string   line_old_[MAX_LINES]; /*!< old Command line buffer.*/
+    uint8_t       line_no_ = 0;
+    uint8_t       cursor_  = 0; /*!< cursor position from end of line */
+    uint8_t       esc_     = 0; /*!< esc sequence running */
 
-    Stream &                  stream_;                               /*!< Stream used for the input/output of this shell. @since 3.0.0 */
-    std::shared_ptr<Commands> commands_;                             /*!< Commands available for execution in this shell. @since 0.1.0 */
-    std::deque<unsigned int, AllocatorPSRAM<unsigned int>> context_; /*!< Context stack for this shell. Affects which commands are available. Should never be empty. @since 0.1.0 */
-    unsigned int       flags_ = 0;                                   /*!< Current flags for this shell. Affects which commands are available. @since 0.1.0 */
-    mutable std::mutex mutex_;                                       /*!< Mutex for queued log messages. @since 1.0.0 */
-    unsigned long      log_message_id_ = 0;                          /*!< The next identifier to use for queued log messages. @since 0.1.0 */
+    Stream &                  stream_;             /*!< Stream used for the input/output of this shell. @since 3.0.0 */
+    std::shared_ptr<Commands> commands_;           /*!< Commands available for execution in this shell. @since 0.1.0 */
+    const unsigned int        context_;            /*!< Context for this shell. Affects which commands are available. @since 0.1.0 */
+    unsigned int              flags_ = 0;          /*!< Current flags for this shell. Affects which commands are available. @since 0.1.0 */
+    mutable std::mutex        mutex_;              /*!< Mutex for queued log messages. @since 1.0.0 */
+    unsigned long             log_message_id_ = 0; /*!< The next identifier to use for queued log messages. @since 0.1.0 */
     std::list<QueuedLogMessage, AllocatorPSRAM<QueuedLogMessage>> log_messages_; /*!< Queued log messages, in the order they were received. @since 0.1.0 */
     size_t                    maximum_log_messages_ = MAX_LOG_MESSAGES;          /*!< Maximum command line length in bytes. @since 0.6.0 */
-    std::string               line_buffer_; /*!< Command line buffer. Limited to maximum_command_line_length() bytes. @since 0.1.0 */
-    size_t                    maximum_command_line_length_ = MAX_COMMAND_LINE_LENGTH; /*!< Maximum command line length in bytes. @since 0.6.0 */
+    std::string               line_buffer_;   /*!< Command line buffer. Limited to MAX_COMMAND_LINE_LENGTH bytes. @since 0.1.0 */
     unsigned char             previous_  = 0; /*!< Previous character that was entered on the command line. Used to detect CRLF line endings. @since 0.1.0 */
     Mode                      mode_      = Mode::NORMAL; /*!< Current execution mode. @since 0.1.0 */
     std::unique_ptr<ModeData> mode_data_ = nullptr;      /*!< Data associated with the current execution mode. @since 0.1.0 */
