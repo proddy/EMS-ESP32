@@ -979,8 +979,10 @@
   flex-direction: column;
   background: var(--paper);
 }
-body:has(.sys-kiosk) {
+/* base.css reserves room for a scrollbar, which would leave an empty strip on the right */
+html:has(.sys-kiosk) {
   overflow: hidden;
+  scrollbar-gutter: auto;
 }
 /* full screen and kiosk: only the picture, as large as fits */
 .sys-plant:fullscreen,
