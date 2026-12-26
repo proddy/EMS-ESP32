@@ -2118,8 +2118,8 @@ void EMSdevice::get_value_json(JsonObject json, DeviceValue & dv) {
 
 // generate Prometheus metrics format from device values
 std::string EMSdevice::get_metrics_prometheus(const int8_t tag) {
-    std::string                 result;
-    std::map<std::string, bool> seen_metrics;
+    std::string                                                     result;
+    std::set<stringPSRAM, std::less<>, AllocatorPSRAM<stringPSRAM>> seen_metrics; // many small strings, keep them out of internal RAM
 
     // Helper function to check if a device value type is supported for Prometheus metrics
     auto is_supported_type = [](uint8_t type) -> bool {
@@ -2305,10 +2305,9 @@ std::string EMSdevice::get_metrics_prometheus(const int8_t tag) {
             }
         }
 
-        if (seen_metrics.find(full_metric_name) == seen_metrics.end()) {
+        if (seen_metrics.insert(full_metric_name.c_str()).second) {
             result += "# HELP " + full_metric_name + " " + escaped_help + "\n";
             result += "# TYPE " + full_metric_name + " gauge\n";
-            seen_metrics[full_metric_name] = true;
         }
 
         result += full_metric_name;

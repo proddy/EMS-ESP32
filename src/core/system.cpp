@@ -36,6 +36,7 @@
 #endif
 
 #include <map>
+#include <set>
 
 #include "firmwareVersion.h"
 #include "settings_secrets.h"
@@ -2707,8 +2708,8 @@ void System::get_value_json(JsonObject output, const std::string & circuit, cons
 
 // generate Prometheus metrics format from system values
 std::string System::get_metrics_prometheus() {
-    std::string                 result;
-    std::map<std::string, bool> seen_metrics;
+    std::string                                                     result;
+    std::set<stringPSRAM, std::less<>, AllocatorPSRAM<stringPSRAM>> seen_metrics; // many small strings, keep them out of internal RAM
 
     result.reserve(16000);
 
@@ -2822,10 +2823,9 @@ std::string System::get_metrics_prometheus() {
                         // create productID metric
                         if (device["productID"].is<int>()) {
                             std::string metric = "emsesp_device_productid";
-                            if (seen_metrics.find(metric) == seen_metrics.end()) {
+                            if (seen_metrics.insert(metric.c_str()).second) {
                                 result += "# HELP emsesp_device_productid productID\n";
                                 result += "# TYPE emsesp_device_productid gauge\n";
-                                seen_metrics[metric] = true;
                             }
 
                             result += metric;
@@ -2850,10 +2850,9 @@ std::string System::get_metrics_prometheus() {
                         // create entities metric
                         if (device["entities"].is<int>()) {
                             std::string metric = "emsesp_device_entities";
-                            if (seen_metrics.find(metric) == seen_metrics.end()) {
+                            if (seen_metrics.insert(metric.c_str()).second) {
                                 result += "# HELP emsesp_device_entities entities\n";
                                 result += "# TYPE emsesp_device_entities gauge\n";
-                                seen_metrics[metric] = true;
                             }
 
                             result += metric;
@@ -2885,10 +2884,9 @@ std::string System::get_metrics_prometheus() {
                 if (is_number || is_bool) {
                     // add metric
                     std::string full_metric_name = "emsesp_" + sanitize_name(metric_name);
-                    if (seen_metrics.find(full_metric_name) == seen_metrics.end()) {
+                    if (seen_metrics.insert(full_metric_name.c_str()).second) {
                         result += "# HELP emsesp_" + sanitize_name(metric_name) + " " + key + "\n";
                         result += "# TYPE emsesp_" + sanitize_name(metric_name) + " gauge\n";
-                        seen_metrics[full_metric_name] = true;
                     }
 
                     result += full_metric_name + " ";
@@ -2928,10 +2926,9 @@ std::string System::get_metrics_prometheus() {
         // create _info metric for this object level if we have labels and this is a leaf node (no nested objects)
         if (!local_info_labels.empty() && !prefix.empty() && !has_nested_objects) {
             std::string info_metric = "emsesp_" + sanitize_name(prefix) + "_info";
-            if (seen_metrics.find(info_metric) == seen_metrics.end()) {
+            if (seen_metrics.insert(info_metric.c_str()).second) {
                 result += "# HELP " + info_metric + " info\n";
                 result += "# TYPE " + info_metric + " gauge\n";
-                seen_metrics[info_metric] = true;
             }
 
             result += info_metric;

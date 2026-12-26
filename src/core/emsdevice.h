@@ -28,6 +28,7 @@
 #include <esp32-psram.h>
 #include <initializer_list>
 #include <map>
+#include <set>
 
 namespace emsesp {
 
