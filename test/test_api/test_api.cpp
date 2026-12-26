@@ -717,6 +717,19 @@ void designtemp_order_test() {
     add_device(0x11, 253);                          // UI800
     uart_telegram("11 00 FF 00 01 A5 00 00 00 2A"); // hc1 monitor
     EMSESP::rxservice_.loop();
+    // the settings of a new circuit are read at once, not at the first slow fetch after 10 minutes. With hc2, the test build makes hc1 up front
+    uart_telegram("11 00 FF 00 01 A6 00 00 00 2A"); // hc2 monitor
+    EMSESP::rxservice_.loop();
+    const auto first_reads = EMSESP::txservice_.queue();
+    for (const uint16_t type_id : {0x29C, 0x472, 0x2B0, 0x422}) {
+        TEST_ASSERT_TRUE_MESSAGE(std::any_of(first_reads.begin(),
+                                             first_reads.end(),
+                                             [type_id](const auto & item) {
+                                                 return item.telegram_->type_id == type_id && item.telegram_->dest == 0x11
+                                                        && item.telegram_->operation == Telegram::Operation::TX_READ;
+                                             }),
+                                 Helpers::hextoa(type_id).c_str());
+    }
     EMSdevice * ui800 = nullptr; // not over /api: the FW120 at 0x10 has designtemp too and is found first
     for (const auto & emsdevice : EMSESP::emsdevices) {
         if (emsdevice && emsdevice->device_id() == 0x11) {

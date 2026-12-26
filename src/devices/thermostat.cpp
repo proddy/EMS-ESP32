@@ -579,6 +579,13 @@ std::shared_ptr<Thermostat::HeatingCircuit> Thermostat::heating_circuit(const st
         EMSESP::send_read_request(hpmode_typeids[hc_num - 1], device_id());
     }
 
+    // settings are fetched slowly, don't wait 10 minutes for the first read. Curve first, designtemp needs its heatingtype #3626
+    for (const auto * typeids : {&curve_typeids, &summer2_typeids, &summer_typeids, &set2_typeids}) {
+        if (hc_num <= typeids->size()) {
+            EMSESP::send_read_request((*typeids)[hc_num - 1], device_id());
+        }
+    }
+
     // a remote restored after a restart shows its value until the next remotetemp arrives
     if (hc_num <= 4 && Roomctrl::is_remote(hc_num - 1)) {
         new_hc->remotetemp = Roomctrl::remotetemp(hc_num - 1);
