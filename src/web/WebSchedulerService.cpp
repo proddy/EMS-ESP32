@@ -153,7 +153,8 @@ bool WebSchedulerService::command_setvalue(const char * value, const int8_t id, 
                 return true;
             }
 
-            scheduleItem.active = v;
+            scheduleItem.active    = v;
+            scheduleItem.retry_cnt = 0xFF; // like a save, a condition that is true when switched on runs
             publish_single(name, v);
 
             if (EMSESP::mqtt_.get_publish_onchange(EMSdevice::DeviceType::SYSTEM)) {

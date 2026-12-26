@@ -387,6 +387,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Spot Price: conditions can be a calculation, like in alerts, only the first number was used
 - Home Assistant: the thermostat mode always showed `auto` with the enum format set to Index
 - Saving the schedules no longer runs unchanged conditions again that are still true
+- A condition schedule that is switched off and on from the dashboard, API or MQTT runs again if its condition is true, like when it is switched on the Scheduler page
 - Alerts: a refused webhook is also logged on boards without PSRAM
 - Firmware install from a URL: the Web UI no longer sends an extra restart, which could boot the old version while the download was still running
 - Solar module: the minimum modulation and on/off differences of the second pump (`pump2minmod`, `turnondiff2`, `turnoffdiff2`) are read-only. The first one was accepted but never sent, the other two were written to a different telegram than the one that is read

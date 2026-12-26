@@ -118,6 +118,17 @@ void schedule_save_keeps_state_test() {
     EMSESP::webSchedulerService.load_test_data(); // update() replaced the registered commands
 }
 
+// switching a schedule off and on forgets that its condition has run, so it runs again if it is true
+void schedule_toggle_resets_state_test() {
+    ScheduleItem & item = EMSESP::webSchedulerService.scheduleItems_->front();
+    item.retry_cnt      = 1; // has run
+    TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("on", -1, item.name)); // already on
+    TEST_ASSERT_EQUAL(1, item.retry_cnt);
+    TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("off", -1, item.name));
+    TEST_ASSERT_TRUE(EMSESP::webSchedulerService.command_setvalue("on", -1, item.name));
+    TEST_ASSERT_EQUAL(0xFF, item.retry_cnt);
+}
+
 // Home Assistant's thermostat mode, with the mode published as text or as a number
 void ha_climate_mode_template_test() {
     const auto old_format = EMSESP::system_.enum_format();
@@ -618,6 +629,7 @@ void run_web_services_tests() {
     RUN_TEST(no_value_condition_test);
     RUN_TEST(url_command_test);
     RUN_TEST(schedule_save_keeps_state_test);
+    RUN_TEST(schedule_toggle_resets_state_test);
     RUN_TEST(ha_climate_mode_template_test);
     RUN_TEST(settings_keep_email_pass_test);
     RUN_TEST(settings_rejected_gpio_test);
