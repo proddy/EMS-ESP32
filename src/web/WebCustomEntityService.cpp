@@ -106,7 +106,7 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
             if (entityItem.ram == 0 && entityItem.value_type == DeviceValueType::STRING) {
                 // the length in bytes, the Web UI's limit isn't checked by the API or a restored backup
                 entityItem.factor = std::min(std::max(std::round(entityItem.factor), 1.0), 255.0);
-                entityItem.raw    = new uint8_t[(size_t)entityItem.factor + 1];
+                entityItem.raw    = new uint8_t[(size_t)entityItem.factor + 1](); // zeroed, the value can arrive in parts
                 entityItem.data   = "";
                 entityItem.uom    = 0;
             } else if (entityItem.value_type == DeviceValueType::BOOL) {
@@ -167,6 +167,35 @@ bool WebCustomEntityService::writes_to_bus(const char * name) {
         }
     });
     return to_bus;
+}
+
+// false until a number or bool has been received
+static bool has_number(const CustomEntityItem & entity) {
+    switch (entity.value_type) {
+    case DeviceValueType::BOOL:
+        return (uint8_t)entity.value != EMS_VALUE_BOOL_NOTSET;
+    case DeviceValueType::INT8:
+        return (int8_t)entity.value != EMS_VALUE_INT8_NOTSET;
+    case DeviceValueType::UINT8:
+        return (uint8_t)entity.value != EMS_VALUE_UINT8_NOTSET;
+    case DeviceValueType::INT16:
+        return (int16_t)entity.value != EMS_VALUE_INT16_NOTSET;
+    case DeviceValueType::UINT16:
+        return (uint16_t)entity.value != EMS_VALUE_UINT16_NOTSET;
+    case DeviceValueType::UINT24:
+    case DeviceValueType::TIME:
+    case DeviceValueType::UINT32:
+        return entity.value != EMS_VALUE_UINT24_NOTSET;
+    default:
+        return false;
+    }
+}
+
+// RAM and NVS entities are stored as text, true if that text is one number
+static bool is_numeric_text(const CustomEntityItem & entity) {
+    char * end = nullptr;
+    strtod(entity.data.c_str(), &end);
+    return entity.ram > 0 && end != entity.data.c_str() && *end == '\0';
 }
 
 // unscaled range of a numeric bus entity, limited to what command_setvalue can write (max 3 bytes)
@@ -488,8 +517,8 @@ std::string WebCustomEntityService::get_metrics_prometheus() {
     result.reserve(customEntityItems_->size() * 140);
     char val[32];
     for (CustomEntityItem & entity : *customEntityItems_) {
-        if (entity.hide || entity.name[0] == '\0') {
-            continue;
+        if (entity.hide || entity.name[0] == '\0' || !(has_number(entity) || is_numeric_text(entity))) {
+            continue; // Prometheus only accepts numbers
         }
 
         result += (std::string) "# HELP emsesp_" + entity.name + " " + entity.name;
@@ -522,10 +551,7 @@ std::string WebCustomEntityService::get_metrics_prometheus() {
             result += (std::string)Helpers::render_value(val, entity.factor * entity.value, 2);
             break;
         default:
-            if (entity.data.length() > 0) {
-                result += entity.data;
-            }
-
+            result += entity.data;
             break;
         }
 
@@ -756,8 +782,10 @@ void WebCustomEntityService::generate_value_web(JsonObject output) {
         switch (entity.value_type) {
         case DeviceValueType::BOOL: {
             char s[12];
-            obj["v"] = Helpers::render_boolean(s, (uint8_t)entity.value, true);
-            include  = true;
+            if (has_number(entity)) {
+                obj["v"] = Helpers::render_boolean(s, (uint8_t)entity.value, true);
+                include  = true;
+            }
 
             JsonArray l = obj["l"].to<JsonArray>();
             l.add(Helpers::render_boolean(s, false, true));
@@ -832,8 +860,7 @@ void WebCustomEntityService::fetch() {
             uint8_t       fetchblock = entity.type_id > 0x0FF ? 25 : 27;
             uint8_t       start      = entity.offset % fetchblock;
             const uint8_t length     = value_length(entity);
-            uint8_t       stop       = (entity.offset + length) % fetchblock;
-            bool          is_fetched = start < fetchblock && stop < fetchblock; // make sure the complete value is a a fetched block
+            bool          is_fetched = start + length <= fetchblock; // the complete value is in one fetched block
             for (const auto & emsdevice : EMSESP::emsdevices) {
                 if (emsdevice->is_device_id(entity.device_id) && emsdevice->is_fetch(entity.type_id, entity.offset + length)
                     && (is_fetched || entity.value_type == DeviceValueType::STRING)) {

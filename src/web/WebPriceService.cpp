@@ -81,7 +81,7 @@ tL4ndQavEi51mI38AjEAi/V3bNTIZargCyzuFJ0nN6T5U6VR5CmD1/iQMVtCnwr1
 /q4AaOeMSQ+2b1tbFfLn
 -----END CERTIFICATE-----)";
 #endif
-static constexpr uint32_t PRICE_FETCH_INTERVAL = 3600000; // 1 h
+static constexpr uint32_t PRICE_RETRY_INTERVAL = 900000; // 15 min, after a failed fetch
 static constexpr uint32_t PRICE_BOOT_DELAY_MS  = 60000;
 static constexpr uint32_t PRICE_QUEUE_RETRY_MS = 10000;
 
@@ -851,7 +851,7 @@ void WebPriceService::start_fetch_(uint32_t now) {
 
 void WebPriceService::finish_fetch_(bool ok, const PriceDay & day, uint32_t now) {
     fetching_           = false;
-    next_auto_fetch_ms_ = now + (ok ? PRICE_FETCH_INTERVAL : PRICE_FETCH_INTERVAL / 4);
+    next_auto_fetch_ms_ = ok ? 0 : now + PRICE_RETRY_INTERVAL; // the prices of a day don't change, loop() sees the next day
     if (!ok) {
         last_status_ = PriceStatus::Error;
         return;
@@ -1018,10 +1018,8 @@ void WebPriceService::loop() {
         seen_enabled_ = settings_->enabled;
         strlcpy(seen_region_, settings_->region, sizeof(seen_region_));
         if (status() == PriceStatus::Ok) {
-            last_eval_hour_ = -1;                                 // evaluate the scenarios now
-            if ((int32_t)(now - next_auto_fetch_ms_) >= 0) {      // survives the uptime wrap
-                next_auto_fetch_ms_ = now + PRICE_FETCH_INTERVAL; // became due while turned off
-            }
+            last_eval_hour_     = -1; // evaluate the scenarios now
+            next_auto_fetch_ms_ = 0;
         } else {
             fetch_pending_ = settings_->enabled;
         }
@@ -1043,7 +1041,7 @@ void WebPriceService::loop() {
         finish_fetch_(ok, day, now);
     }
 
-    // a new day: get its prices now rather than when the hourly fetch is next due
+    // a new day: get its prices now as nothing else fetches after a successful download
     struct tm tm_now;
     char      today[12];
     today_local_(today, sizeof(today), &tm_now);

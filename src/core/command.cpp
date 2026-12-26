@@ -185,9 +185,9 @@ uint8_t Command::process(const char * path, const bool is_admin, const JsonObjec
             }
 
             char data_s[COMMAND_MAX_LENGTH];
-            strlcpy(data_s, Helpers::toLower(data_p).c_str(), 30);
+            strlcpy(data_s, Helpers::toLower(data_p).c_str(), sizeof(data_s) - 6); // room for "/value"
             if (strstr(data_s, "/value") == nullptr) {
-                strlcat(data_s, "/value", sizeof(data_s) - 6);
+                strlcat(data_s, "/value", sizeof(data_s));
             }
 
             if (Command::call(device_type1, data_s, "", is_admin, id_d, output, is_user) != CommandRet::OK) {

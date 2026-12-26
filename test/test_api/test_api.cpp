@@ -1337,6 +1337,90 @@ void connect_schedule_offset_test() {
     TEST_ASSERT_TRUE(true);
 }
 
+// a sensor or custom entity without a value is left out, it used to crash or show a made-up number
+void unset_values_test() {
+    auto &     sensor         = const_cast<TemperatureSensor::Sensor &>(EMSESP::temperaturesensor_.sensors().front());
+    const auto temp           = sensor.temperature_c;
+    sensor.temperature_c      = EMS_VALUE_INT16_NOTSET;
+    const std::string sensors = call_url("/api/temperaturesensor/metrics");
+    sensor.temperature_c      = temp;
+    TEST_ASSERT_TRUE(sensors.find("emsesp_test_tempsensor1") == std::string::npos);
+    TEST_ASSERT_TRUE(sensors.find("emsesp_test_tempsensor2 45.6") != std::string::npos);
+
+    const auto add = [](const char * name, int8_t value_type, uint32_t value, const char * data = "", uint8_t ram = 0) {
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & webCustomEntity) {
+            auto item       = CustomEntityItem();
+            item.type_id    = 0xF8;
+            item.factor     = 1;
+            item.value_type = value_type;
+            item.value      = value;
+            item.data       = data;
+            item.ram        = ram;
+            strcpy(item.name, name);
+            webCustomEntity.customEntityItems.push_back(item);
+            return StateUpdateResult::CHANGED;
+        });
+    };
+    add("no_bool", DeviceValueType::BOOL, EMS_VALUE_DEFAULT_BOOL);
+    add("no_int16", DeviceValueType::INT16, EMS_VALUE_DEFAULT_INT16);
+    add("no_text", DeviceValueType::STRING, 0, "0A 12");
+    add("no_ram", DeviceValueType::STRING, 0, "hello", 1);
+    add("is_bool", DeviceValueType::BOOL, 0);
+    add("is_ram", DeviceValueType::STRING, 0, "21.5", 1);
+
+    const auto   metrics = EMSESP::webCustomEntityService.get_metrics_prometheus();
+    JsonDocument doc;
+    EMSESP::webCustomEntityService.generate_value_web(doc.to<JsonObject>());
+    std::string web;
+    serializeJson(doc, web);
+    EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+        webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0xF8; });
+        return StateUpdateResult::CHANGED;
+    });
+
+    TEST_ASSERT_TRUE(metrics.find("emsesp_no_") == std::string::npos);
+    TEST_ASSERT_TRUE(metrics.find("emsesp_is_bool 0\n") != std::string::npos);
+    TEST_ASSERT_TRUE(metrics.find("emsesp_is_ram 21.5\n") != std::string::npos);
+    TEST_ASSERT_TRUE(web.find("no_bool") == std::string::npos);
+    TEST_ASSERT_TRUE(web.find("is_bool") != std::string::npos);
+}
+
+// a value split over two fetched blocks (25 bytes on EMS+) needs its own read
+void custom_entity_fetch_test() {
+    for (const auto & emsdevice : EMSESP::emsdevices) {
+        if (emsdevice->is_device_id(0x08)) {
+            emsdevice->register_telegram_type(0x7F0, "test", true, [](EMSdevice *, const std::shared_ptr<const Telegram> &) {}, 53);
+        }
+    }
+
+    const auto reads_at = [](uint8_t offset) {
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & webCustomEntity) {
+            auto item       = CustomEntityItem();
+            item.device_id  = 0x08;
+            item.type_id    = 0x7F0;
+            item.offset     = offset;
+            item.factor     = 1;
+            item.value_type = DeviceValueType::UINT16;
+            strcpy(item.name, "test_split");
+            webCustomEntity.customEntityItems.push_back(item);
+            return StateUpdateResult::CHANGED;
+        });
+        EMSESP::webCustomEntityService.fetch();
+        EMSESP::webCustomEntityService.updateWithoutPropagation([](WebCustomEntity & webCustomEntity) {
+            webCustomEntity.customEntityItems.remove_if([](const CustomEntityItem & e) { return e.type_id == 0x7F0; });
+            return StateUpdateResult::CHANGED;
+        });
+        int n = 0;
+        for (const auto & item : EMSESP::txservice_.queue()) {
+            n += item.telegram_->type_id == 0x7F0 && item.telegram_->offset == offset;
+        }
+        return n;
+    };
+    TEST_ASSERT_EQUAL(0, reads_at(23)); // the last two bytes of the first block
+    TEST_ASSERT_EQUAL(1, reads_at(24));
+    TEST_ASSERT_EQUAL(0, reads_at(25));
+}
+
 // a console "call" without a value passes nullptr, a setter must refuse it rather than crash
 void null_value_test() {
     TEST_ASSERT_FALSE(EMSESP::webCustomEntityService.command_setvalue(nullptr, 0, "test_custom"));
@@ -1597,6 +1681,8 @@ int main() {
     RUN_TEST(custom_entity_write_test);
     RUN_TEST(holiday_parse_test);
     RUN_TEST(null_value_test);
+    RUN_TEST(unset_values_test);
+    RUN_TEST(custom_entity_fetch_test);
     RUN_TEST(tz_rule_test);
     RUN_TEST(ems_datetime_test);
     RUN_TEST(connect_schedule_offset_test);

@@ -451,6 +451,10 @@ std::string TemperatureSensor::get_metrics_prometheus() {
     result.reserve(sensors_.size() * 120);
     char val[10];
     for (auto & sensor : sensors_) {
+        if (!Helpers::hasValue(sensor.temperature_c)) {
+            continue; // missing sensor, render_value() returns a nullptr
+        }
+
         result += (std::string) "# HELP emsesp_" + sensor.name() + " " + sensor.name() + ", "
                   + EMSdevice::uom_to_string(EMSESP::system_.fahrenheit() ? DeviceValueUOM::FAHRENHEIT : DeviceValueUOM::DEGREES) + ", readable, visible\n";
         result += (std::string) "# TYPE emsesp_" + sensor.name() + " gauge\n";

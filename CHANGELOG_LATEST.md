@@ -332,7 +332,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Holiday and vacation dates must be `dd.mm.yyyy-dd.mm.yyyy`: a typo such as a letter in the year was accepted and wrote a wrong date to the thermostat
 - Dates for the boiler maintenance and for the thermostat and controller clock must be all digits with a year from 2000: a typo such as `01.05.1999` or a letter in the year was accepted and stored a date decades away
 - With its own thermostat time zone, setting or checking the thermostat clock briefly switched the time zone of the whole gateway, so a schedule or the energy history running at that moment could use the wrong hour. The thermostat's time is now worked out without changing the gateway's zone
-- Spot Price checks the certificate of api.energy-charts.info, so another server on the network path can no longer feed it prices. Webhooks and URLs in custom values still don't check certificates, as they may point to a server with a self-signed one
+- Spot Price checks the certificate of api.energy-charts.info, so another server on the network path can no longer feed it prices. Other webhooks and URLs in custom values still don't check certificates, as they may point to a server with a self-signed one
 - A saved Command now runs within the limits of whoever starts it: over MQTT set to "values only" it can't run system commands, a factory reset never comes from MQTT, and a Web UI session still has to enter its password again first
 - Shower alert: if turning the hot water back on after a cold shot fails, e.g. while the boiler is off the bus, it is tried again every 10 seconds instead of leaving the hot water off
 - Starts & Run Time card: the month stayed empty when the starts and run time counters were added by an update in the middle of it. It now counts from the day they were added, and the energy history API gives that date as `c` (`starts_from` in the CSV download)
@@ -347,6 +347,14 @@ A full list of breaking changes can be found in this [discussion](https://github
 - telnet: a client that stopped reading (a laptop gone to sleep) could block EMS-ESP for 10 seconds, it is now disconnected after 1 second; `Login incorrect` was never shown; a lost connection frees its session after 30 seconds instead of 10 minutes; a client sending only telnet commands could hold up EMS-ESP without logging in
 - syslog: the UTC offset in the timestamps was wrong by 24 hours in time zones around UTC+12 to UTC+14, such as New Zealand; nothing was sent to an IPv6 server; a server name that could not be looked up blocked the main loop again and again, it is now tried every 30 seconds; a server that gets another address is found again within an hour; messages are sent up to 10 times faster so fewer are dropped at DEBUG; timestamps have microseconds; turning syslog off always stops collecting messages and drops the queue
 - console: letters such as `ü` were dropped, so `set wifi ssid`, a WiFi password or a telnet login used a wrong name or password; log lines could show before the telnet login; the cursor jumped to the end of the line when a log line came in; the Esc key alone changed the next key
+- `/api/temperaturesensor/metrics` crashed EMS-ESP when a temperature sensor had no value, for example when unplugged
+- Custom entities without a value yet no longer show as "on" on the Devices page or as a made-up number in the Prometheus metrics; text values are left out of the metrics
+- Custom entities whose value is split over two telegram blocks are now read separately, they could stay empty
+- A filesystem upload that was cut off left the filesystem unmounted, so settings were not saved until a restart
+- security: Telegram and Pushover messages check the server's certificate, so another server on the network path can't get the tokens. This needs the clock to be set
+- Changing the admin password in the console during a Web UI or API request could crash EMS-ESP
+- A command value that refers to an entity with a long name, like `boiler/auxelecheatnrgconsheating/value`, was cut off
+- Spot Price downloads the prices once a day instead of every hour
 
 ## Changed
 

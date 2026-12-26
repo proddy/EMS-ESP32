@@ -361,6 +361,10 @@ void UploadFileService::handleDisconnect() {
         emsesp::EMSESP::logger().info("Upload aborted, the client disconnected");
         emsesp::EMSESP::system_.uart_init(); // re-enable UART
         _ota.abort();
+        if (_is_filesystem) {
+            LittleFS.begin(); // unmounted for the upload, settings can't be saved without it
+            emsesp::EMSESP::logger().warning("The filesystem may be incomplete, upload the image again before restarting");
+        }
         emsesp::EMSESP::system_.systemStatus(emsesp::SYSTEM_STATUS::SYSTEM_STATUS_NORMAL);
     }
 
