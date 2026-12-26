@@ -89,15 +89,6 @@ Commands::AvailableCommands::const_iterator & Commands::AvailableCommands::const
     return *this;
 }
 
-Commands::AvailableCommands::const_iterator & Commands::AvailableCommands::const_iterator::operator--() {
-    do {
-        --command_;
-    } while (command_ != begin_ && !shell_.has_flags(command_->second.flags_, command_->second.not_flags_));
-
-    update();
-    return *this;
-}
-
 } // namespace console
 
 } // namespace uuid

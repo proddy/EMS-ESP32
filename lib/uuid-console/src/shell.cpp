@@ -30,17 +30,6 @@
 #include <uuid/common.h>
 #include <uuid/log.h>
 
-#ifndef __cpp_lib_make_unique
-namespace std {
-
-template <typename _Tp, typename... _Args>
-inline unique_ptr<_Tp> make_unique(_Args &&... __args) {
-    return unique_ptr<_Tp>(new _Tp(std::forward<_Args>(__args)...));
-}
-
-} // namespace std
-#endif
-
 namespace uuid {
 
 namespace console {
@@ -80,28 +69,13 @@ void Shell::start() {
 };
 
 void Shell::stop() {
-    if (mode_ == Mode::BLOCKING) {
-        auto * blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-
-        blocking_data->stop_ = true;
-    } else {
-        if (running()) {
-            stopped_ = true;
-            stopped();
-        }
+    if (running()) {
+        stopped_ = true;
+        stopped();
     }
 }
 
 void Shell::stopped() {
-}
-
-bool Shell::exit_context() {
-    if (context_.size() > 1) {
-        context_.pop_back();
-        return true;
-    } else {
-        return false;
-    }
 }
 
 Commands::AvailableCommands Shell::available_commands() const {
@@ -112,7 +86,6 @@ void Shell::loop_one() {
     if (!running()) {
         return;
     }
-
 
     switch (mode_) {
     case Mode::NORMAL:
@@ -129,18 +102,18 @@ void Shell::loop_one() {
         output_logs();
         loop_delay();
         break;
-
-    case Mode::BLOCKING:
-        loop_blocking();
-        break;
     }
+}
+
+void Shell::redraw_line() {
+    erase_current_line();
+    prompt_displayed_ = false;
+    display_prompt();
 }
 
 void Shell::set_command_str(const char * str) {
     line_buffer_ = (str);
-    erase_current_line();
-    prompt_displayed_ = false;
-    display_prompt();
+    redraw_line();
     process_command();
 }
 
@@ -192,12 +165,18 @@ void Shell::loop_normal() {
     case '\x0A':
         // Line feed (^J)
         if (previous_ != '\x0D') {
+#ifndef EMSESP_STANDALONE
+            redraw_line(); // pasted text isn't shown yet
+#endif
             process_command();
         }
         break;
 
     case '\x0D':
         // Carriage return (^M)
+#ifndef EMSESP_STANDALONE
+        redraw_line(); // pasted text isn't shown yet
+#endif
         process_command();
         break;
 
@@ -224,9 +203,8 @@ void Shell::loop_normal() {
     default:
         if (esc_) {
             if (c == 'A') { // cursor up
-                line_buffer_ = line_old_[line_no_];
-                if (line_no_ < MAX_LINES - 1) {
-                    line_no_++;
+                if (line_no_ < MAX_LINES) {
+                    line_buffer_ = line_old_[line_no_++];
                 }
                 cursor_ = 0;
             } else if (c == 'B') { // cursor down
@@ -251,11 +229,11 @@ void Shell::loop_normal() {
                 cursor_ = line_buffer_.length();
             } else if (c == 'F') { // End
                 cursor_ = 0;
-            } else if (c >= 'P' && c <= 'Z') { // F1 - F11, Linux, VT100
+            } else if (c >= 'P' && c <= 'Y') { // F1 - F9, Linux, VT100. 'Z' is Shift+Tab
                 // set esc-number like ESCn~
                 esc_ = 11 + c - 'P';
             }
-            if (c == '~' || (c >= 'P' && c <= 'Z')) { // function keys with number ESCn~
+            if (c == '~' || (c >= 'P' && c <= 'Y')) { // function keys with number ESCn~
                 if ((esc_ == 3) && cursor_) {         // del
                     cursor_--;
                     line_buffer_.erase(line_buffer_.length() - cursor_ - 1, 1);
@@ -293,7 +271,7 @@ void Shell::loop_normal() {
                 esc_ = 0;
             } else if (c >= '0' && (c <= '9')) { // numbers
                 esc_ = (esc_ & 0x7F) * 10 + c - '0';
-            } else if ((c != '[') && (c != 'O')) { // all other chars except start of sequence
+            } else if ((c != '[') && (c != 'O') && (c != ';')) { // all other chars except start of sequence and modifiers, e.g. Ctrl+Left
                 esc_ = 0;
             }
             // process normal ascii text
@@ -307,12 +285,12 @@ void Shell::loop_normal() {
     }
 
 #ifndef EMSESP_STANDALONE
-    // added for EMS-ESP. Display the complete line
-    erase_current_line();
-    prompt_displayed_ = false;
-    display_prompt();
-    if (cursor_) {
-        printf("\033[%dD", cursor_);
+    // added for EMS-ESP. Display the complete line, once all pending input (e.g. a paste) is read
+    if (!stream_.available()) {
+        redraw_line();
+        if (cursor_) {
+            printf("\033[%dD", cursor_);
+        }
     }
 #endif
 
@@ -444,36 +422,6 @@ void Shell::loop_delay() {
     }
 }
 
-Shell::BlockingData::BlockingData(blocking_function && blocking_function)
-    : blocking_function_(std::move(blocking_function)) {
-}
-
-void Shell::loop_blocking() {
-    auto * blocking_data = reinterpret_cast<Shell::BlockingData *>(mode_data_.get());
-
-    /* It is not possible to change mode while executing this function,
-	 * because that would require copying either the std::shared_ptr or
-	 * the std::function on every loop execution (to ensure that the
-	 * function captures aren't destroyed while executing).
-	 */
-    if (blocking_data->blocking_function_(*this, blocking_data->stop_)) {
-        bool stop_pending = blocking_data->stop_;
-
-        mode_ = Mode::NORMAL;
-        mode_data_.reset();
-
-        if (stop_pending) {
-            stop();
-        }
-
-        if (running()) {
-            display_prompt();
-        }
-
-        idle_time_ = uuid::get_uptime_ms();
-    }
-}
-
 void Shell::enter_password(const char * prompt, password_function function) {
     if (mode_ == Mode::NORMAL) {
         mode_      = Mode::PASSWORD;
@@ -488,21 +436,10 @@ void Shell::enter_text(const char * prompt, password_function function) {
     }
 }
 
-void Shell::delay_for(unsigned long ms, delay_function function) {
-    delay_until(uuid::get_uptime_ms() + ms, std::move(function));
-}
-
 void Shell::delay_until(uint64_t ms, delay_function function) {
     if (mode_ == Mode::NORMAL) {
         mode_      = Mode::DELAY;
         mode_data_ = std::make_unique<Shell::DelayData>(ms, std::move(function));
-    }
-}
-
-void Shell::block_with(blocking_function function) {
-    if (mode_ == Mode::NORMAL) {
-        mode_      = Mode::BLOCKING;
-        mode_data_ = std::make_unique<Shell::BlockingData>(std::move(function));
     }
 }
 
@@ -524,7 +461,7 @@ void Shell::delete_buffer_word(bool display) {
             if (line_buffer_.find(' ') == 0) {
                 line_buffer_.erase(0, 1);
             }
-            cursor_ = line_buffer_.length() - pos;
+            cursor_ = line_buffer_.length() - std::min(pos, line_buffer_.length());
         } else {
             line_buffer_.resize(pos);
             cursor_ = 0;
@@ -558,20 +495,17 @@ void Shell::process_command() {
     }
 
     line_no_     = 0;
+    cursor_      = 0;
     line_old_[0] = line_buffer_;
-    while (!line_buffer_.empty()) {
-        size_t      pos = line_buffer_.find(';');
-        std::string line1;
-        if (pos < line_buffer_.length()) {
-            line1 = line_buffer_.substr(0, pos);
-            line_buffer_.erase(0, pos + 1);
-        } else {
-            line1 = line_buffer_;
-            line_buffer_.clear();
-            cursor_ = 0;
-        }
 
-        CommandLine command_line{line1};
+    const std::string line = line_buffer_;
+    line_buffer_.clear();
+
+    // drop the rest of the line after an exit, or when a command asks for more input
+    for (size_t start = 0; start < line.length() && running() && !waiting();) {
+        const size_t end = CommandLine::find_separator(line, start);
+        CommandLine  command_line{line.substr(start, end - start)};
+        start = end + 1;
 
 #ifndef EMSESP_STANDALONE
         println();

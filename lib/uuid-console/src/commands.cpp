@@ -28,48 +28,9 @@
 #include <utility>
 #include <vector>
 
-#ifndef __cpp_lib_make_unique
-namespace std {
-
-template <typename _Tp, typename... _Args>
-inline unique_ptr<_Tp> make_unique(_Args &&... __args) {
-    return unique_ptr<_Tp>(new _Tp(std::forward<_Args>(__args)...));
-}
-
-} // namespace std
-#endif
-
 namespace uuid {
 
 namespace console {
-
-void Commands::add_command(const string_vector & name, command_function function) {
-    add_command(0, 0, 0, name, string_vector{}, function, nullptr);
-}
-
-void Commands::add_command(const string_vector & name, const string_vector & arguments, command_function function) {
-    add_command(0, 0, 0, name, arguments, function, nullptr);
-}
-
-void Commands::add_command(const string_vector & name, const string_vector & arguments, command_function function, argument_completion_function arg_function) {
-    add_command(0, 0, 0, name, arguments, function, arg_function);
-}
-
-void Commands::add_command(unsigned int context, const string_vector & name, command_function function) {
-    add_command(context, 0, 0, name, string_vector{}, function, nullptr);
-}
-
-void Commands::add_command(unsigned int context, const string_vector & name, const string_vector & arguments, command_function function) {
-    add_command(context, 0, 0, name, arguments, function, nullptr);
-}
-
-void Commands::add_command(unsigned int                 context,
-                           const string_vector &        name,
-                           const string_vector &        arguments,
-                           command_function             function,
-                           argument_completion_function arg_function) {
-    add_command(context, 0, 0, name, arguments, function, arg_function);
-}
 
 void Commands::add_command(unsigned int context, unsigned int flags, const string_vector & name, command_function function) {
     add_command(context, flags, 0, name, string_vector{}, function, nullptr);
@@ -86,19 +47,6 @@ void Commands::add_command(unsigned int                 context,
                            command_function             function,
                            argument_completion_function arg_function) {
     add_command(context, flags, 0, name, arguments, function, arg_function);
-}
-
-void Commands::add_command(unsigned int context, unsigned int flags, unsigned int not_flags, const string_vector & name, command_function function) {
-    add_command(context, flags, not_flags, name, string_vector{}, function, nullptr);
-}
-
-void Commands::add_command(unsigned int          context,
-                           unsigned int          flags,
-                           unsigned int          not_flags,
-                           const string_vector & name,
-                           const string_vector & arguments,
-                           command_function      function) {
-    add_command(context, flags, not_flags, name, arguments, function, nullptr);
 }
 
 void Commands::add_command(unsigned int                 context,

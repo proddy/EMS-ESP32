@@ -825,10 +825,7 @@ void EMSESPWebShell::stopped() {
 void EMSESPWebShell::run(const std::string & line) {
     size_t start = 0;
     while (start <= line.length() && running()) {
-        size_t end = line.find(';', start);
-        if (end == std::string::npos) {
-            end = line.length();
-        }
+        const size_t end = uuid::console::CommandLine::find_separator(line, start);
 
         uuid::console::CommandLine command_line{line.substr(start, end - start)};
         if (!command_line->empty()) {

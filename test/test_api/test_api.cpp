@@ -462,11 +462,97 @@ void console_test3() {
     TEST_ASSERT_EQUAL_STRING(expected_response, run_console_command("call thermostat mode bad"));
 }
 
+// feeds keys to a shell, one at a time as from telnet or serial
+class KeyStream : public Stream {
+  public:
+    explicit KeyStream(const std::string & keys)
+        : keys_(keys) {
+    }
+    int available() override {
+        return keys_.length() - pos_;
+    }
+    int read() override {
+        return pos_ < keys_.length() ? (unsigned char)keys_[pos_++] : -1;
+    }
+    int peek() override {
+        return pos_ < keys_.length() ? (unsigned char)keys_[pos_] : -1;
+    }
+    size_t write(uint8_t) override {
+        return 1;
+    }
+    size_t write(const uint8_t *, size_t size) override {
+        return size;
+    }
+    void flush() override {
+    }
+
+  private:
+    std::string keys_;
+    size_t      pos_ = 0;
+};
+
+// returns the arguments of every "run" command the keys executed, each ending with a |
+std::string run_keys(const std::string & keys) {
+    using namespace uuid::console;
+    std::string result;
+    auto        commands = std::make_shared<Commands>();
+    commands->add_command(0, 0, {"run"}, {"[text]"}, [&](Shell &, const std::vector<std::string> & arguments) {
+        result += (arguments.empty() ? "" : arguments[0]) + "|";
+    });
+    commands->add_command(0, 0, {"stop"}, [](Shell & shell, const std::vector<std::string> &) { shell.stop(); });
+    commands->add_command(0, 0, {"ask"}, [&](Shell & shell, const std::vector<std::string> &) {
+        shell.enter_password("?", [&](Shell &, bool, const std::string & password) { result += "password " + password + "|"; });
+    });
+    commands->add_command(0, 0, string_vector{"call", "system", "settings"}, [&](Shell &, const std::vector<std::string> &) { result += "F10|"; });
+
+    KeyStream key_stream(keys);
+    auto      key_shell = std::make_shared<Shell>(key_stream, commands);
+    key_shell->start();
+    while (key_stream.available() && key_shell->running()) {
+        key_shell->loop_one();
+    }
+    key_shell->stop();
+    Shell::loop_all(); // unregisters it
+    return result;
+}
+
+void console_keys_test() {
+    // the cursor must stay inside the line, these crashed
+    TEST_ASSERT_EQUAL_STRING("1|2|", run_keys("run 1;\033[D\rrun 2\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("|", run_keys(" run b\x17\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("|", run_keys(" a b\x17\x15run\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("", run_keys(" a b\x17x\r").c_str());
+
+    // a full telegram fits, 31 bytes
+    std::string telegram = "0B";
+    for (uint8_t i = 1; i < 31; i++) {
+        telegram += " 0B";
+    }
+    TEST_ASSERT_EQUAL_STRING((telegram + "|").c_str(), run_keys("run               \"" + telegram + "\"\r").c_str());
+
+    // more commands on a line, a ; in quotes is text
+    TEST_ASSERT_EQUAL_STRING("a;b|c|", run_keys("run \"a;b\"; run c\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("it's;|c|", run_keys("run \"it's;\";run c\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("a\"|c|", run_keys("run a\\\";run c\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("a|", run_keys("run a;stop;run b\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("password pw|c|", run_keys("ask;run b\rpw\rrun c\r").c_str());
+
+    // Shift+Tab isn't F10, Ctrl+Left moves the cursor
+    TEST_ASSERT_EQUAL_STRING("", run_keys("\033[Z").c_str());
+    TEST_ASSERT_EQUAL_STRING("F10|", run_keys("\033[21~").c_str());
+    TEST_ASSERT_EQUAL_STRING("ba|", run_keys("run a\033[1;5Db\r").c_str());
+
+    // history: up to the oldest, then one down
+    TEST_ASSERT_EQUAL_STRING("1|2|3|4|5|1|", run_keys("run 1\rrun 2\rrun 3\rrun 4\rrun 5\r\033[A\033[A\033[A\033[A\033[A\033[A\r").c_str());
+    TEST_ASSERT_EQUAL_STRING("1|2|3|4|5|2|", run_keys("run 1\rrun 2\rrun 3\rrun 4\rrun 5\r\033[A\033[A\033[A\033[A\033[A\033[B\r").c_str());
+}
+
 // simulate console commands
 void run_console_tests() {
     RUN_TEST(console_test1);
     RUN_TEST(console_test2);
     RUN_TEST(console_test3);
+    RUN_TEST(console_keys_test);
 }
 
 // auto-generate the tests

@@ -342,6 +342,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - schedules and NVS custom entities with a name longer than 13 characters lost the state set over the API or MQTT after a restart
 - Modbus: the reply to writing a single register (function 6) has the written value, as the Modbus specification says
 - saving the Alerts page no longer sends the notifications of alerts that are already triggered again
+- console: a `;` at the end of a line, or Ctrl+W on a line starting with a space, could crash EMS-ESP; a `;` inside quotes split the command; `call system send` with more than about 20 bytes was cut off and still sent; Shift+Tab ran F10, Ctrl+Left typed `5D` and the history skipped an entry; commands after `exit` or a password prompt on the same line no longer run
 
 ## Changed
 

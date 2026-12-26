@@ -205,11 +205,11 @@ class Commands {
 		 */
         class const_iterator {
           public:
-            using iterator_category = std::bidirectional_iterator_tag; /*!< Category of this iterator (bidirectional).  @since 0.9.0 */
-            using difference_type   = std::size_t;                     /*!< Type used by std::distance(). @since 0.9.0 */
-            using value_type        = AvailableCommand;                /*!< Type of this iterator's values. @since 0.9.0 */
-            using pointer           = const value_type *;              /*!< Pointer type of this iterator. @since 0.9.0 */
-            using reference         = const value_type &;              /*!< Reference type of this iterator. @since 0.9.0 */
+            using iterator_category = std::input_iterator_tag; /*!< Category of this iterator.  @since 0.9.0 */
+            using difference_type   = std::size_t;             /*!< Type used by std::distance(). @since 0.9.0 */
+            using value_type        = AvailableCommand;        /*!< Type of this iterator's values. @since 0.9.0 */
+            using pointer           = const value_type *;      /*!< Pointer type of this iterator. @since 0.9.0 */
+            using reference         = const value_type &;      /*!< Reference type of this iterator. @since 0.9.0 */
 
             /**
 			 * Create an iterator describing an available command in a
@@ -267,27 +267,6 @@ class Commands {
             inline const_iterator operator++(int) {
                 auto tmp = *this;
                 ++(*this);
-                return tmp;
-            }
-
-            /**
-			 * Pre-decrement the current iterator to the previous
-			 * available command.
-			 *
-			 * @returns The iterator to the previous available command.
-			 * @since 0.9.0
-			 */
-            const_iterator & operator--();
-            /**
-			 * Post-decrement the current iterator to the previous
-			 * available command.
-			 *
-			 * @returns The current iterator.
-			 * @since 0.9.0
-			 */
-            inline const_iterator operator--(int) {
-                auto tmp = *this;
-                --(*this);
                 return tmp;
             }
 
@@ -394,111 +373,6 @@ class Commands {
 	 * Add a command with no arguments to the list of commands in this
 	 * container.
 	 *
-	 * The shell context for the command will default to 0 and not
-	 * require any flags for it to be available.
-	 *
-	 * @param[in] name Name of the command as a std::vector of strings.
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @since 0.2.0
-	 */
-    void add_command(const string_vector & name, command_function function);
-    /**
-	 * Add a command with arguments to the list of commands in this
-	 * container.
-	 *
-	 * The shell context for the command will default to 0 and not
-	 * require any flags for it to be available.
-	 *
-	 * @param[in] name Name of the command as a std::vector of strings.
-	 * @param[in] arguments Help text for arguments that the command
-	 *                      accepts as a std::vector of strings
-	 *                      (use "<" to indicate a required argument).
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @since 0.2.0
-	 */
-    void add_command(const string_vector & name, const string_vector & arguments, command_function function);
-    /**
-	 * Add a command with arguments and automatic argument completion
-	 * to the list of commands in this container.
-	 *
-	 * The shell context for the command will default to 0 and not
-	 * require any flags for it to be available.
-	 *
-	 * @param[in] name Name of the command as a std::vector of strings.
-	 * @param[in] arguments Help text for arguments that the command
-	 *                      accepts as a std::vector of strings
-	 *                      (use "<" to indicate a required argument).
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @param[in] arg_function Function to be used to perform argument
-	 *                         completions for this command.
-	 * @since 0.2.0
-	 */
-    void add_command(const string_vector & name, const string_vector & arguments, command_function function, argument_completion_function arg_function);
-
-    /**
-	 * Add a command with no arguments to the list of commands in this
-	 * container.
-	 *
-	 * The command will not require any flags for it to be available.
-	 *
-	 * @param[in] context Shell context in which this command is
-	 *                    available.
-	 * @param[in] name Name of the command as a std::vector of 
-	 *                 strings.
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @since 0.8.0
-	 */
-    void add_command(unsigned int context, const string_vector & name, command_function function);
-    /**
-	 * Add a command with arguments to the list of commands in this
-	 * container.
-	 *
-	 * The command will not require any flags for it to be available.
-	 *
-	 * @param[in] context Shell context in which this command is
-	 *                    available.
-	 * @param[in] name Name of the command as a std::vector of 
-	 *                 strings.
-	 * @param[in] arguments Help text for arguments that the command
-	 *                      accepts as a std::vector of  strings
-	 *                      (use "<" to indicate a required argument).
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @since 0.8.0
-	 */
-    void add_command(unsigned int context, const string_vector & name, const string_vector & arguments, command_function function);
-    /**
-	 * Add a command with arguments and automatic argument completion
-	 * to the list of commands in this container.
-	 *
-	 * The command will not require any flags for it to be available.
-	 *
-	 * @param[in] context Shell context in which this command is
-	 *                    available.
-	 * @param[in] name Name of the command as a std::vector of 
-	 *                 strings.
-	 * @param[in] arguments Help text for arguments that the command
-	 *                      accepts as a std::vector of strings
-	 *                      (use "<" to indicate a required argument).
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @param[in] arg_function Function to be used to perform argument
-	 *                         completions for this command.
-	 * @since 0.8.0
-	 */
-    void add_command(unsigned int                 context,
-                     const string_vector &        name,
-                     const string_vector &        arguments,
-                     command_function             function,
-                     argument_completion_function arg_function);
-    /**
-	 * Add a command with no arguments to the list of commands in this
-	 * container.
-	 *
 	 * @param[in] context Shell context in which this command is
 	 *                    available.
 	 * @param[in] flags Shell flags that must be set for this command
@@ -553,48 +427,6 @@ class Commands {
                      const string_vector &        arguments,
                      command_function             function,
                      argument_completion_function arg_function);
-    /**
-	 * Add a command with no arguments to the list of commands in this
-	 * container.
-	 *
-	 * @param[in] context Shell context in which this command is
-	 *                    available.
-	 * @param[in] flags Shell flags that must be set for this command
-	 *                  to be available.
-	 * @param[in] not_flags Shell flags that must not be set for this command
-	 *                      to be available.
-	 * @param[in] name Name of the command as a std::vector of 
-	 *                 strings.
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @since 0.8.0
-	 */
-    void add_command(unsigned int context, unsigned int flags, unsigned int not_flags, const string_vector & name, command_function function);
-    /**
-	 * Add a command with arguments to the list of commands in this
-	 * container.
-	 *
-	 * @param[in] context Shell context in which this command is
-	 *                    available.
-	 * @param[in] flags Shell flags that must be set for this command
-	 *                  to be available.
-	 * @param[in] not_flags Shell flags that must not be set for this command
-	 *                      to be available.
-	 * @param[in] name Name of the command as a std::vector of 
-	 *                 strings.
-	 * @param[in] arguments Help text for arguments that the command
-	 *                      accepts as a std::vector of strings
-	 *                      (use "<" to indicate a required argument).
-	 * @param[in] function Function to be used when the command is
-	 *                     executed.
-	 * @since 0.8.0
-	 */
-    void add_command(unsigned int          context,
-                     unsigned int          flags,
-                     unsigned int          not_flags,
-                     const string_vector & name,
-                     const string_vector & arguments,
-                     command_function      function);
     /**
 	 * Add a command with arguments and automatic argument completion
 	 * to the list of commands in this container.
@@ -783,8 +615,8 @@ class Commands {
  */
 class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Handler, public ::Stream {
   public:
-    static constexpr size_t MAX_COMMAND_LINE_LENGTH = 80; /*!< Maximum length of a command line. @since 0.1.0 */
-    static constexpr size_t MAX_LOG_MESSAGES        = 20; /*!< Maximum number of log messages to buffer before they are output. @since 0.1.0 */
+    static constexpr size_t MAX_COMMAND_LINE_LENGTH = 128; /*!< Maximum length of a command line, fits a full telegram for system send. @since 0.1.0 */
+    static constexpr size_t MAX_LOG_MESSAGES        = 20;  /*!< Maximum number of log messages to buffer before they are output. @since 0.1.0 */
 
     // added for EMS-ESP
     static constexpr uint8_t MAX_LINES = 5; /*!< Maximum lines in buffer */
@@ -808,17 +640,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * @since 0.1.0
 	 */
     using delay_function = std::function<void(Shell & shell)>;
-    /**
-	 * Function to handle a blocking operation.
-	 *
-	 * @param[in] shell Shell instance where execution is blocked.
-	 * @param[in] stop Request to return so that the shell can stop
-	 *                 (true) or continue (false).
-	 * @return True if the blocking operation is finished, otherwise
-	 *         false.
-	 * @since 0.2.0
-	 */
-    using blocking_function = std::function<bool(Shell & shell, bool stop)>;
 
     /**
 	 * Create a new Shell operating on a Stream with the given commands,
@@ -886,9 +707,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     bool running() const;
     /**
 	 * Stop this shell from running.
-	 *
-	 * If the shell is currently executing a blocking function, that
-	 * must complete before the shell will stop.
 	 *
 	 * It is not possible to restart the Shell, which must be destroyed
 	 * after it has been stopped.
@@ -1012,16 +830,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     inline void enter_context(unsigned int context) {
         context_.emplace_back(context);
     }
-    /**
-	 * Pop a context off the stack.
-	 *
-	 * The current context affects which commands are available.
-	 *
-	 * @return True if there was a context to be exited, false if there
-	 *         are no more contexts to exit.
-	 * @since 0.1.0
-	 */
-    virtual bool exit_context();
 
     /**
 	 * Add one or more flags to the current flags.
@@ -1079,26 +887,12 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     inline bool has_any_flags(unsigned int flags) const {
         return (flags_ & flags) != 0;
     }
-    /**
-	 * Remove one or more flags from the current flags.
-	 *
-	 * Flags are not affected by execution context. The current flags
-	 * affect which commands are available (for access control).
-	 *
-	 * @param[in] flags Flag bits to remove.
-	 * @since 0.1.0
-	 */
-    inline void remove_flags(unsigned int flags) {
-        flags_ &= ~flags;
-    }
 
     /**
 	 * Prompt for a password to be entered on this shell.
 	 *
 	 * Password entry is not visible and can be interrupted by the
 	 * user.
-	 *
-	 * The shell must not be currently executing a blocking function.
 	 *
 	 * @param[in] prompt Message to display prompting for password
 	 *                   input.
@@ -1120,21 +914,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     void enter_text(const char * prompt, password_function function);
 
     /**
-	 * Stop executing anything on this shell for a period of time.
-	 *
-	 * There is an assumption that 2^64 milliseconds uptime will always
-	 * be enough time for this delay process.
-	 *
-	 * The shell must not be currently executing a blocking function.
-	 *
-	 * @param[in] ms Time in milliseconds to delay execution for.
-	 * @param[in] function Function to be executed at a future time,
-	 *                     prior to resuming normal execution.
-	 * @since 0.1.0
-	 */
-    void delay_for(unsigned long ms, delay_function function);
-
-    /**
 	 * Stop executing anything on this shell until a future time is
 	 * reached.
 	 *
@@ -1142,8 +921,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * be enough time for this delay process.
 	 *
 	 * The reference time is uuid::get_uptime_ms().
-	 *
-	 * The shell must not be currently executing a blocking function.
 	 *
 	 * @param[in] ms Uptime in the future (in milliseconds) when the
 	 *               function should be executed.
@@ -1153,50 +930,9 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 */
     void delay_until(uint64_t ms, delay_function function);
 
-    /**
-	 * Execute a blocking function on this shell until it returns true.
-	 *
-	 * The function will be executed every time loop_one() is called,
-	 * which allows commands that do not complete immediately to be run
-	 * asynchronously.
-	 *
-	 * The shell must not be currently executing a blocking function.
-	 *
-	 * @param[in] function Function to be executed on every loop_one()
-	 *                     until normal execution resumes.
-	 */
-    void block_with(blocking_function function);
-
-    /**
-	 * Check for available input.
-	 *
-	 * The shell must be currently executing a blocking function
-	 * otherwise it will always return 0.
-	 *
-	 * @return The number of bytes available to read.
-	 * @since 0.2.0
-	 */
+    // the shell has no input for others to read, these are pure virtual in Arduino's Stream class
     int available() final override;
-    /**
-	 * Read one byte from the available input.
-	 *
-	 * The shell must be currently executing a blocking function
-	 * otherwise it will always return -1.
-	 *
-	 * @return An unsigned char if input is available, otherwise -1.
-	 * @since 0.2.0
-	 */
     int read() final override;
-    /**
-	 * Read one byte from the available input without advancing to the
-	 * next one.
-	 *
-	 * The shell must be currently executing a blocking function
-	 * otherwise it will always return -1.
-	 *
-	 * @return An unsigned char if input is available, otherwise -1.
-	 * @since 0.2.0
-	 */
     int peek() final override;
 
     /**
@@ -1392,7 +1128,7 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 */
     void invoke_command(const std::string & line);
 
-    // added for EMS-ESP, true while the shell waits for a password, a delay or a blocking function
+    // added for EMS-ESP, true while the shell waits for a password or a delay
     inline bool waiting() const {
         return mode_ != Mode::NORMAL;
     }
@@ -1407,7 +1143,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
         NORMAL,   /*!< Normal command execution. @since 0.1.0 */
         PASSWORD, /*!< Password entry prompt. @since 0.1.0 */
         DELAY,    /*!< Delay execution until a future time. @since 0.1.0 */
-        BLOCKING, /*!< Block execution by calling a function repeatedly. @since 0.2.0 */
     };
 
     /**
@@ -1474,29 +1209,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     };
 
     /**
-	 * Data for the Mode::BLOCKING shell mode.
-	 *
-	 * @since 0.2.0
-	 */
-    class BlockingData : public ModeData {
-      public:
-        /**
-		 * Create Mode::DELAY shell mode data.
-		 *
-		 * @param[in] blocking_function Function to be executed on
-		 *                              every loop_one() until it
-		 *                              returns true.
-		 * @since 0.2.0
-		 */
-        explicit BlockingData(blocking_function && blocking_function);
-        ~BlockingData() override = default;
-
-        blocking_function blocking_function_;         /*!< Function executed on every loop_one(). @since 0.2.0 */
-        bool              consume_line_feed_ = true;  /*!< Stream input should try to consume the first line feed following a carriage return. @since 0.2.0 */
-        bool              stop_              = false; /*!< There is a stop pending for the shell. @since 0.2.0 */
-    };
-
-    /**
 	 * Log message that has been queued.
 	 *
 	 * Contains an identifier sequence to indicate when log messages
@@ -1556,14 +1268,6 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 * @since 0.1.0
 	 */
     void loop_delay();
-    /**
-	 * Perform one execution step in Mode::BLOCKING mode.
-	 *
-	 * Wait until the function returns true.
-	 *
-	 * @since 0.2.0
-	 */
-    void loop_blocking();
 
     /**
 	 * Output a prompt on the shell.
@@ -1631,6 +1335,7 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
     size_t vprintf(const char * format, va_list ap);
 
     // added for EMS-ESP
+    void        redraw_line();
     void        set_command_str(const char * str);
     std::string line_old_[MAX_LINES]; /*!< old Command line buffer.*/
     uint8_t     line_no_ = 0;
@@ -1691,12 +1396,16 @@ class CommandLine {
 
     ~CommandLine() = default;
 
-#ifdef UNIT_TEST
-    CommandLine(CommandLine &&)                                              = default;
-    CommandLine & operator=(CommandLine &&)                                  = default;
-    CommandLine(const CommandLine &) __attribute__((deprecated))             = default;
-    CommandLine & operator=(const CommandLine &) __attribute__((deprecated)) = default;
-#endif
+    /**
+	 * Find the end of a command, as a line can have more commands
+	 * separated by a semicolon. A semicolon inside quotes is text.
+	 * Added for EMS-ESP.
+	 *
+	 * @param[in] line Line with one or more commands.
+	 * @param[in] start Where the command starts.
+	 * @return Position of the semicolon, or the length of the line.
+	 */
+    static size_t find_separator(const std::string & line, size_t start);
 
     /**
 	 * Format a command line from separate parameters using built-in
