@@ -2,6 +2,7 @@
 
 #include "../../src/core/mqtt_pieces.h"
 #include "../../src/ESP32React/JsonFile.h"
+#include "ESP_SSLClient.h"
 #include <csignal>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -53,6 +54,81 @@ void mqtt_pieces_test() {
     // a missing piece drops the payload
     TEST_ASSERT_TRUE(pieces.add("ab", 2, 0, 6) == MqttPieces::Result::MORE);
     TEST_ASSERT_TRUE(pieces.add("ef", 2, 4, 6) == MqttPieces::Result::MORE);
+}
+
+// an entity without a value never makes a condition true, but a text may still contain it
+void no_value_condition_test() {
+    for (const char * expr :
+         {"boiler/storagetemp2 > 60", "60 < boiler/storagetemp2", "boiler/storagetemp2 != 60", "boiler/storagetemp2 + 5 > 60", "boiler/nosuch > 60"}) {
+        TEST_ASSERT_EQUAL_STRING_MESSAGE("", compute(expr).c_str(), expr);
+    }
+    TEST_ASSERT_EQUAL_STRING("Temp: {}", compute("\"Temp: \" + boiler/storagetemp2").c_str());
+    TEST_ASSERT_EQUAL_STRING("", WebAlertService::resolve_entity("boiler/storagetemp2").c_str());
+    TEST_ASSERT_EQUAL_STRING("", WebAlertService::resolve_entity("boiler/storagetemp2 - boiler/storagetemp1").c_str());
+    // alerts and Spot Price conditions calculate
+    TEST_ASSERT_EQUAL_STRING("58.8", WebAlertService::resolve_entity("boiler/storagetemp1 + 5").c_str());
+}
+
+// any 2xx answer is a success, a value that isn't a text is sent as JSON, and a failed lookup leaves nothing behind
+void url_command_test() {
+    auto run = [](const char * reply, const char * cmd) {
+        ESP_SSLClient::test_reply = reply;
+        return EMSESP::webCommandService.executeCommand("t", std::string(cmd), std::string(), "command");
+    };
+    const char * ok = "HTTP/1.1 200 OK\r\n\r\n42";
+    TEST_ASSERT_TRUE(run("HTTP/1.1 204 No Content\r\n\r\n", "{\"url\":\"http://h/a\",\"value\":\"21\"}"));
+    TEST_ASSERT_FALSE(run("HTTP/1.1 404 Not Found\r\n\r\n", "{\"url\":\"http://h/a\",\"value\":\"21\"}"));
+    TEST_ASSERT_TRUE(run(ok, "{\"url\":\"http://h/a\",\"value\":21}"));
+    TEST_ASSERT_TRUE(ESP_SSLClient::test_request.starts_with("POST ") && ESP_SSLClient::test_request.ends_with("\r\n\r\n21"));
+    TEST_ASSERT_TRUE(run(ok, "{\"url\":\"http://h/a\",\"value\":{\"on\":true}}"));
+    TEST_ASSERT_TRUE(ESP_SSLClient::test_request.ends_with("\r\n\r\n{\"on\":true}"));
+
+    const std::string lookup  = "\"Price: \" + {\"url\":\"http://h/a?key=SECRET\",\"value\":7}";
+    ESP_SSLClient::test_reply = ok;
+    TEST_ASSERT_EQUAL_STRING("Price: 42", compute(lookup).c_str());
+    TEST_ASSERT_TRUE(ESP_SSLClient::test_request.ends_with("\r\n\r\n7"));
+    ESP_SSLClient::test_reply = "HTTP/1.1 500 Error\r\n\r\n";
+    TEST_ASSERT_EQUAL_STRING("", compute(lookup).c_str());
+    ESP_SSLClient::test_reply = "";
+    TEST_ASSERT_EQUAL_STRING("", compute(lookup).c_str());
+}
+
+// saving the schedules keeps the state of the unchanged ones, so a condition that is still true doesn't run again
+void schedule_save_keeps_state_test() {
+    JsonDocument doc;
+    JsonArray    list = doc["schedule"].to<JsonArray>();
+    for (const char * name : {"same", "edited"}) {
+        JsonObject item  = list.add<JsonObject>();
+        item["name"]     = name;
+        item["active"]   = true;
+        item["flags"]    = SCHEDULEFLAG_SCHEDULE_CONDITION;
+        item["time"]     = "1 == 1";
+        item["cmd_name"] = "x";
+    }
+    WebScheduler scheduler;
+    WebScheduler::update(doc.as<JsonObject>(), scheduler);
+    for (ScheduleItem & item : scheduler.scheduleItems) {
+        TEST_ASSERT_EQUAL(0xFF, item.retry_cnt);
+        item.retry_cnt = 1; // has run
+    }
+    list[1]["time"] = "2 == 2";
+    WebScheduler::update(doc.as<JsonObject>(), scheduler);
+    TEST_ASSERT_EQUAL(1, scheduler.scheduleItems.front().retry_cnt);
+    TEST_ASSERT_EQUAL(0xFF, scheduler.scheduleItems.back().retry_cnt);
+    EMSESP::webSchedulerService.load_test_data(); // update() replaced the registered commands
+}
+
+// Home Assistant's thermostat mode, with the mode published as text or as a number
+void ha_climate_mode_template_test() {
+    const auto old_format = EMSESP::system_.enum_format();
+    EMSESP::system_.enum_format(ENUM_FORMAT_VALUE);
+    TEST_ASSERT_EQUAL_STRING("{%if c%}None{%elif m=='manual'%}heat{%elif m=='day'%}heat{%elif m=='heat'%}heat{%elif m=='night'%}off{%elif m=='eco'%}off"
+                             "{%elif m=='off'%}off{%else%}auto{%endif%}",
+                             Mqtt::ha_climate_mode_template("m", "c", FL_(enum_mode2)).c_str());
+    EMSESP::system_.enum_format(ENUM_FORMAT_INDEX);
+    TEST_ASSERT_EQUAL_STRING("{%if c%}None{%elif m==1%}heat{%elif m==0%}off{%else%}auto{%endif%}",
+                             Mqtt::ha_climate_mode_template("m", "c", FL_(enum_mode2)).c_str());
+    EMSESP::system_.enum_format(old_format);
 }
 
 // the device lock taken inside a settings lock aborts, in a child process so the tests go on
@@ -520,6 +596,10 @@ void run_web_services_tests() {
     RUN_TEST(price_fold_clock_change_test);
     RUN_TEST(price_preview_condition_test);
 #endif
+    RUN_TEST(no_value_condition_test);
+    RUN_TEST(url_command_test);
+    RUN_TEST(schedule_save_keeps_state_test);
+    RUN_TEST(ha_climate_mode_template_test);
     RUN_TEST(settings_keep_email_pass_test);
     RUN_TEST(settings_rejected_gpio_test);
     RUN_TEST(lock_order_check_test);

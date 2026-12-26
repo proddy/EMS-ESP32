@@ -269,7 +269,7 @@ void WebCommandService::command_task(void * pvParameters) {
                     deserializeJson(headers, job->headers);
                 }
                 int code = HttpClient::request(job->name, "POST", job->value, headers.as<JsonObjectConst>(), result);
-                if (code < 200 || code >= 300) {
+                if (!HttpClient::is_success(code)) {
                     EMSESP::logger().warning("Alert webhook failed with http code %d", code);
                 }
 #ifndef NO_EMSESP_FEATURE_PRICE
@@ -408,7 +408,11 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
     if (!data.empty() && !computesOwnValue(cmd)) {
         computed_data = compute(data);
         if (computed_data.empty()) {
-            EMSESP::logger().warning("Command '%s': cannot compute value '%s'. Literal text must be quoted", name, data.c_str());
+            if (valueContainsUrl(data)) {
+                EMSESP::logger().warning("Command '%s': cannot compute its value", name); // it may hold keys or tokens
+            } else {
+                EMSESP::logger().warning("Command '%s': cannot compute value '%s'. Literal text must be quoted", name, data.c_str());
+            }
             return false;
         }
     }
@@ -426,14 +430,14 @@ bool WebCommandService::executeCommand(const char * name, const std::string & co
         }
 
         // the cmd's embedded value only gets entity substitution (commands), the passed value is fully computed
-        std::string value  = doc["value"] | computed_data;
+        std::string value  = doc["value"].isNull() ? computed_data : doc["value"].as<std::string>(); // a number or object as JSON
         std::string method = doc["method"] | "GET";
         commands(value, false);
         auto lower_url = Helpers::toLower(url.c_str());
         if (lower_url.starts_with("http://") || lower_url.starts_with("https://")) {
             std::string result;
             int         httpResult = HttpClient::request(url, method, value, doc["header"].as<JsonObjectConst>(), result);
-            if (httpResult != 200) {
+            if (!HttpClient::is_success(httpResult)) {
                 EMSESP::logger().warning("Command '%s': URL command failed with http code %d", name, httpResult);
                 return false;
             }

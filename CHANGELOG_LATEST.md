@@ -370,6 +370,14 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Hot water `circmode` of SM100 and IPM modules: the shown modes such as `3x3min` can be set, `auto` no longer sets `2x3min`, and the IPM shows the right names
 - UI800: changing `control` to CR10, CR10H or CR20RF no longer switches `remotetemp` off
 - RC30: a changed vacation is read back at once
+- Schedule conditions and alerts: an entity without a value, or with a wrong name, no longer makes a comparison such as `boiler/flowtemp > 60` true
+- URL commands: every 2xx answer is a success, not only 200. A server answering e.g. 204 stopped a profile, and without PSRAM a condition repeated the request every 10 seconds
+- A failed `{"url":...}` lookup gives no result. Its URL and headers, which can hold keys, ended up in the message or value
+- URL commands and lookups: a `value` that is a number or JSON object is sent, it was ignored
+- Spot Price: conditions can be a calculation, like in alerts, only the first number was used
+- Home Assistant: the thermostat mode always showed `auto` with the enum format set to Index
+- Saving the schedules no longer runs unchanged conditions again that are still true
+- Alerts: a refused webhook is also logged on boards without PSRAM
 
 ## Changed
 

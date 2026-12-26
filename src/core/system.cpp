@@ -286,6 +286,9 @@ bool System::sendmail(const char * value, bool alert) {
         std::string computed_body = compute(body.c_str());
         if (!computed_body.empty()) {
             body = computed_body.c_str();
+        } else if (WebCommandService::valueContainsUrl(body.c_str())) {
+            LOG_WARNING("send email: the URL in the message could not be read");
+            return false; // the original body would show the keys and headers of the URL
         }
     }
 
