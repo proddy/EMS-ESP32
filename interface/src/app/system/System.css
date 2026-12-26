@@ -1478,16 +1478,6 @@
   font-size: 10px;
   fill: var(--text-3);
 }
-.sys-temps-legends {
-  display: grid;
-}
-.sys-temps-legends > div {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-.sys-temps-legends > .other {
-  visibility: hidden;
-}
 .sys-temps-legend {
   display: flex;
   flex-wrap: wrap;

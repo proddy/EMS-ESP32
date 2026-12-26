@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 
-// the other cards stay where they are while the Temperature History card is used
+// the other cards stay in their column while the Temperature History card is used, and it is only as tall as
+// the tab it shows #3648
 for (const width of [700, 1050, 1400, 2100]) {
   test(`cards don't move when switching the temperatures at ${width}px`, async ({
     page
@@ -35,7 +36,20 @@ for (const width of [700, 1050, 1400, 2100]) {
     for (const tab of ['Hot Water', 'Heat Pump', 'Heating']) {
       await tabs.getByText(tab, { exact: true }).click();
       await page.waitForTimeout(200);
-      expect(await places(), tab).toEqual(before);
+      expect(
+        (await places()).map(([x]) => x),
+        tab
+      ).toEqual(before.map(([x]) => x));
+      const gap = await card.evaluate(
+        (c) =>
+          c.getBoundingClientRect().bottom -
+          Math.max(
+            ...Array.from(c.querySelectorAll('.sys-temps-legend button, p'))
+              .filter((el) => getComputedStyle(el).visibility === 'visible')
+              .map((el) => el.getBoundingClientRect().bottom)
+          )
+      );
+      expect(gap, `empty space below ${tab}`).toBeLessThan(40);
     }
   });
 }
