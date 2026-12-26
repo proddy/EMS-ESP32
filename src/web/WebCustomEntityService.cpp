@@ -76,6 +76,7 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
         }
     }
 
+    const auto old_items = std::move(webCustomEntity.customEntityItems);
     webCustomEntity.customEntityItems.clear();
     EMSESP::webCustomEntityService.ha_reset();
 
@@ -93,8 +94,17 @@ StateUpdateResult WebCustomEntity::update(JsonObject root, WebCustomEntity & web
             entityItem.value_type = ei["value_type"];
             entityItem.writeable  = ei["writeable"];
             entityItem.hide       = ei["hide"] | false;
-            entityItem.data       = ei["value"].as<std::string>().c_str();
             strlcpy(entityItem.name, ei["name"] | "", sizeof(entityItem.name));
+            if (!ei["value"].isNull()) {
+                entityItem.data = ei["value"].as<std::string>().c_str();
+            } else if (entityItem.ram > 0) {
+                // no value means unchanged, it may be newer than what the sender has seen
+                for (const auto & old : old_items) {
+                    if (old.ram > 0 && !strcmp(old.name, entityItem.name)) {
+                        entityItem.data = old.data;
+                    }
+                }
+            }
             if (entityItem.ram > 0) {
                 entityItem.device_id  = 0;
                 entityItem.type_id    = 0;
@@ -198,7 +208,6 @@ static bool is_numeric_text(const CustomEntityItem & entity) {
     return entity.ram > 0 && end != entity.data.c_str() && *end == '\0';
 }
 
-// unscaled range of a numeric bus entity, limited to what command_setvalue can write (max 3 bytes)
 // bytes the entity takes in its telegram: BOOL, INT8, UINT8, INT16, UINT16, UINT24, TIME, UINT32, and a raw string its factor
 static uint8_t value_length(const CustomEntityItem & entity) {
     static constexpr uint8_t len[] = {1, 1, 1, 2, 2, 3, 3, 4};
@@ -209,6 +218,7 @@ static uint8_t value_length(const CustomEntityItem & entity) {
     return type < sizeof(len) ? len[type] : 1;
 }
 
+// unscaled range of a numeric bus entity, limited to what command_setvalue can write (max 3 bytes)
 bool WebCustomEntityService::get_raw_min_max(CustomEntityItem const & entity, int32_t & min, int32_t & max) {
     if (entity.ram > 0) {
         return false;

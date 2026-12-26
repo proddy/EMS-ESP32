@@ -1256,6 +1256,36 @@ void tx_write_order_test() {
     }
 }
 
+// saving the list without a value keeps the stored one, which a command may have changed since the page was loaded
+void custom_entity_keep_value_test() {
+    const auto save = [](const char * json) {
+        JsonDocument doc;
+        deserializeJson(doc, json);
+        EMSESP::webCustomEntityService.updateWithoutPropagation([&](WebCustomEntity & e) { return WebCustomEntity::update(doc.as<JsonObject>(), e); });
+    };
+    const auto value = [](size_t i) -> std::string {
+        JsonDocument doc;
+        EMSESP::webCustomEntityService.read([&](WebCustomEntity & e) { WebCustomEntity::read(e, doc.to<JsonObject>()); });
+        return doc["entities"][i]["value"] | "(none)";
+    };
+    JsonDocument before;
+    EMSESP::webCustomEntityService.read([&](WebCustomEntity & e) { WebCustomEntity::read(e, before.to<JsonObject>()); });
+
+    save(R"({"entities":[{"ram":2,"name":"nvs_cnt","value":5},{"ram":1,"name":"ram_cnt","value":5}]})");
+    TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("9", 0, "nvs_cnt"));
+    TEST_ASSERT_TRUE(EMSESP::webCustomEntityService.command_setvalue("8", 0, "ram_cnt"));
+    save(R"({"entities":[{"ram":2,"name":"nvs_cnt"},{"ram":1,"name":"ram_cnt"},{"ram":1,"name":"no_value"}]})");
+    TEST_ASSERT_EQUAL_STRING("9", value(0).c_str());
+    TEST_ASSERT_EQUAL_STRING("8", value(1).c_str());
+    TEST_ASSERT_EQUAL_STRING("(none)", value(2).c_str()); // not the text "null"
+    save(R"({"entities":[{"ram":2,"name":"nvs_cnt","value":0}]})");
+    TEST_ASSERT_EQUAL_STRING("0", value(0).c_str());
+
+    std::string json;
+    serializeJson(before, json);
+    save(json.c_str());
+}
+
 // a custom entity write sends the bytes it is read from: 4 for UINT32, and a raw string's hex bytes, all or none and never more than its length
 void custom_entity_write_test() {
     const auto add = [](const char * name, uint16_t type_id, int8_t value_type, double factor) {
@@ -1557,7 +1587,7 @@ void set_temperature_rounding_test() {
         TEST_ASSERT_EQUAL_MESSAGE(CommandRet::OK, ret, doc["message"] | cmd);
     };
     // a write goes to the device that has a value for it, here hc2 of the UI800
-    uart_telegram("11 00 FF 02 01 B0 00"); // offsettemp
+    uart_telegram("11 00 FF 02 01 B0 00 FF"); // offsettemp, solarinfl -1
     uart_telegram("11 00 FF 08 01 BA 2A"); // tempautotemp
     EMSESP::rxservice_.loop();
     write("offsettemp", "-2");
@@ -1568,7 +1598,24 @@ void set_temperature_rounding_test() {
     EMSESP::system_.fahrenheit(true);
     write("tempautotemp", "66.2"); // 19 °C
     write("tempautotemp", "30");   // the lowest value offered, -1 °C
+    write("offsettemp", "3.6");    // differences, +2 °C and -2 °C
+    write("solarinfl", "-3.6");
+    JsonDocument doc;
+    EMSESP::get_device_value_info(doc.to<JsonObject>(), "solarinfl", DeviceValueTAG::TAG_HC2, EMSdevice::DeviceType::THERMOSTAT);
+    std::string json;
+    serializeJson(doc, json);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(json.c_str(), "\"value\":-2,"), json.c_str());
+    JsonDocument modbus; // a Modbus write is in °C, passed on as a difference in °F
+    for (const auto & dev : EMSESP::emsdevices) {
+        dev->modbus_value_to_json(DeviceValueTAG::TAG_HC2, "offsettemp", {0, 2}, modbus.to<JsonObject>());
+        if (modbus["value"].is<float>()) {
+            break;
+        }
+    }
     EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_EQUAL_FLOAT(3.6, modbus["value"].as<float>());
+    TEST_ASSERT_TRUE(write_queued(0x2B0, 2, 2));
+    TEST_ASSERT_TRUE(write_queued(0x2B0, 3, 0xFE));
     TEST_ASSERT_TRUE(write_queued(0x2BA, 8, 38));
     TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 37));
     TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 0xFE));
@@ -1698,6 +1745,7 @@ void collectorarea_test() {
 #include "test_web_services.h"
 #include "test_button.h"
 #include "test_telnet.h"
+#include "test_modbus_server.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -1752,6 +1800,7 @@ int main() {
     run_web_services_tests();
     run_button_tests();
     run_telnet_tests();
+    run_modbus_server_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(eebus_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
@@ -1764,6 +1813,7 @@ int main() {
     RUN_TEST(device_status_test);
     RUN_TEST(tx_write_order_test);
     RUN_TEST(custom_entity_write_test);
+    RUN_TEST(custom_entity_keep_value_test);
     RUN_TEST(holiday_parse_test);
     RUN_TEST(null_value_test);
     RUN_TEST(unset_values_test);

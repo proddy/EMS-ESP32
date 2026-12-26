@@ -2911,6 +2911,11 @@ int EMSdevice::modbus_value_to_json(uint8_t tag, const std::string & shortname, 
         return -6;
     }
 
+    // Modbus is always in °C, but the command expects °F when that is set
+    if (EMSESP::system_.fahrenheit() && jsonValue["value"].is<float>() && (dv.uom == DeviceValueUOM::DEGREES || dv.uom == DeviceValueUOM::DEGREES_R)) {
+        jsonValue["value"] = jsonValue["value"].as<float>() * 1.8f + (dv.uom == DeviceValueUOM::DEGREES ? 32 : 0);
+    }
+
     return 0;
 }
 

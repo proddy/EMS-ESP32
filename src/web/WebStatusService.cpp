@@ -69,7 +69,7 @@ WebStatusService::WebStatusService(AsyncWebServer * server, SecurityManager * se
     });
 }
 
-// /rest/energyHistory?period=day|month|year&n=14
+// /rest/energyHistory?period=day|month|year|heat&n=14
 void WebStatusService::energyHistory(AsyncWebServerRequest * request) {
     std::lock_guard<DevicesMutex> lock(EMSESP::devices_mutex_);
     const AsyncWebParameter *     p      = request->getParam("period");

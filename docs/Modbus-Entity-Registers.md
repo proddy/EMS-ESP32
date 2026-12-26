@@ -6216,9 +6216,9 @@ This file has been auto-generated. Do not modify.
 | solarpumpkick | solar pump kick | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | plainwatermode | plain water mode | boolean |   | true | DEVICE_DATA | 54 | 1 | 1 |
 | doublematchflow | doublematchflow | boolean |   | true | DEVICE_DATA | 55 | 1 | 1 |
-| pump2minmod | minimum pump 2 modulation | uint8 | % | true | DEVICE_DATA | 56 | 1 | 1 |
-| turnondiff2 | pump 2 turn on difference | uint8 | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
-| turnoffdiff2 | pump 2 turn off difference | uint8 | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
+| pump2minmod | minimum pump 2 modulation | uint8 | % | false | DEVICE_DATA | 56 | 1 | 1 |
+| turnondiff2 | pump 2 turn on difference | uint8 | C | false | DEVICE_DATA | 57 | 1 | 1/10 |
+| turnoffdiff2 | pump 2 turn off difference | uint8 | C | false | DEVICE_DATA | 58 | 1 | 1/10 |
 | pump2kick | pump kick 2 | boolean |   | true | DEVICE_DATA | 59 | 1 | 1 |
 | climatezone | climate zone | uint8 |   | true | DEVICE_DATA | 60 | 1 | 1 |
 | collector1area | collector 1 area | uint16 | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
@@ -6285,9 +6285,9 @@ This file has been auto-generated. Do not modify.
 | solarpumpkick | solar pump kick | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | plainwatermode | plain water mode | boolean |   | true | DEVICE_DATA | 54 | 1 | 1 |
 | doublematchflow | doublematchflow | boolean |   | true | DEVICE_DATA | 55 | 1 | 1 |
-| pump2minmod | minimum pump 2 modulation | uint8 | % | true | DEVICE_DATA | 56 | 1 | 1 |
-| turnondiff2 | pump 2 turn on difference | uint8 | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
-| turnoffdiff2 | pump 2 turn off difference | uint8 | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
+| pump2minmod | minimum pump 2 modulation | uint8 | % | false | DEVICE_DATA | 56 | 1 | 1 |
+| turnondiff2 | pump 2 turn on difference | uint8 | C | false | DEVICE_DATA | 57 | 1 | 1/10 |
+| turnoffdiff2 | pump 2 turn off difference | uint8 | C | false | DEVICE_DATA | 58 | 1 | 1/10 |
 | pump2kick | pump kick 2 | boolean |   | true | DEVICE_DATA | 59 | 1 | 1 |
 | climatezone | climate zone | uint8 |   | true | DEVICE_DATA | 60 | 1 | 1 |
 | collector1area | collector 1 area | uint16 | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |
@@ -6354,9 +6354,9 @@ This file has been auto-generated. Do not modify.
 | solarpumpkick | solar pump kick | boolean |   | true | DEVICE_DATA | 53 | 1 | 1 |
 | plainwatermode | plain water mode | boolean |   | true | DEVICE_DATA | 54 | 1 | 1 |
 | doublematchflow | doublematchflow | boolean |   | true | DEVICE_DATA | 55 | 1 | 1 |
-| pump2minmod | minimum pump 2 modulation | uint8 | % | true | DEVICE_DATA | 56 | 1 | 1 |
-| turnondiff2 | pump 2 turn on difference | uint8 | C | true | DEVICE_DATA | 57 | 1 | 1/10 |
-| turnoffdiff2 | pump 2 turn off difference | uint8 | C | true | DEVICE_DATA | 58 | 1 | 1/10 |
+| pump2minmod | minimum pump 2 modulation | uint8 | % | false | DEVICE_DATA | 56 | 1 | 1 |
+| turnondiff2 | pump 2 turn on difference | uint8 | C | false | DEVICE_DATA | 57 | 1 | 1/10 |
+| turnoffdiff2 | pump 2 turn off difference | uint8 | C | false | DEVICE_DATA | 58 | 1 | 1/10 |
 | pump2kick | pump kick 2 | boolean |   | true | DEVICE_DATA | 59 | 1 | 1 |
 | climatezone | climate zone | uint8 |   | true | DEVICE_DATA | 60 | 1 | 1 |
 | collector1area | collector 1 area | uint16 | m² | true | DEVICE_DATA | 61 | 1 | 1/10 |

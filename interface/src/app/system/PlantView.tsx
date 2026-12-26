@@ -10,7 +10,7 @@ import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
 import { ventEfficiency } from './VentCard';
 import { tempOf } from './heatcurve';
-import { cap1, compSpdItem, findItem, hasMixingValve, isOn } from './model';
+import { cap1, compSpdItem, findItem, hasMixingValve, isOn, str } from './model';
 import type { SysItem } from './model';
 
 // Picture of the whole plant: heat source, heating circuits with pumps and mixing valves, hot
@@ -52,28 +52,39 @@ export interface PlantCircuit {
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
   heatingCircuits(items).map((tag) => {
     const get = (key: string) => findItem(items, key, tag);
-    const target = numVal(get('thermostat:hc/seltemp'));
+    const seltemp = get('thermostat:hc/seltemp');
+    const setback = tempOf(seltemp) === 0; // in °C, 0 is shown as 32 °F
     const pump = get('mixer:hc/pumpstatus');
     const position = get('mixer:hc/valvestatus');
     const mixed = hasMixingValve(get('mixer:hc/activated'));
     // the MM10 reports -100..100, that is not how far the valve is open
     const valve = !mixed || position?.prod === MM10 ? undefined : numVal(position);
-    const demand = numVal(get('thermostat:hc/targetflowtemp'));
+    const demand = tempOf(get('thermostat:hc/targetflowtemp'));
+    // indoor units of a heat pump report PC1, the pump of the first circuit; heatingpump is PC0 there
+    const pc1 =
+      tag === 'hc1' && !pump
+        ? ['boiler:pc1on', 'boiler:pc1rate']
+            .map((key) => findItem(items, key))
+            .find((i) => i && str(i.dv.v) !== '')
+        : undefined;
+    const pc1Rate = numVal(pc1);
     return {
       tag,
       room: numVal(get('thermostat:hc/currtemp')),
-      target: target ? target : undefined,
-      setback: target === 0,
+      target: setback ? undefined : numVal(seltemp),
+      setback,
       // without a mixer module only the demand tells; some thermostats (RC10, RC20, ...) send
       // none, then the boiler has to tell
       on: pump
         ? isOn(pump)
-        : demand !== undefined
-          ? demand > 0
-          : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
+        : pc1
+          ? isOn(pc1) || (pc1Rate ?? 0) > 0
+          : demand !== undefined
+            ? demand > 0
+            : !setback && isOn(findItem(items, 'boiler:heatingactive')),
       flow: mixed ? numVal(get('mixer:hc/flowtemphc')) : undefined,
       valve,
-      hasPump: !!pump,
+      hasPump: !!(pump ?? pc1),
       // the circuit may still cool while the compressor pauses or makes hot water; not every
       // thermostat sends coolingon, then the heat pump has to tell
       cooling:

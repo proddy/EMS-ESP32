@@ -74,6 +74,22 @@ test('cards stay in their column when another card is folded', async ({ page }) 
   expect(await columns()).toEqual(before);
 });
 
+test('the heat loss is on Home and can be hidden and shown again', async ({
+  page
+}) => {
+  await page.goto('/dashboard');
+  const card = page.locator('.sys-card', { hasText: 'Heat Loss of the House' });
+  await expect(card).toContainText('W/K');
+  // a hidden card doesn't load its days, it still has to be there in Edit layout
+  const key = 'state:dashboard-hidden:admin';
+  await page.evaluate((k) => localStorage.setItem(k, '["loss"]'), key);
+  await page.reload();
+  await expect(page.locator('.sys-card', { hasText: 'Energy Use' })).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await page.getByRole('button', { name: 'Edit layout' }).click();
+  await expect(card).toBeVisible();
+});
+
 // the day bars can't take focus, so the browser drew a focus ring on Cancel
 test('the hide day dialog opens without a focus ring', async ({ page }) => {
   await page.goto('/dashboard');

@@ -777,6 +777,10 @@
   stroke: var(--paper);
   stroke-width: 1.5;
 }
+.sys-loss-day {
+  fill: var(--text-3);
+  opacity: 0.6;
+}
 /* the x-axis title, at its end; the y-axis title is at the top of the chart */
 .sys-curve-axis {
   display: flex;
