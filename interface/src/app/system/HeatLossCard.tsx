@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { readHeatDays } from 'api/app';
 
@@ -6,9 +6,10 @@ import { useRequest } from 'alova/client';
 import { DeviceValueUOM } from 'app/main/types';
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { Tile } from './Tiles';
+import { Tile, type TileDrag } from './Tiles';
 import { fromC, tempOf } from './heatcurve';
 import { MIN_DAYS, MIN_SPAN, heatLoss, powerAt } from './heatloss';
+import type { HeatLoss } from './heatloss';
 import { findItem } from './model';
 import type { SysItem } from './model';
 
@@ -22,17 +23,38 @@ const PAD_B = 16;
 const PAD_T = 18; // room for the y-axis title
 const PAD_R = 6;
 
-export const HeatLossCard = ({ items }: { items: readonly SysItem[] }) => {
-  const { LL, locale } = useI18nContext();
-  const { data } = useRequest(readHeatDays, { immediate: true, force: true });
-  const result = useMemo(
-    () => (data?.sources?.length ? heatLoss(data) : undefined),
+export type HouseLoss = HeatLoss & { gas: boolean }; // gas: from the gas used
+
+/** Undefined while loading, without a heat counter and on boards that keep no outdoor temperatures. */
+export const useHeatLoss = (enabled = true): HouseLoss | undefined => {
+  const { data, send } = useRequest(readHeatDays, { immediate: false, force: true });
+  useEffect(() => {
+    if (enabled) void send().catch(() => undefined); // no card then
+  }, [enabled, send]);
+  return useMemo(
+    () =>
+      data?.sources?.length
+        ? { ...heatLoss(data), gas: data.sources.includes('gas_heat') }
+        : undefined,
     [data]
   );
-  // no heat counter, or a board that keeps no outdoor temperatures
-  if (!data || !result) return null;
+};
 
-  const { days, span, coldest, mildest, fit, scattered } = result;
+export const HeatLossCard = ({
+  items,
+  result,
+  to,
+  drag
+}: {
+  items: readonly SysItem[];
+  result: HouseLoss | undefined;
+  to?: string | undefined;
+  drag?: TileDrag | undefined;
+}) => {
+  const { LL, locale } = useI18nContext();
+  if (!result) return null;
+
+  const { days, span, coldest, mildest, fit, scattered, gas } = result;
   const fahrenheit = items.some((i) => i.dv.u === DeviceValueUOM.FAHRENHEIT);
   const deg = (c: number) => Math.round(fromC(c, fahrenheit));
   const unit = fahrenheit ? '°F' : '°C';
@@ -44,12 +66,13 @@ export const HeatLossCard = ({ items }: { items: readonly SysItem[] }) => {
   const summer = findItem(items, 'thermostat:hc/summertemp');
   const summerC = tempOf(summer);
 
-  const from = Math.floor(Math.min(coldest, design) / 5) * 5;
-  const to = Math.max(20, Math.ceil((fit?.limit ?? 0) / 5) * 5);
-  const top = Math.max(...days.map((d) => d.w), fit ? powerAt(fit, from) : 0);
+  const tMin = Math.floor(Math.min(coldest, design) / 5) * 5;
+  const tMax = Math.max(20, Math.ceil((fit?.limit ?? 0) / 5) * 5);
+  const top = Math.max(...days.map((d) => d.w), fit ? powerAt(fit, tMin) : 0);
   const step = [500, 1000, 2000, 5000, 10000].find((s) => top / s <= 5) ?? 20000;
   const yMax = Math.ceil(top / step) * step;
-  const x = (t: number) => PAD_L + ((t - from) / (to - from)) * (W - PAD_L - PAD_R);
+  const x = (t: number) =>
+    PAD_L + ((t - tMin) / (tMax - tMin)) * (W - PAD_L - PAD_R);
   const y = (w: number) => PAD_T + (1 - w / yMax) * (H - PAD_T - PAD_B);
   const line = (a: number, b: number) =>
     fit && `M${x(a)},${y(powerAt(fit, a))}L${x(b)},${y(powerAt(fit, b))}`;
@@ -63,6 +86,8 @@ export const HeatLossCard = ({ items }: { items: readonly SysItem[] }) => {
     <Tile
       icon="monitoring"
       title={LL.SYS_LOSS()}
+      link={to ? { to, label: LL.SYS_ENERGY() } : undefined}
+      drag={drag}
       summary={fit ? `${Math.round(fit.loss)} W/K` : undefined}
     >
       {fit && (
@@ -110,7 +135,7 @@ export const HeatLossCard = ({ items }: { items: readonly SysItem[] }) => {
                 </text>
               </g>
             ))}
-            {ticks(from, to, 5).map((t) => (
+            {ticks(tMin, tMax, 5).map((t) => (
               <text
                 key={t}
                 className="sys-curve-label"
@@ -133,7 +158,7 @@ export const HeatLossCard = ({ items }: { items: readonly SysItem[] }) => {
             {fit && (
               <>
                 {/* dashed where no day was measured */}
-                <path className="sys-curve-line estimate" d={line(from, coldest)} />
+                <path className="sys-curve-line estimate" d={line(tMin, coldest)} />
                 <path className="sys-curve-line" d={line(coldest, mildest)} />
                 {fit.limit > mildest && (
                   <path
@@ -162,8 +187,13 @@ export const HeatLossCard = ({ items }: { items: readonly SysItem[] }) => {
                 span: Math.floor(span),
                 minSpan: MIN_SPAN
               })}
-        {fit && data.sources?.includes('gas_heat') && ` ${LL.SYS_LOSS_GAS()}`}
+        {fit && gas && ` ${LL.SYS_LOSS_GAS()}`}
       </p>
     </Tile>
   );
 };
+
+/** The card on the Energy page, which also says what is missing while there is no result yet. */
+export const HeatLossSection = ({ items }: { items: readonly SysItem[] }) => (
+  <HeatLossCard items={items} result={useHeatLoss()} />
+);

@@ -57,7 +57,7 @@ Heating degree days say how cold it was: a day with a mean of 5 °C has 10.5 deg
 
 ## Heat loss of the house
 
-The Heat Loss of the House card on the Dashboard's Energy page puts the average heating power of each stored day against its outdoor mean and draws the line through them:
+The Heat Loss of the House card on the Dashboard's Energy page (and on Home once there is a result) puts the average heating power of each stored day against its outdoor mean and draws the line through them:
 
 - **Heat loss** (W/K) is the slope: how much more power the house needs for each degree it is colder outside.
 - **Heating power** is the line at the thermostat's minimal external temperature (`minexttemp`), or at the coldest day so far when there is none.
