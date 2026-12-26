@@ -1019,20 +1019,27 @@ const Solar = ({
   </g>
 );
 
-/** Narrow screens get the parts one below the other. */
-const useNarrow = () => {
+/** The room for the picture; the height only counts where the picture has to fit the screen. */
+const useRoom = () => {
   const ref = useRef<HTMLDivElement>(null);
-  const [narrow, setNarrow] = useState(() => window.innerWidth < 700);
+  const [roomW, setRoomW] = useState(() => window.innerWidth - 80);
+  const [roomH, setRoomH] = useState<number>();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setNarrow(entry.contentRect.width < 620);
+      if (!entry) return;
+      setRoomW(entry.contentRect.width);
+      setRoomH(
+        el.closest('.sys-plant:fullscreen, .sys-kiosk')
+          ? entry.contentRect.height
+          : undefined
+      );
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  return [ref, narrow] as const;
+  return [ref, roomW, roomH] as const;
 };
 
 export interface Tap {
@@ -1161,7 +1168,7 @@ export const PlantView = ({
   const { LL } = useI18nContext();
   const format = useFormat();
   const navigate = useNavigate();
-  const [ref, narrow] = useNarrow();
+  const [ref, roomW, roomH] = useRoom();
   const open = (page: string) => () => void navigate(`/dashboard/${page}`);
   const at = (slot: string) => sensors.find((s) => s.slot === slot);
   const get = (key: string) => findItem(items, key);
@@ -1272,7 +1279,6 @@ export const PlantView = ({
     ...(hasHeatPump ? [{ id: 'hp' as const, on: hpOn, h: hpH }] : []),
     ...(hasBoiler ? [{ id: 'boiler' as const, on: burning, h: boilerH }] : [])
   ];
-  if (narrow) sources.reverse();
   const drawsHeat = (c: PlantCircuit) => !circuitsCutOff && takesHeat(c);
   const needed = circuits.some(drawsHeat) || waters.some((w) => w.charging);
   const idle = needed && !sources.some((x) => x.on);
@@ -1280,78 +1286,120 @@ export const PlantView = ({
     x.on || (idle && x.id === (hasBoiler ? 'boiler' : 'hp'));
 
   // ---- where everything goes: a house cut open, or one part below the other
-  const columns = Math.max(1, Math.min(3, circuits.length));
-  const rows = narrow ? circuits.length : Math.ceil(circuits.length / columns);
-  const sourceW = (id: 'hp' | 'boiler') => (narrow ? 288 : id === 'hp' ? 300 : 250);
-  const cellar = [...sources.map((x) => sourceW(x.id)), ...waters.map(() => 198)];
-  const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
-  const circuitsW = columns * COLUMN + 16;
-  const width = narrow
-    ? 360
-    : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
+  const layout = (narrow: boolean) => {
+    const columns = Math.max(1, Math.min(3, circuits.length));
+    const rows = narrow ? circuits.length : Math.ceil(circuits.length / columns);
+    const sourceW = (id: 'hp' | 'boiler') =>
+      narrow ? 288 : id === 'hp' ? 300 : 250;
+    const cellar = [...sources.map((x) => sourceW(x.id)), ...waters.map(() => 198)];
+    const cellarW = cellar.reduce((sum, w) => sum + w + 16, -16);
+    const circuitsW = columns * COLUMN + 16;
+    const width = narrow
+      ? 360
+      : Math.max(760, cellarW + 2 * MARGIN, circuitsW + 2 * MARGIN);
 
-  // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
-  const top0 = sensors.filter((s) => s.slot === TOP);
-  const first = outdoor === undefined ? 4 : 124;
-  const fit = (left: number) => Math.max(0, Math.floor((width - left) / TOP_W));
-  const topPos = top0.map((s, i) => {
-    const n = i - fit(first);
-    const perRow = fit(4);
+    // the line at the top: the outdoor temperature, then the sensors, on as many lines as needed
+    const top0 = sensors.filter((s) => s.slot === TOP);
+    const first = outdoor === undefined ? 4 : 124;
+    const fit = (left: number) => Math.max(0, Math.floor((width - left) / TOP_W));
+    const topPos = top0.map((s, i) => {
+      const n = i - fit(first);
+      const perRow = fit(4);
+      return {
+        s,
+        x: n < 0 ? first + i * TOP_W : 4 + (n % perRow) * TOP_W,
+        y: n < 0 ? 6 : 32 + Math.floor(n / perRow) * 26
+      };
+    });
+    const extra = topPos.length ? topPos[topPos.length - 1]!.y - 6 : 0;
+
+    const ventY = 36 + extra;
+    const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36 + extra;
+    const atticEnd = narrow
+      ? solarY + solarSpace
+      : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
+
+    const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
+    const circuitPos = circuits.map((c, i) => {
+      const column = narrow ? 0 : i % columns;
+      const row = narrow ? i : Math.floor(i / columns);
+      return {
+        c,
+        column,
+        x: circuitsLeft + column * COLUMN,
+        y: atticEnd + 16 + row * ROW_H + 40
+      };
+    });
+    const circuitsEnd = atticEnd + 16 + rows * ROW_H;
+
+    // wide: the two main pipes cross the house, with the cellar below them
+    const supplyY = circuitsEnd + 8;
+    const returnY = supplyY + 14;
+
+    // narrow: they run down both sides, hot water and the sources follow the circuits
+    const waterTop = narrow ? circuitsEnd : returnY + 40;
+    const sourcesTop = narrow
+      ? circuitsEnd + waters.length * 128 + 34
+      : returnY + 40;
+
+    let left = narrow ? 36 : (width - cellarW) / 2;
+    let top = sourcesTop;
+    const sourcePos = (narrow ? [...sources].reverse() : sources).map((x) => {
+      const w = sourceW(x.id);
+      const pos = { ...x, x: left, y: top, w };
+      if (narrow) top += x.h + 12;
+      else left += w + 16;
+      return pos;
+    });
+    const waterPos = waters.map((water, i) => ({
+      water,
+      x: narrow ? 81 : left + i * 214,
+      y: narrow ? waterTop + i * 128 : waterTop
+    }));
+
+    const cellarH = Math.max(114, ...sources.map((x) => x.h));
+    const lastWater = waterPos[waterPos.length - 1];
+    // the pipe from the collector passes below everything
+    const solarEnd = narrow ? (lastWater?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
+    const height = narrow ? top : sourcesTop + cellarH + 14;
     return {
-      s,
-      x: n < 0 ? first + i * TOP_W : 4 + (n % perRow) * TOP_W,
-      y: n < 0 ? 6 : 32 + Math.floor(n / perRow) * 26
+      width,
+      height,
+      topPos,
+      ventY,
+      solarY,
+      circuitsLeft,
+      circuitPos,
+      supplyY,
+      returnY,
+      sourcesTop,
+      sourcePos,
+      waterPos,
+      lastWater,
+      solarEnd
     };
-  });
-  const extra = topPos.length ? topPos[topPos.length - 1]!.y - 6 : 0;
-
-  const ventY = 36 + extra;
-  const solarY = narrow ? ventY + (hasVent ? 176 : 0) : 36 + extra;
-  const atticEnd = narrow
-    ? solarY + solarSpace
-    : extra + Math.max(hasVent ? 210 : 34, hasSolar ? 28 + solarSpace : 34);
-
-  const circuitsLeft = narrow ? 0 : (width - circuitsW) / 2;
-  const circuitPos = circuits.map((c, i) => {
-    const column = narrow ? 0 : i % columns;
-    const row = narrow ? i : Math.floor(i / columns);
-    return {
-      c,
-      column,
-      x: circuitsLeft + column * COLUMN,
-      y: atticEnd + 16 + row * ROW_H + 40
-    };
-  });
-  const circuitsEnd = atticEnd + 16 + rows * ROW_H;
-
-  // wide: the two main pipes cross the house, with the cellar below them
-  const supplyY = circuitsEnd + 8;
-  const returnY = supplyY + 14;
-
-  // narrow: they run down both sides, hot water and the sources follow the circuits
-  const waterTop = narrow ? circuitsEnd : returnY + 40;
-  const sourcesTop = narrow ? circuitsEnd + waters.length * 128 + 34 : returnY + 40;
-
-  let left = narrow ? 36 : (width - cellarW) / 2;
-  let top = sourcesTop;
-  const sourcePos = sources.map((x) => {
-    const w = sourceW(x.id);
-    const pos = { ...x, x: left, y: top, w };
-    if (narrow) top += x.h + 12;
-    else left += w + 16;
-    return pos;
-  });
-  const waterPos = waters.map((water, i) => ({
-    water,
-    x: narrow ? 81 : left + i * 214,
-    y: narrow ? waterTop + i * 128 : waterTop
-  }));
-
-  const cellarH = Math.max(114, ...sources.map((x) => x.h));
-  const lastWater = waterPos[waterPos.length - 1];
-  // the pipe from the collector passes below everything
-  const solarEnd = narrow ? (lastWater?.y ?? 0) + 122 : sourcesTop + cellarH + 8;
-  const height = narrow ? top : sourcesTop + cellarH + 14;
+  };
+  // on a screen to fill, the arrangement that is drawn larger; otherwise one below the other when narrow
+  const scale = ({ width, height }: { width: number; height: number }) =>
+    Math.min(roomW / width, roomH! / height);
+  const narrow =
+    roomH === undefined ? roomW < 620 : scale(layout(true)) > scale(layout(false));
+  const {
+    width,
+    height,
+    topPos,
+    ventY,
+    solarY,
+    circuitsLeft,
+    circuitPos,
+    supplyY,
+    returnY,
+    sourcesTop,
+    sourcePos,
+    waterPos,
+    lastWater,
+    solarEnd
+  } = layout(narrow);
 
   // connections of the two main pipes, the same list for supply and return
   const taps = (back: boolean): Tap[] =>

@@ -1,13 +1,13 @@
 import { memo, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Link, useBlocker, useNavigate, useParams } from 'react-router';
+import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-router';
 
 import BlockNavigation from 'components/routing/BlockNavigation';
 import { Icon, Listbox, Loader, Message, cx } from 'components/ui';
 import type { IconName } from 'components/ui';
 import { AuthenticatedContext } from 'contexts/authentication';
 import { useI18nContext } from 'i18n/i18n-react';
-import { usePersistState } from 'utils';
+import { isKiosk, usePersistState } from 'utils';
 
 import { ChangesBar } from '../main/ChangesBar';
 import { AwayCard, hasAway } from './AwayCard';
@@ -150,6 +150,10 @@ const SystemMenu = memo(() => {
       : (menus.find((m) => m.id === menu)?.id ??
         // while the devices load there are no menus yet; keep the page of the address
         (data.items.length === 0 && menu ? menu : 'home'));
+
+  // /dashboard/plant?kiosk, for a wall tablet: a page can't open the browser's full screen by itself
+  const { pathname, search } = useLocation();
+  const kiosk = isKiosk(pathname, search);
 
   // a page starts at the top, also when it was opened from a tile far down on Home
   useEffect(() => {
@@ -401,7 +405,7 @@ const SystemMenu = memo(() => {
         items={data.items}
         sensors={sensors}
         stored={lv.stored}
-        save={lv.save}
+        save={kiosk ? undefined : lv.save}
       />
     );
   } else {
@@ -522,6 +526,8 @@ const SystemMenu = memo(() => {
       </>
     );
   }
+
+  if (kiosk) return <div className="sys-kiosk">{body}</div>;
 
   return (
     <>
