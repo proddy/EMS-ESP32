@@ -180,6 +180,12 @@ void UploadFileService::handleUpload(AsyncWebServerRequest * request, const Stri
                 return;
             }
 
+            if (_is_firmware) {
+                // the percentage written, for the upload scripts. A VPN or proxy hides it from the sender
+                const size_t pct = (index + len) * 100 / request->contentLength();
+                emsesp::EMSESP::system_.systemStatus(emsesp::SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING + pct);
+            }
+
             if (final) {
                 if (!_ota.end()) {
                     emsesp::EMSESP::logger().err("OTA update failed: %s", _ota.errorString());

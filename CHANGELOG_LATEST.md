@@ -350,6 +350,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 
 ## Changed
 
+- `/rest/systemStatus` shows the percentage written during a firmware file upload, as it did for an install from a URL. `scripts/upload.py` and `scripts/upload_cli.py` use it for their progress bar, which was wrong over a VPN
 - Removed `/rest/dashboardData`: the web UI no longer reads it. Use `/rest/coreData` and `/rest/deviceData`
 - Application Settings: Tx mode "Off" can be picked without developer mode. It stops EMS-ESP sending anything on the EMS bus and, unlike `system/txpause`, stays off after a restart or firmware update. Some Buderus boilers show error EH258 ("--") when EMS-ESP sends on the bus [#2658](https://github.com/emsesp/EMS-ESP32/discussions/2658)
 - Web UI: the browser tab shows the System Name, for example "EMS-ESP Boiler room", so several gateways are easy to tell apart

@@ -20,6 +20,7 @@
 import hashlib
 import os
 import socket
+import threading
 import time
 from urllib.parse import urlparse
 
@@ -40,9 +41,9 @@ except ImportError:
     from tqdm import tqdm
     from termcolor import cprint
 
-# http.client/urllib3 default is 8–16 KiB, which starves a LAN TCP window.
-UPLOAD_BLOCK_SIZE = 64 * 1024
-UPLOAD_SNDBUF = 256 * 1024
+UPLOAD_BLOCK_SIZE = 16 * 1024
+# Kept small, the progress bar counts bytes as soon as they're in this buffer.
+UPLOAD_SNDBUF = 64 * 1024
 
 
 def print_success(x):
@@ -139,18 +140,47 @@ def post_file(session, upload_url, host_ip, emsesp_url, access_token, filename, 
     })
 
     bar = None
+    done = threading.Event()
+    terminal = None
     if progress_desc is not None:
+        # PlatformIO's output pipe turns every \r into a new line, so draw the bar straight on the terminal
+        try:
+            terminal = open('CON' if os.name == 'nt' else '/dev/tty', 'w')
+        except OSError:
+            pass  # no terminal (CI), tqdm falls back to stderr
         bar = tqdm(
+            file=terminal,
             desc=progress_desc,
             total=encoder.len,
             dynamic_ncols=True,
             unit='B',
             unit_scale=True,
-            unit_divisor=1024,
-            mininterval=0.2
+            unit_divisor=1024
         )
-        monitor = MultipartEncoderMonitor(
-            encoder, lambda m: bar.update(m.bytes_read - bar.n))
+        monitor = MultipartEncoderMonitor(encoder)
+        status_headers = build_headers(host_ip, emsesp_url, access_token=access_token)
+
+        def show_progress():
+            # The device reports the percentage it has written as status 100 + percentage. Older firmware and
+            # Recovery don't, then show the bytes sent. A VPN or proxy can take those much faster than the device.
+            reported = False
+            with requests.Session() as status_session:
+                while not done.wait(1):
+                    try:
+                        status = status_session.get(
+                            f"{emsesp_url}/rest/systemStatus", headers=status_headers, timeout=3).json()['status']
+                    except (requests.RequestException, ValueError, KeyError):
+                        status = 0
+                    if status > 100:
+                        reported = True
+                        bar.n = monitor.len * (status - 100) // 100
+                    elif not reported and time.perf_counter() - started > 3:
+                        bar.n = monitor.bytes_read
+                        if bar.n == monitor.len:
+                            bar.set_description_str('Sent, waiting for the device', refresh=False)
+                    bar.refresh()
+
+        progress = threading.Thread(target=show_progress, daemon=True)
         body = monitor
         content_type = monitor.content_type
         content_length = monitor.len
@@ -171,10 +201,21 @@ def post_file(session, upload_url, host_ip, emsesp_url, access_token, filename, 
     )
 
     started = time.perf_counter()
-    response = session.post(upload_url, data=body, headers=headers, timeout=None)
-    elapsed = time.perf_counter() - started
     if bar is not None:
+        progress.start()
+    try:
+        response = session.post(upload_url, data=body, headers=headers, timeout=None)
+        elapsed = time.perf_counter() - started
+    finally:
+        done.set()
+        if bar is not None:
+            progress.join()
+    if bar is not None:
+        if response.status_code == 200:
+            bar.n = encoder.len
         bar.close()
+    if terminal is not None:
+        terminal.close()
     return response, encoder.len, elapsed
 
 
@@ -276,7 +317,7 @@ def on_upload(source, target, env):
             return 1
         print_success("MD5 accepted")
 
-        print(f"Uploading firmware ({filename})")
+        print(f"Uploading firmware ({filename})", flush=True)
         response, size, elapsed = post_file(
             session, upload_url, host_ip, emsesp_url, access_token,
             filename, firmware, progress_desc='Upload Progress')
