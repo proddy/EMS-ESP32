@@ -126,6 +126,7 @@ A full list of breaking changes can be found in this [discussion](https://github
 - uploading a file while a firmware update was running could stop or crash that update. The second upload is now refused (HTTP 423)
 - a filesystem image (`*littlefs.bin`) that is too big for the board, or isn't a filesystem image, was only refused after the settings were overwritten, or not at all. It's now checked first
 - after a firmware upload failed its MD5 check, the next firmware uploaded without an `.md5` file failed too
+- installing firmware from a URL now also checks that the version in the file matches the file name, so an older official build can't be sent instead. Installing a build up to 3.10.0-dev.36 from a URL asks for "Install anyway" first
 - installing firmware from a URL failed with "connection failed" when GitHub took more than 3 seconds to answer, it now waits up to 10 seconds
 - restoring a system backup wrote the firmware versions and install dates of the old partitions back, so the System page could show a version for the other partition that isn't on the board
 - "EMS bus lost, no poll to EMS-ESP" was logged when the main loop was busy for 30 seconds while the bus was fine, polls are now timed with the live clock

@@ -966,6 +966,22 @@ void security_test_firmware_url() {
     TEST_ASSERT_FALSE(FirmwareURL::redirect_allowed("https://github.com/someone/repo/releases/download/x.bin"));
 }
 
+// an official build of another version can't be sent instead of the one in the URL
+void security_test_firmware_url_version() {
+    const char * dev = "https://github.com/emsesp/EMS-ESP32/releases/download/latest/EMS-ESP-3_10_0-dev_38-ESP32S3-16MB+.bin";
+    TEST_ASSERT_TRUE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0-dev.38"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0-dev.37"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0-dev.3"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "3.10.0"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP", "")); // builds from before the version was in the image
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "", "3.10.0-dev.38"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(dev, "EMS-ESP-Recovery", "3.10.0-dev.38"));
+
+    const char * recovery = "https://github.com/emsesp/EMS-ESP32/releases/download/v3.10.0/EMS-ESP-Recovery-1_1_2-ESP32-16MB+.bin";
+    TEST_ASSERT_TRUE(FirmwareURL::names_image(recovery, "EMS-ESP-Recovery", "1.1.2"));
+    TEST_ASSERT_FALSE(FirmwareURL::names_image(recovery, "EMS-ESP", "1.1.2"));
+}
+
 // a number outside the entity's min and max is refused, whichever way it's written
 void security_test_write_range() {
     JsonDocument doc_in;
@@ -1238,6 +1254,7 @@ void run_security_tests() {
     RUN_TEST(security_test_password_confirm);
     RUN_TEST(security_test_password_required_actions);
     RUN_TEST(security_test_firmware_url);
+    RUN_TEST(security_test_firmware_url_version);
     RUN_TEST(security_test_write_range);
     RUN_TEST(security_test_write_limiter_repeat);
     RUN_TEST(security_test_write_limiter_limit);

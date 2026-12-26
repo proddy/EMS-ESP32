@@ -32,14 +32,20 @@ bool OtaUpdater::isCompatibleFirmware(const uint8_t * data, size_t len) {
     return len <= 12 || (data[0] == ESP_IMAGE_HEADER_MAGIC && data[12] == chip_id);
 }
 
-bool OtaUpdater::isRecoveryFirmware(const uint8_t * data, size_t len) {
+bool OtaUpdater::readAppDesc(const uint8_t * data, size_t len, esp_app_desc_t & desc) {
     constexpr size_t offset = sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
     if (len < offset + offsetof(esp_app_desc_t, time)) {
         return false;
     }
-    esp_app_desc_t desc;
     memcpy(&desc, data + offset, offsetof(esp_app_desc_t, time));
-    return desc.magic_word == ESP_APP_DESC_MAGIC_WORD && strncmp(desc.project_name, RECOVERY_PROJECT_NAME, sizeof(desc.project_name)) == 0;
+    desc.version[sizeof(desc.version) - 1]           = '\0';
+    desc.project_name[sizeof(desc.project_name) - 1] = '\0';
+    return desc.magic_word == ESP_APP_DESC_MAGIC_WORD;
+}
+
+bool OtaUpdater::isRecoveryFirmware(const uint8_t * data, size_t len) {
+    esp_app_desc_t desc;
+    return readAppDesc(data, len, desc) && strncmp(desc.project_name, RECOVERY_PROJECT_NAME, sizeof(desc.project_name)) == 0;
 }
 
 bool OtaUpdater::isRecoveryPartition(const esp_partition_t * partition, esp_app_desc_t * desc) {

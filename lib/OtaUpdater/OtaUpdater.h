@@ -25,7 +25,8 @@ class OtaUpdater {
     // checks the ESP image magic byte and that the chip id matches the chip we're running on
     static bool isCompatibleFirmware(const uint8_t * data, size_t len);
 
-    // checks the app description at the start of an image, needs the first 112 bytes
+    // project name and version from the app description at the start of an image, needs the first 112 bytes
+    static bool readAppDesc(const uint8_t * data, size_t len, esp_app_desc_t & desc);
     static bool isRecoveryFirmware(const uint8_t * data, size_t len);
     // fills in desc if the partition holds the recovery firmware
     static bool isRecoveryPartition(const esp_partition_t * partition, esp_app_desc_t * desc = nullptr);
