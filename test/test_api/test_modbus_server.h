@@ -79,6 +79,7 @@ class AsyncServer {
 #include "../../lib/eModbus/src/ModbusTypeDefs.cpp"
 #include "../../lib/eModbus/src/ModbusMessage.cpp"
 #include "../../lib/eModbus/src/ModbusServer.cpp"
+#undef LOCAL_LOG_LEVEL // set by the files above, the next one defines its own
 #include "../../lib/eModbus/src/ModbusServerTCPasync.cpp"
 
 class TestServer : public ModbusServerTCPasync {
