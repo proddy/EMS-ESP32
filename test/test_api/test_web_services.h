@@ -589,6 +589,25 @@ void modbus_write_reply_test() {
     TEST_ASSERT_TRUE(single == std::vector<uint8_t>({id, 0x06, hi, lo, 0, 42}));
     const auto multiple = Modbus::handleWrite(ModbusMessage({id, 0x10, hi, lo, 0, 1, 2, 0, 42}))._data;
     TEST_ASSERT_TRUE(multiple == std::vector<uint8_t>({id, 0x10, hi, lo, 0, 1}));
+
+    // registers are in °C (here * 10), also when the unit is °F. The thermostat takes half degrees
+    const auto write = [&](uint16_t value) -> int {
+        const auto reply = Modbus::handleWrite(ModbusMessage({id, 0x06, hi, lo, (uint8_t)(value >> 8), (uint8_t)(value & 0xFF)}))._data;
+        int        sent  = -1;
+        for (const auto & tx : EMSESP::txservice_.queue()) {
+            if (reply[1] == 0x06 && tx.telegram_->operation == Telegram::Operation::TX_WRITE) {
+                sent = tx.telegram_->message_data[0]; // the last one
+            }
+        }
+        return sent;
+    };
+    TEST_ASSERT_EQUAL(42, write(210));
+    EMSESP::system_.fahrenheit(true);
+    const int normal = write(205), highest = write(300), too_high = write(500);
+    EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_EQUAL(41, normal);
+    TEST_ASSERT_EQUAL(60, highest);
+    TEST_ASSERT_EQUAL(-1, too_high);
 }
 
 void run_web_services_tests() {

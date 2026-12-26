@@ -1605,7 +1605,15 @@ void set_temperature_rounding_test() {
     std::string json;
     serializeJson(doc, json);
     TEST_ASSERT_NOT_NULL_MESSAGE(strstr(json.c_str(), "\"value\":-2,"), json.c_str());
+    JsonDocument modbus; // a Modbus write is in °C, passed on as a difference in °F
+    for (const auto & dev : EMSESP::emsdevices) {
+        dev->modbus_value_to_json(DeviceValueTAG::TAG_HC2, "offsettemp", {0, 2}, modbus.to<JsonObject>());
+        if (modbus["value"].is<float>()) {
+            break;
+        }
+    }
     EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_EQUAL_FLOAT(3.6, modbus["value"].as<float>());
     TEST_ASSERT_TRUE(write_queued(0x2B0, 2, 2));
     TEST_ASSERT_TRUE(write_queued(0x2B0, 3, 0xFE));
     TEST_ASSERT_TRUE(write_queued(0x2BA, 8, 38));
@@ -1737,6 +1745,7 @@ void collectorarea_test() {
 #include "test_web_services.h"
 #include "test_button.h"
 #include "test_telnet.h"
+#include "test_modbus_server.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -1791,6 +1800,7 @@ int main() {
     run_web_services_tests();
     run_button_tests();
     run_telnet_tests();
+    run_modbus_server_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(eebus_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication

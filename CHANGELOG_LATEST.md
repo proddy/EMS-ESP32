@@ -369,6 +369,8 @@ A full list of breaking changes can be found in this [discussion](https://github
 - With Fahrenheit, the solar pump on/off differences of SM50, SM100 and SM200 were shown 32 too high, and saving one sent a wrong value
 - With Fahrenheit, setting the thermostat's `offsettemp` sent a wrong value (3.6 °F sent -16 instead of 2), also when restoring a heating backup
 - With Fahrenheit, `solarinfl`, `currsolarinfl` and the temperature sensor offset in the console's `show values` were shown 32 too high. An automation that writes `solarinfl` in °F has to send the difference now, 0 instead of 32
+- With Fahrenheit, a temperature written over Modbus was taken as °F although the registers are in °C, so 21 °C was refused and 50 °C was set as 10 °C
+- Modbus: a request with an invalid length could hang the gateway, and a client that disconnected in the middle of a request leaked memory
 - Schematic: with Fahrenheit, a heating circuit in setback or without heat demand was shown as heating
 - Saving the Custom Entities page no longer puts back old values of RAM and NVS entities that a schedule or command changed in the meantime
 - CR11: switching from off to manual sets 5 °C instead of 25 °C [#2437](https://github.com/emsesp/EMS-ESP32/issues/2437)
