@@ -454,13 +454,14 @@ const HouseSvg = ({
           </text>
         )}
       </g>
-      {/* supply (warm) and return (cold) between outdoor and indoor unit */}
+      {/* warm and cold pipe between outdoor and indoor unit */}
       <Pipe d="M66 128 H104 V146 H112" color="var(--hp-warm)" active={flowing} />
       <Pipe d="M112 158 H66" color="var(--hp-cold)" active={flowing} />
-      <text x="82" y="123" textAnchor="middle" className="sys-hp-lbl warm">
+      {/* heating water temperatures, in the house: on a split unit the pipes outside carry refrigerant */}
+      <text x="162" y="149" className="sys-hp-lbl warm">
         {supply}
       </text>
-      <text x="82" y="170" textAnchor="middle" className="sys-hp-lbl cold">
+      <text x="230" y="149" textAnchor="end" className="sys-hp-lbl cold">
         {ret}
       </text>
       {/* indoor unit / booster, volume flow inside */}
