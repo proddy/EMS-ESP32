@@ -438,6 +438,16 @@ bool Ventilation::write_enum(const char * value, const char * const ** options, 
     return true;
 }
 
+bool Ventilation::write_temperature(const char * value, const uint16_t type_id, const uint8_t offset) {
+    int v;
+    if (!Helpers::value2temperature(value, v)) {
+        return false;
+    }
+
+    write_command(type_id, offset, static_cast<uint8_t>(v), type_id);
+    return true;
+}
+
 // writes a single byte setting, value is in the entity's unit and rounded to the device's step
 bool Ventilation::write_number(const char * value, const uint16_t type_id, const uint8_t offset, const uint8_t step) {
     int v;

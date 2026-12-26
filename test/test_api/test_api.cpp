@@ -1574,6 +1574,56 @@ void set_temperature_rounding_test() {
     TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 0xFE));
 }
 
+// each write goes to the offset the value is read from, and a value in °F is sent in °C
+void device_write_test() {
+    using DT   = EMSdevice::DeviceType;
+    using TAG  = DeviceValueTAG;
+    auto write = [](uint8_t type, const char * cmd, const char * value, int8_t tag) {
+        JsonDocument doc;
+        const auto   ret = Command::call(type, cmd, value, true, tag, doc.to<JsonObject>());
+        TEST_ASSERT_EQUAL_MESSAGE(CommandRet::OK, ret, doc["message"] | cmd);
+    };
+    add_device(0x20, 160); // MM100
+    add_device(0x60, 228); // AM200
+    add_device(0x30, 163); // SM100
+    add_device(0x2A, 163); // SM100 as dhw3
+    EMSESP::rxservice_.loop();
+    // a write goes to the device that has a value for it
+    uart_telegram("10 00 FF 00 00 65 03 00 02 1E 32 4B 00 00 00 00 00 11 00 01 04"); // FW120 hc1
+    uart_telegram("20 00 FF 00 01 D7 00 00 00 00 00 1E 00 00 00 00");
+    uart_telegram("60 00 FF 00 04 4C 00 01 00 00 00 00 32 37 00 78 00 78 00 00 05 05 00 00 00 10 00 00");
+    uart_telegram("30 00 FF 00 02 5A 5A 00 00 5A 5A 00 00 28 50"); // difference 4 off, 8 on
+    uart_telegram("2A 00 FF 00 06 A5 00 00 00 03");                // 3x3min
+    uart_telegram("08 00 EA 14 46");
+    uart_telegram("11 00 FF 00 01 A8 00 00 00 2A"); // UI800 hc4, the only thermostat with it
+    uart_telegram("11 00 FF 03 01 94 02");          // remote CR10
+    EMSESP::rxservice_.loop();
+
+    write(DT::THERMOSTAT, "heatingtype", "floor", TAG::TAG_HC1);
+    TEST_ASSERT_TRUE(write_queued(0x165, 2, 4));
+    TEST_ASSERT_FALSE(write_queued(0x165, 0, 4)); // that is controlmode
+    write(DT::WATER, "circmode", "3x3min", TAG::TAG_DHW3);
+    TEST_ASSERT_TRUE(write_queued(0x7A5, 3, 3));
+
+    // a change of the remote keeps the emulated room temperature
+    write(DT::THERMOSTAT, "remotetemp", "21", TAG::TAG_HC4);
+    write(DT::THERMOSTAT, "control", "CR10H", TAG::TAG_HC4);
+    TEST_ASSERT_EQUAL(Roomctrl::RC100H, Roomctrl::type(3));
+    TEST_ASSERT_TRUE(Roomctrl::is_remote(3));
+    write(DT::THERMOSTAT, "remotetemp", "-1", TAG::TAG_HC4);
+
+    EMSESP::system_.fahrenheit(true);
+    write(DT::MIXER, "flowsettemp", "95", TAG::TAG_HC1);
+    write(DT::HEATSOURCE, "setflowtemp", "140", TAG::TAG_AHS1);
+    write(DT::BOILER, "maxtemp", "140", TAG::TAG_DHW1);
+    write(DT::SOLAR, "turnondiff", "14.4", TAG::TAG_DEVICE_DATA);
+    EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_TRUE(write_queued(0x2E1, 1, 35));
+    TEST_ASSERT_TRUE(write_queued(0x54C, 7, 60));
+    TEST_ASSERT_TRUE(write_queued(0xEA, 20, 60));
+    TEST_ASSERT_TRUE(write_queued(0x35A, 8, 80));
+}
+
 // heat pump 0x0484: the reply can start at the low byte of hphystpool (bytes 33 and 34)
 void hphystpool_test() {
     auto boiler =
@@ -1724,6 +1774,7 @@ int main() {
     RUN_TEST(command_keeps_caller_limits_test);
     RUN_TEST(empty_version_test);
     run_echo_split_tests();
+    RUN_TEST(device_write_test);
     RUN_TEST(chargeduration_test);
     RUN_TEST(collectorarea_test);
     RUN_TEST(hphystpool_test);

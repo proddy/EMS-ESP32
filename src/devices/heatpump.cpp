@@ -465,7 +465,7 @@ bool Heatpump::set_energyPricePV(const char * value, const int8_t id) {
 
 bool Heatpump::set_switchOverTemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 

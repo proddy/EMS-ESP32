@@ -2500,7 +2500,7 @@ void Thermostat::process_RC35Timer(const std::shared_ptr<const Telegram> & teleg
     }
 }
 
-// type 0x9A (HC1)
+// type 0xA9
 void Thermostat::process_RC30Vacation(const std::shared_ptr<const Telegram> & telegram) {
     if ((telegram->offset + telegram->message_length) > 57) {
         return;
@@ -3402,18 +3402,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
             if (hc->remotetemp >= 0 && ctrl > 0) {
-                if (ctrl == 2) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 3) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 5) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC120RF, hc->hc(), hc->remotetemp); // RC120
-                } else if (ctrl == 6) {
-                    Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
-                } else {
-                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
-                }
+                apply_remote(hc);
             }
 
             return true;
@@ -3423,12 +3412,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
             if (hc->remotetemp >= 0 && ctrl > 0) {
-                if (ctrl == 6) {
-                    Roomctrl::set_remotetemp(Roomctrl::RT800, hc->hc(), hc->remotetemp);
-                } else {
-                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
-                }
+                apply_remote(hc);
             }
 
             return true;
@@ -3441,18 +3425,7 @@ bool Thermostat::set_control(const char * value, const int8_t id) {
             write_command(hpmode_typeids[hc->hc()], 3, ctrl);
             hc->control = ctrl; // set in advance, dont wait for verify
             if (hc->remotetemp >= 0 && ctrl > 0) {
-                if (ctrl == 1) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC200, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 2) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100, hc->hc(), hc->remotetemp);
-                } else if (ctrl == 3) {
-                    Roomctrl::set_remotetemp(Roomctrl::RC100H, hc->hc(), hc->remotetemp);
-                } else {
-                    hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
-                    Roomctrl::set_remotetemp(0, hc->hc(), EMS_VALUE_INT16_NOTSET);
-                }
-
-                // Roomctrl::set_remotetemp(ctrl == 1 ? Roomctrl::RC200 : ctrl == 3 ? Roomctrl::RC100H : Roomctrl::RC100, hc->hc(), hc->remotetemp);
+                apply_remote(hc);
             }
 
             return true;
@@ -4035,7 +4008,7 @@ bool Thermostat::set_RC30Vacation(const char * value, const int8_t id) {
     }
 
     // RC30
-    write_command(0xA9, 1 + 7 * (id - 1), data, 6, 0x9A);
+    write_command(0xA9, 1 + 7 * (id - 1), data, 6, 0xA9);
     return true;
 }
 
@@ -4409,7 +4382,7 @@ bool Thermostat::set_mode_n(const uint8_t mode, const int8_t id) {
                 return true;
             }
 
-            set_mode_value = 50; // set selTemp to 5 degrees
+            set_mode_value = 10; // set selTemp to 5 degrees, is * 2
         }
 
         break;
@@ -4812,7 +4785,7 @@ bool Thermostat::set_heatingtype(const char * value, const int8_t id) {
     uint8_t set;
     if (model() == EMSdevice::EMS_DEVICE_FLAG_JUNKERS) {
         if (!has_flags(EMSdevice::EMS_DEVICE_FLAG_JUNKERS_OLD) && Helpers::value2enum(value, set, FL_(enum_heatingtype1))) {
-            write_command(set_typeids[hc->hc()], 0, set, set_typeids[hc->hc()]);
+            write_command(set_typeids[hc->hc()], 2, set, set_typeids[hc->hc()]);
             return true;
         }
     } else if (model() == EMSdevice::EMS_DEVICE_FLAG_RC35 || model() == EMSdevice::EMS_DEVICE_FLAG_RC30_N) {

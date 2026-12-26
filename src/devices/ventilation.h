@@ -108,10 +108,10 @@ class Ventilation : public EMSdevice {
     bool set_ventMode(const char * value, const int8_t id);
     bool set_bypass(const char * value, const int8_t id);
     bool set_bypassMinOutdoorTemp(const char * value, const int8_t id) {
-        return write_number(value, 0x55C, 2);
+        return write_temperature(value, 0x55C, 2);
     }
     bool set_bypassMaxSupplyTemp(const char * value, const int8_t id) {
-        return write_number(value, 0x55C, 3);
+        return write_temperature(value, 0x55C, 3);
     }
     bool set_filterReset(const char * value, const int8_t id);
     bool set_sleepDuration(const char * value, const int8_t id) {
@@ -149,6 +149,7 @@ class Ventilation : public EMSdevice {
     }
     bool set_airflowNominal(const char * value, const int8_t id);
     bool write_enum(const char * value, const char * const ** options, const uint16_t type_id, const uint8_t offset);
+    bool write_temperature(const char * value, const uint16_t type_id, const uint8_t offset);
     bool write_number(const char * value, const uint16_t type_id, const uint8_t offset, const uint8_t step = 1);
 
     void update_mode(); // combines 0x56B and 0x589 into mode_

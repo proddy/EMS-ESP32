@@ -273,7 +273,7 @@ bool Heatsource::set_mixRuntime(const char * value, const int8_t id) {
 // pos 07: Set flow temp AHS (°C) (Buffer)
 bool Heatsource::set_setFlowTemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 

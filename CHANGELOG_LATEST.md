@@ -362,6 +362,13 @@ A full list of breaking changes can be found in this [discussion](https://github
 - A `coldshot` asked for while the shower was paused could start at the next hot water use
 - Opening the Web UI no longer checks for a new version online every time, at most once an hour, as it holds up the gateway
 - Console: analog sensors show their real type, and counters above 65535 their real value
+- Junkers thermostats (FW120, FW100): setting `heatingtype` changed `controlmode` instead
+- With Fahrenheit, these settings were sent in °F as if they were °C: mixer `flowsettemp`, boiler hot water `maxtemp`, AM200 `setflowtemp`, heat pump `switchovertemp`, ventilation bypass temperatures, and the hot water hysteresis and flow offset of an IPM
+- With Fahrenheit, the solar pump on/off differences of SM50, SM100 and SM200 were shown 32 too high, and saving one sent a wrong value
+- CR11: switching from off to manual sets 5 °C instead of 25 °C [#2437](https://github.com/emsesp/EMS-ESP32/issues/2437)
+- Hot water `circmode` of SM100 and IPM modules: the shown modes such as `3x3min` can be set, `auto` no longer sets `2x3min`, and the IPM shows the right names
+- UI800: changing `control` to CR10, CR10H or CR20RF no longer switches `remotetemp` off
+- RC30: a changed vacation is read back at once
 
 ## Changed
 

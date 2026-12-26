@@ -3295,7 +3295,7 @@ bool Boiler::set_ww_maxpower(const char * value, const int8_t id) {
 // set dhw maximum temperature
 bool Boiler::set_ww_maxtemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 

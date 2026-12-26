@@ -174,14 +174,14 @@ Solar::Solar(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPumpTurnonDiff),
-                              DeviceValueUOM::DEGREES,
+                              DeviceValueUOM::DEGREES_R,
                               MAKE_CF_CB(set_TurnonDiff));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &solarPumpTurnoffDiff_,
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPumpTurnoffDiff),
-                              DeviceValueUOM::DEGREES,
+                              DeviceValueUOM::DEGREES_R,
                               MAKE_CF_CB(set_TurnoffDiff));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &collector2Temp_,
@@ -339,14 +339,14 @@ Solar::Solar(uint8_t device_type, uint8_t device_id, uint8_t product_id, const c
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPump2TurnonDiff),
-                              DeviceValueUOM::DEGREES,
+                              DeviceValueUOM::DEGREES_R,
                               MAKE_CF_CB(set_TurnonDiff2));
         register_device_value(DeviceValueTAG::TAG_DEVICE_DATA,
                               &solarPump2TurnoffDiff_,
                               DeviceValueType::UINT8,
                               DeviceValueNumOp::DV_NUMOP_DIV10,
                               FL_(solarPump2TurnoffDiff),
-                              DeviceValueUOM::DEGREES,
+                              DeviceValueUOM::DEGREES_R,
                               MAKE_CF_CB(set_TurnoffDiff2));
         register_device_value( // pump kick for vacuum collector, 00=off
             DeviceValueTAG::TAG_DEVICE_DATA,

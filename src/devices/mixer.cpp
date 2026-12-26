@@ -187,7 +187,7 @@ void Mixer::process_IPMSetMessage(const std::shared_ptr<const Telegram> & telegr
 
 bool Mixer::set_flowSetTemp(const char * value, const int8_t id) {
     int v;
-    if (!Helpers::value2number(value, v)) {
+    if (!Helpers::value2temperature(value, v)) {
         return false;
     }
 
