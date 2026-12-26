@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { useI18nContext } from 'i18n/i18n-react';
 
-import { hasHpSchematic, hpStatus } from './HpSchematic';
+import { clamp01, hasHpSchematic, hpStatus } from './HpSchematic';
 import type { PlacedSensor } from './PlantSensors';
 import { heatingCircuits } from './Tiles';
 import { useFormat } from './ValueRow';
@@ -788,6 +788,8 @@ const HotWater = ({
   const { LL } = useI18nContext();
   const { no, temp, celsius, set, charging, circ } = water;
   const clip = `sys-plant-tank-${no}`;
+  // warm water collects at the top: none at 10 °C, all of it at 60 °C
+  const warm = celsius === undefined ? undefined : 94 * clamp01((celsius - 10) / 50);
   return (
     <Part label={name} onOpen={onOpen}>
       <g transform={`translate(${x - 122},-6)`}>
@@ -803,16 +805,17 @@ const HotWater = ({
           rx="20"
           fill="var(--paper)"
         />
-        {celsius !== undefined && (
-          <rect
-            clipPath={`url(#${clip})`}
-            x="134"
-            y={y + 110 - 94 * Math.max(0.1, Math.min(1, celsius / 60))}
-            width="48"
-            height="94"
-            fill={celsius >= 45 ? WARM : COLD}
-            fillOpacity="0.55"
-          />
+        {warm !== undefined && (
+          <g clipPath={`url(#${clip})`} fillOpacity="0.55">
+            <rect x="134" y={y + 16} width="48" height={warm} fill={WARM} />
+            <rect
+              x="134"
+              y={y + 16 + warm}
+              width="48"
+              height={94 - warm}
+              fill={COLD}
+            />
+          </g>
         )}
         <rect
           x="134"

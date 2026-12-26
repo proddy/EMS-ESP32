@@ -499,19 +499,33 @@ describe('hardware that reports differently', () => {
     });
   });
 
-  it('fills the tank by Celsius when Fahrenheit is shown', () => {
-    const tank = (v: number) =>
-      render([
-        item('boiler:curflowtemp', 90),
-        item('boiler:dhw/curtemp', v, 'dhw', DeviceValueUOM.FAHRENHEIT)
+  it('draws warm water above the cold, by Celsius when Fahrenheit is shown', () => {
+    // [y, height] of the warm and the cold part
+    const tank = (v: number, unit: DeviceValueUOM) => {
+      const html = render([
+        item('boiler:curflowtemp', 40, '', unit),
+        item('boiler:dhw/curtemp', v, 'dhw', unit)
       ]);
-    expect(tank(86)).toContain('fill="var(--hp-cold)" fill-opacity');
-    expect(tank(130)).toContain('fill="var(--hp-warm)" fill-opacity');
+      return ['warm', 'cold'].map((part) =>
+        new RegExp(
+          `y="([\\d.]+)" width="48" height="([\\d.]+)" fill="var\\(--hp-${part}\\)"`
+        )
+          .exec(html)!
+          .slice(1)
+          .map(Number)
+      );
+    };
+    const [warm, cold] = tank(35, DeviceValueUOM.DEGREES);
+    expect([warm![1], cold![1]]).toEqual([47, 47]);
+    expect(cold![0]).toBe(warm![0]! + 47);
+    expect(tank(95, DeviceValueUOM.FAHRENHEIT)).toEqual([warm, cold]);
+    expect(tank(5, DeviceValueUOM.DEGREES)[0]![1]).toBe(0);
+    expect(tank(70, DeviceValueUOM.DEGREES)[1]![1]).toBe(0);
   });
 });
 
 describe('tank of the heat pump schematic', () => {
-  // the height of the water in the tank
+  // the height of the warm water in the tank
   const fill = (unit: DeviceValueUOM, temp: number, set: number) => {
     const html = renderToStaticMarkup(
       createElement(TypesafeI18n, {
@@ -529,12 +543,15 @@ describe('tank of the heat pump schematic', () => {
         )
       })
     );
-    const height = /width="22" height="([\d.]+)"/.exec(html)![1]!;
+    const height = /width="22" height="([\d.]+)" fill="var\(--hp-warm\)"/.exec(
+      html
+    )![1]!;
     return Math.round(Number(height) * 10) / 10;
   };
 
   it('is filled the same in Fahrenheit as in Celsius', () => {
     const half = fill(DeviceValueUOM.DEGREES, 30, 50);
+    expect(half).toBe(30);
     expect(fill(DeviceValueUOM.FAHRENHEIT, 86, 122)).toBe(half);
   });
 });
