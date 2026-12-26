@@ -123,6 +123,9 @@ A full list of breaking changes can be found in this [discussion](https://github
 - an analog RGB output accepted any number, so a value above 999999 showed the wrong colour. Values outside `RRGGBB` (0 to 99 per colour) are now refused
 - the shower sensors (shower active and shower duration) could disappear from Home Assistant after the MQTT broker reconnected, and the shower active state was not sent again. Both are now re-sent on every MQTT connection
 - restoring a backup from a 3.9.0 development build changed an EMS Bus ID of 0x0B, set on purpose, to 0x49
+- uploading a file while a firmware update was running could stop or crash that update. The second upload is now refused (HTTP 423)
+- a filesystem image (`*littlefs.bin`) that is too big for the board, or isn't a filesystem image, was only refused after the settings were overwritten, or not at all. It's now checked first
+- after a firmware upload failed its MD5 check, the next firmware uploaded without an `.md5` file failed too
 - installing firmware from a URL failed with "connection failed" when GitHub took more than 3 seconds to answer, it now waits up to 10 seconds
 - restoring a system backup wrote the firmware versions and install dates of the old partitions back, so the System page could show a version for the other partition that isn't on the board
 - "EMS bus lost, no poll to EMS-ESP" was logged when the main loop was busy for 30 seconds while the bus was fine, polls are now timed with the live clock

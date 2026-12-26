@@ -4010,7 +4010,7 @@ bool System::uploadFirmwareURL(const char * url, bool allow_custom) {
     }
 #endif
 
-    if (!ota->beginFirmware(firmware_size, target, !is_recovery)) {
+    if (!ota->beginFirmware(firmware_size, target)) {
         LOG_ERROR("%s upload failed - %s", is_recovery ? "Recovery firmware" : "Firmware", ota->errorString());
         return false; // error
     }

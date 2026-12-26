@@ -62,6 +62,7 @@ UPLOAD_ERRORS = {
     412: "The device refused it because it isn't an official EMS-ESP build. Firmware from 2 Nov 2026 onwards installs it anyway "
          "when uploaded with this script. An older 3.9.0 dev build only accepts it after running 'allow unsigned' in its console, "
          "or flash it over USB once.",
+    423: "Another upload or update is running on the device. Try again when it has finished.",
     428: "The device asked for the password again. Upload again.",
     500: "The device couldn't install the file. It may be built for a different board (for example an S3 build on an ESP32), "
          "or the MD5 didn't match. The device's log says why.",
