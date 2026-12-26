@@ -238,6 +238,18 @@ describe('what is shown', () => {
     expect(html).not.toContain('>Outside');
   });
 
+  it('takes the flow temperature where it leaves the heat source', () => {
+    const buffered = [
+      ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp'),
+      item('boiler:curflowtemp', 20.9)
+    ];
+    expect(plantData(buffered).flowTemp).toBe(35);
+    const noTc1 = buffered.filter((i) => i.key !== 'boiler:hptc1');
+    expect(plantData(noTc1).flowTemp).toBe(20.9);
+    // hybrid: curflowtemp is the gas boiler's
+    expect(plantData([...boiler, ...heatPump]).flowTemp).toBe(53.4);
+  });
+
   it('takes the output of a burner that reports no flame', () => {
     const html = render([
       item('boiler:curflowtemp', 50),
@@ -380,6 +392,49 @@ describe('hardware that reports differently', () => {
     // the other circuit does not cool
     const [first, second] = plantCircuits([coolingOn, ...circuit(1), ...circuit(2)]);
     expect([first!.cooling, second!.cooling]).toEqual([true, false]);
+  });
+
+  it('sends no water to the circuits while the heat pump makes hot water', () => {
+    const moving = (html: string) => html.split('class="sys-hp-flow"').length - 1;
+    for (const width of [1200, 400]) {
+      for (const mixed of [false, true]) {
+        const hotWater = [...heatPump, activity(3, 'hot water'), ...water(1)];
+        const stopped = circuit(1, mixed).map((i) =>
+          i.key === 'mixer:hc/pumpstatus'
+            ? item(i.key, 'off', 'hc1')
+            : i.key === 'thermostat:hc/targetflowtemp'
+              ? item(i.key, 0, 'hc1')
+              : i
+        );
+        const running = render([...hotWater, ...circuit(1, mixed)], width);
+        // the pipes move as if the circuit were off, its radiator stays warm
+        expect(moving(running)).toBe(
+          moving(render([...hotWater, ...stopped], width))
+        );
+        expect(running).toContain('sys-plant-wisp');
+      }
+    }
+    // the boiler of a hybrid may heat the circuits meanwhile
+    const hybrid = [...boiler, ...heatPump, activity(3, 'hot water')];
+    expect(plantData(hybrid).circuitsCutOff).toBe(false);
+  });
+
+  it('shows the system flow at a circuit without a mixing valve', () => {
+    const buffered = [
+      ...heatPump.filter((i) => i.key !== 'boiler:curflowtemp'),
+      item('boiler:curflowtemp', 20.9)
+    ];
+    expect(render([...buffered, ...circuit(1)])).toContain('20.9°');
+    // a mixed circuit has its own, a sensor placed there wins, and without TC1 or on a
+    // hybrid the main pipe already shows it
+    expect(render([...buffered, ...circuit(1, true)])).not.toContain('20.9°');
+    const placed = { slot: 'hc1.flow', key: 't1', name: 'mine', value: '22.5°' };
+    const own = render([...buffered, ...circuit(1)], 1200, [placed]);
+    expect(own).toContain('22.5°');
+    expect(own).not.toContain('20.9°');
+    const noTc1 = buffered.filter((i) => i.key !== 'boiler:hptc1');
+    expect(plantData(noTc1).systemFlow).toBeUndefined();
+    expect(plantData([...boiler, ...heatPump]).systemFlow).toBeUndefined();
   });
 
   it('shows a heat pump off while the utility blocks it', () => {

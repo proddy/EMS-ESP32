@@ -866,6 +866,8 @@ const Circuit = ({
   width,
   returnX,
   onOpen,
+  cutOff,
+  systemFlow,
   flowSensor,
   returnSensor
 }: {
@@ -874,41 +876,47 @@ const Circuit = ({
   width: number;
   returnX: number;
   onOpen: () => void;
+  cutOff: boolean; // no water from the source, its pump may still run
+  systemFlow: number | undefined;
   flowSensor?: PlacedSensor | undefined;
   returnSensor?: PlacedSensor | undefined;
 }) => {
   const { LL } = useI18nContext();
   const share = c.valve === undefined ? 1 : Math.max(0, Math.min(1, c.valve / 100));
   const heat = takesHeat(c);
+  const flows = c.on && !cutOff;
   const color = `color-mix(in srgb, ${WARM} ${Math.round(share * 100)}%, ${COLD})`;
   const name = LL.SYS_HC(c.tag.slice(2));
+  // a sensor the user placed here wins over the system's flow
+  const flow =
+    c.flow ?? (c.valve === undefined && !flowSensor ? systemFlow : undefined);
   return (
     <Part label={name} onOpen={onOpen}>
       {c.valve === undefined ? (
-        <Pipe d={`M20 ${y} H126`} color={WARM} active={c.on} />
+        <Pipe d={`M20 ${y} H126`} color={WARM} active={flows} />
       ) : (
         <>
           {/* the thicker a way into the valve, the more water takes it */}
           <Pipe
             d={`M20 ${y} H80`}
             color={WARM}
-            active={heat}
+            active={heat && !cutOff}
             width={2 + 5 * share}
           />
           <Pipe
             d={`M126 ${y + 28} H90 V${y + 10}`}
             color={COLD}
-            active={c.on && share < 1}
+            active={flows && share < 1}
             width={2 + 5 * (1 - share)}
           />
-          <Pipe d={`M100 ${y} H126`} color={color} active={c.on} width={6} />
+          <Pipe d={`M100 ${y} H126`} color={color} active={flows} width={6} />
         </>
       )}
-      <Pipe d={`M${118 + width} ${y} H${returnX}`} color={COLD} active={c.on} />
+      <Pipe d={`M${118 + width} ${y} H${returnX}`} color={COLD} active={flows} />
       {c.hasPump && <Pump x={c.valve === undefined ? 74 : 52} y={y} on={c.on} />}
       {c.valve !== undefined && <Mixer x={90} y={y} share={share} on={c.on} />}
-      {c.flow !== undefined && (
-        <Chip x={84} y={y - 24} value={deg(c.flow)} color={color} />
+      {flow !== undefined && (
+        <Chip x={84} y={y - 24} value={deg(flow)} color={color} />
       )}
       {c.flow === undefined && flowSensor && (
         <SensorChip x={84} y={y - 24} sensor={flowSensor} color={WARM} />
@@ -1093,19 +1101,28 @@ export const plantData = (items: readonly SysItem[]) => {
   const burner = burnGas ?? get('boiler:curburnpow');
   const power = numVal(get('boiler:curburnpow')) ?? 0;
   const hasHeatPump = hasHpSchematic(items);
+  // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module.
+  // Heat pumps report a burner power too, only a real burner (hybrid) sends burngas.
+  const hasBoiler =
+    items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burnGas);
+  // a heat pump's curflowtemp can be behind the buffer, TC1 is what leaves the heat pump
+  const tc1 = hasBoiler ? undefined : numVal(hp('hptc1'));
+  const curFlow = numVal(get('boiler:curflowtemp'));
+  const hpState = hpStatus(items);
   const collector = get('solar:collectortemp');
   const solarPump = get('solar:solarpump');
   const vent = (name: string) => get(`ventilation:${name}`);
 
   return {
-    flowTemp: numVal(get('boiler:curflowtemp')),
+    flowTemp: tc1 ?? curFlow,
+    // what the circuits without a mixing valve get, when the main pipe shows TC1
+    systemFlow: tc1 === undefined ? undefined : curFlow,
+    // the valve of a heat pump sends its water to the tank only; a boiler may still heat
+    circuitsCutOff: !hasBoiler && hpState.kind === 'hot_water',
     retTemp: numVal(get('boiler:rettemp')),
     pressure: numVal(get('boiler:syspress')),
     outdoor: numVal(get('boiler:outdoortemp')),
-    // no boiler box for a plant that has none, e.g. only a thermostat and a mixer module.
-    // Heat pumps report a burner power too, only a real burner (hybrid) sends burngas.
-    hasBoiler:
-      items.some((i) => i.devType === 'boiler') && (!hasHeatPump || !!burnGas),
+    hasBoiler,
     burner,
     power,
     // not every burner reports the flame itself, its output then has to do
@@ -1113,7 +1130,7 @@ export const plantData = (items: readonly SysItem[]) => {
     hasHeatPump,
     hp,
     speed: numVal(compSpdItem(items)),
-    hpState: hpStatus(items),
+    hpState,
     hpPage: get('heatpump:hpcompon') ?? get('heatpump:hpactivity'),
     circuits: plantCircuits(items),
     waters: dhwCircuits(items),
@@ -1152,6 +1169,8 @@ export const PlantView = ({
     items.find((i) => i.devType === devType)?.typeName ?? '';
   const {
     flowTemp,
+    systemFlow,
+    circuitsCutOff,
     retTemp,
     pressure,
     outdoor,
@@ -1254,7 +1273,8 @@ export const PlantView = ({
     ...(hasBoiler ? [{ id: 'boiler' as const, on: burning, h: boilerH }] : [])
   ];
   if (narrow) sources.reverse();
-  const needed = circuits.some(takesHeat) || waters.some((w) => w.charging);
+  const drawsHeat = (c: PlantCircuit) => !circuitsCutOff && takesHeat(c);
+  const needed = circuits.some(drawsHeat) || waters.some((w) => w.charging);
   const idle = needed && !sources.some((x) => x.on);
   const fed = (x: (typeof sources)[number]) =>
     x.on || (idle && x.id === (hasBoiler ? 'boiler' : 'hp'));
@@ -1340,7 +1360,7 @@ export const PlantView = ({
           ...circuitPos.map((p) => ({
             at: p.y,
             source: false,
-            active: takesHeat(p.c)
+            active: drawsHeat(p.c)
           })),
           ...waterPos.map((p) => ({
             at: p.y + 48,
@@ -1353,7 +1373,7 @@ export const PlantView = ({
           ...[...new Set(circuitPos.map((p) => p.column))].map((column) => ({
             at: circuitsLeft + column * COLUMN + (back ? 272 : 20),
             source: false,
-            active: circuitPos.some((p) => p.column === column && takesHeat(p.c))
+            active: circuitPos.some((p) => p.column === column && drawsHeat(p.c))
           })),
           ...waterPos.map((p) => ({
             at: p.x + (back ? 174 : 24),
@@ -1453,7 +1473,7 @@ export const PlantView = ({
               {circuitPos.map((p) => {
                 const column = circuitPos.filter((q) => q.column === p.column);
                 const below = column.find((q) => q.y === p.y + ROW_H);
-                const active = column.some((q) => q.y <= p.y && takesHeat(q.c));
+                const active = column.some((q) => q.y <= p.y && drawsHeat(q.c));
                 return (
                   <g key={p.c.tag}>
                     <Pipe
@@ -1547,6 +1567,8 @@ export const PlantView = ({
                 width={narrow ? 198 : 138}
                 returnX={narrow ? 340 : 272}
                 onOpen={open(p.c.tag)}
+                cutOff={circuitsCutOff}
+                systemFlow={systemFlow}
                 flowSensor={at(`${p.c.tag}.flow`)}
                 returnSensor={at(`${p.c.tag}.return`)}
               />
