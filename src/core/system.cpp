@@ -1012,7 +1012,7 @@ void System::start() {
 
 #ifndef EMSESP_STANDALONE
     if (crash_count_) {
-        LOG_WARNING("Restarted after a crash (%u in a row)", crash_count_);
+        LOG_WARNING("Restarted after a crash (%u in a row)", static_cast<unsigned int>(crash_count_));
     }
 
     const esp_partition_t * invalid = esp_ota_get_last_invalid_partition();
@@ -1022,7 +1022,7 @@ void System::start() {
 
     esp_ota_img_states_t ota_state;
     if (esp_ota_get_state_partition(esp_ota_get_running_partition(), &ota_state) == ESP_OK && ota_state == ESP_OTA_IMG_PENDING_VERIFY) {
-        LOG_INFO("New firmware, it will be confirmed after running for %u seconds", FIRMWARE_HEALTHY_UPTIME);
+        LOG_INFO("New firmware, it will be confirmed after running for %u seconds", static_cast<unsigned int>(FIRMWARE_HEALTHY_UPTIME));
     }
 
     read_coredump();

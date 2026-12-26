@@ -103,36 +103,6 @@ Level Logger::get_log_level(const Handler * handler) {
     return Level::OFF;
 }
 
-void Logger::emerg(const char * format, ...) const {
-    if (enabled(Level::EMERG)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(Level::EMERG, format, ap);
-        va_end(ap);
-    }
-};
-
-void Logger::crit(const char * format, ...) const {
-    if (enabled(Level::CRIT)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(Level::CRIT, format, ap);
-        va_end(ap);
-    }
-};
-
-void Logger::alert(const char * format, ...) const {
-    if (enabled(Level::ALERT)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(Level::ALERT, format, ap);
-        va_end(ap);
-    }
-};
-
 void Logger::err(const char * format, ...) const {
     if (enabled(Level::ERR)) {
         va_list ap;
@@ -224,8 +194,18 @@ void Logger::vlog(Level level, const char * format, va_list ap) const {
 void Logger::vlog(Level level, Facility facility, const char * format, va_list ap) const {
     std::vector<char, AllocatorPSRAM<char>> text(MAX_LOG_LENGTH + 1);
 
-    if (vsnprintf(text.data(), text.size(), format, ap) <= 0) {
+    const int len = vsnprintf(text.data(), text.size(), format, ap);
+    if (len <= 0) {
         return;
+    }
+
+    // cut off: drop a multi-byte UTF-8 character at the end, it may be incomplete
+    if (static_cast<size_t>(len) > MAX_LOG_LENGTH && (text[MAX_LOG_LENGTH - 1] & 0x80)) {
+        size_t end = MAX_LOG_LENGTH - 1;
+        while (end > 0 && (text[end] & 0xC0) == 0x80) {
+            --end;
+        }
+        text[end] = '\0';
     }
 
     dispatch(level, facility, text);

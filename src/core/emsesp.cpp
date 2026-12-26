@@ -1941,7 +1941,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
     static uint32_t brk_missed = 0;
     if (EMSuart::brk_missed() != brk_missed) {
         brk_missed = EMSuart::brk_missed();
-        LOG_TRACE("Tx <BRK> not echoed (missed: %u)", brk_missed);
+        LOG_TRACE("Tx <BRK> not echoed (missed: %u)", static_cast<unsigned int>(brk_missed));
     }
 
     if (split_own_echo(data, length) || resync_tail(data, length)) {
@@ -2399,7 +2399,10 @@ void EMSESP::start() {
 #include "device_library.h"
     };
 
-    LOG_INFO("Library loaded: %d EMS devices, %d device entities, %s", device_library_.size(), EMSESP_TRANSLATION_COUNT, system_.languages_string().c_str());
+    LOG_INFO("Library loaded: %d EMS devices, %d device entities, %s",
+             static_cast<int>(device_library_.size()),
+             EMSESP_TRANSLATION_COUNT,
+             system_.languages_string().c_str());
 
     // start telnet service if it's enabled
     // default idle is 10 minutes, default write timeout is 0 (automatic)

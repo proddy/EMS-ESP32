@@ -477,7 +477,7 @@ std::string to_string(double d) {
 // number to hex string
 std::string to_hex(uint32_t i) {
     char c[10];
-    snprintf(c, 10, "%02X", i);
+    snprintf(c, 10, "%02X", static_cast<unsigned int>(i));
     std::string s = c;
     return s;
 }

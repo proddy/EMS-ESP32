@@ -40,9 +40,9 @@ namespace uuid {
 /**
  * Logging framework.
  *
- * Provides a framework for handling log messages. This library is for
- * single threaded applications and cannot be used from an interrupt
- * context.
+ * Provides a framework for handling log messages. It is safe
+ * to log from any task, but not from an interrupt. Handlers are called
+ * from the task that logs and must lock their own queue.
  *
  * - <a href="https://github.com/nomis/mcu-uuid-log/">Git Repository</a>
  * - <a href="https://mcu-uuid-log.readthedocs.io/">Documentation</a>
@@ -51,24 +51,18 @@ namespace uuid {
 // ANSI Colors - added by Proddy for EMS-ESP
 // See https://www.lihaoyi.com/post/BuildyourownCommandLinewithANSIescapecodes.html
 #define COLOR_RESET "\x1B[0m"
-#define COLOR_BLACK "\x1B[0;30m"
 #define COLOR_RED "\x1B[0;31m"
 #define COLOR_GREEN "\x1B[0;32m"
 #define COLOR_YELLOW "\x1B[0;33m"
-#define COLOR_BLUE "\x1B[0;34m"
 #define COLOR_MAGENTA "\x1B[0;35m"
 #define COLOR_CYAN "\x1B[0;36m"
 #define COLOR_WHITE "\x1B[0;37m"
 #define COLOR_BOLD_ON "\x1B[1m"
-#define COLOR_BOLD_OFF "\x1B[22m"
-#define COLOR_BRIGHT_BLACK "\x1B[0;90m"
 #define COLOR_BRIGHT_RED "\x1B[0;91m"
 #define COLOR_BRIGHT_GREEN "\x1B[0;92m"
-#define COLOR_BRIGHT_YELLOW "\x1B[0;99m"
 #define COLOR_BRIGHT_BLUE "\x1B[0;94m"
 #define COLOR_BRIGHT_MAGENTA "\x1B[0;95m"
 #define COLOR_BRIGHT_CYAN "\x1B[0;96m"
-#define COLOR_BRIGHT_WHITE "\x1B[0;97m"
 #define COLOR_UNDERLINE "\x1B[4m"
 #define COLOR_BRIGHT_RED_BACKGROUND "\x1B[41;1m"
 
@@ -166,26 +160,6 @@ char format_level_char(Level level);
  * @since 1.0.0
  */
 const char * format_level_uppercase(Level level);
-
-/**
- * Get all log levels as uppercase strings.
- *
- * @return A list of all log levels in priority order from
- *         uuid::log::Level::OFF to uuid::log::Level::ALL
- *         as uppercase strings.
- * @since 2.1.0
- */
-std::vector<std::string> levels_uppercase();
-
-/**
- * Parse an uppercase string to a log level.
- *
- * @param[in] name Uppercase name of the log level.
- * @param[out] level Log level.
- * @return True if the named level is valid, otherwise false.
- * @since 2.1.0
- */
-bool parse_level_uppercase(const std::string & name, Level & level);
 
 /**
  * Format a log level as a lowercase string.
@@ -459,50 +433,13 @@ class Logger {
     }
 
     /**
-	 * Get the effective log level.
-	 *
-	 * @return The effective log level for this logger.
-	 * @since 3.0.0
-	 */
-    Level effective_level() const {
-        return std::min(global_level(), local_level_);
-    };
-
-    /**
-	 * Log a message at level Level::EMERG.
-	 *
-	 * @param[in] format Format string.
-	 * @param[in] ... Format string arguments.
-	 * @since 1.0.0
-	 */
-    void emerg(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
-
-    /**
-	 * Log a message at level Level::ALERT.
-	 *
-	 * @param[in] format Format string.
-	 * @param[in] ... Format string arguments.
-	 * @since 1.0.0
-	 */
-    void alert(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
-
-    /**
-	 * Log a message at level Level::CRIT.
-	 *
-	 * @param[in] format Format string.
-	 * @param[in] ... Format string arguments.
-	 * @since 1.0.0
-	 */
-    void crit(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
-
-    /**
 	 * Log a message at level Level::ERR.
 	 *
 	 * @param[in] format Format string.
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void err(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
+    void err(const char * format, ...) const __attribute__((format (printf, 2, 3)));
 
     /**
 	 * Log a message at level Level::WARNING.
@@ -511,7 +448,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void warning(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
+    void warning(const char * format, ...) const __attribute__((format (printf, 2, 3)));
 
     /**
 	 * Log a message at level Level::NOTICE.
@@ -520,7 +457,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void notice(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
+    void notice(const char * format, ...) const __attribute__((format (printf, 2, 3)));
 
     /**
 	 * Log a message at level Level::INFO.
@@ -529,7 +466,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void info(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
+    void info(const char * format, ...) const __attribute__((format (printf, 2, 3)));
 
     /**
 	 * Log a message at level Level::DEBUG.
@@ -538,7 +475,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void debug(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
+    void debug(const char * format, ...) const __attribute__((format (printf, 2, 3)));
 
     /**
 	 * Log a message at level Level::TRACE.
@@ -547,7 +484,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void trace(const char * format, ...) const /* __attribute__((format (printf, 2, 3))) */;
+    void trace(const char * format, ...) const __attribute__((format (printf, 2, 3)));
 
     /**
 	 * Log a message with default facility.
@@ -557,7 +494,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 3.0.0
 	 */
-    void log(Level level, const char * format, ...) const /* __attribute__((format (printf, 3, 4))) */;
+    void log(Level level, const char * format, ...) const __attribute__((format (printf, 3, 4)));
 
     /**
 	 * Log a message with a custom facility.
@@ -568,7 +505,7 @@ class Logger {
 	 * @param[in] ... Format string arguments.
 	 * @since 1.0.0
 	 */
-    void log(Level level, Facility facility, const char * format, ...) const /* __attribute__((format (printf, 4, 5))) */;
+    void log(Level level, Facility facility, const char * format, ...) const __attribute__((format (printf, 4, 5)));
 
   private:
     /**
@@ -626,73 +563,6 @@ class Logger {
     const char *   name_;                    /*!< Logger name */
     const Facility facility_;                /*!< Default logging facility for messages. @since 1.0.0 */
     Level          local_level_{Level::ALL}; /*!< Logger level. @since 3.0.0 */
-};
-
-/**
- * Basic log handler for writing messages to any object supporting the
- * Print interface.
- *
- * Outputs all queued messages by default, which may result in the
- * application blocking until writes complete if the Print destination
- * buffer is full.
- *
- * @since 2.2.0
- */
-class PrintHandler : public uuid::log::Handler {
-  public:
-    static constexpr size_t MAX_LOG_MESSAGES = 50; /*!< Maximum number of log messages to buffer before they are output. @since 2.2.0 */
-
-    /**
-	 * Create a new Print log handler.
-	 *
-	 * @param[in] print Destination for output of log messages.
-	 * @since 2.2.0
-	 */
-    PrintHandler(Print & print);
-    ~PrintHandler() = default;
-
-    /**
-	 * Get the maximum number of queued log messages.
-	 *
-	 * @return The maximum number of queued log messages.
-	 * @since 2.2.0
-	 */
-    size_t maximum_log_messages() const;
-    /**
-	 * Set the maximum number of queued log messages.
-	 *
-	 * Defaults to PrintHandler::MAX_LOG_MESSAGES.
-	 *
-	 * @since 2.2.0
-	 */
-    void maximum_log_messages(size_t count);
-
-    /**
-	 * Dispatch queued log messages.
-	 *
-	 * @param[in] count Maximum number of messages to output.
-	 * @since 2.2.0
-	 */
-    void loop(size_t count = SIZE_MAX);
-
-    /**
-	 * Add a new log message.
-	 *
-	 * This will be put in a queue for output at the next loop()
-	 * process. The queue has a maximum size of
-	 * get_maximum_log_messages() and will discard the oldest message
-	 * first.
-	 *
-	 * @param[in] message New log message, shared by all handlers.
-	 * @since 2.2.0
-	 */
-    virtual void operator<<(std::shared_ptr<Message> message);
-
-  private:
-    Print &            print_;                                   /*!< Destination for output of log messages. @since 2.2.0 */
-    mutable std::mutex mutex_;                                   /*!< Mutex for configuration, state and queued log messages. @since 2.3.0 */
-    size_t             maximum_log_messages_ = MAX_LOG_MESSAGES; /*!< Maximum number of log messages to buffer before they are output. @since 2.2.0 */
-    std::list<std::shared_ptr<Message>, AllocatorPSRAM<std::shared_ptr<Message>>> log_messages_; /*!< Queued log messages, in the order they were received. @since 2.2.0 */
 };
 
 } // namespace log

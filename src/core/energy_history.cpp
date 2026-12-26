@@ -935,7 +935,7 @@ void EnergyHistory::append_day(const Sample & end_of_day) {
     Sample stored = end_of_day;
     stored.ymd    = completed;
     maybe_rollup_month(completed, stored);
-    eh_log().info("Energy history day %u stored (%u days kept)", completed, header_.day_count);
+    eh_log().info("Energy history day %u stored (%u days kept)", static_cast<unsigned int>(completed), header_.day_count);
 }
 
 // a clock stepped back over midnight (a fast clock corrected, a new time zone) would store a day again.
@@ -947,7 +947,9 @@ bool EnergyHistory::day_already_stored(uint32_t yesterday) {
     }
     // a clock far behind (a thermostat that lost its time) must not wipe the history: nothing is stored until it is right
     if (header_.last_ymd && ymd_day_diff(yesterday, header_.last_ymd) > 62) {
-        eh_log().warning("Energy history: day %u not stored, days up to %u are already stored. Check the clock", yesterday, header_.last_ymd);
+        eh_log().warning("Energy history: day %u not stored, days up to %u are already stored. Check the clock",
+                         static_cast<unsigned int>(yesterday),
+                         static_cast<unsigned int>(header_.last_ymd));
         return true;
     }
     const uint16_t had = header_.day_count;
@@ -958,7 +960,7 @@ bool EnergyHistory::day_already_stored(uint32_t yesterday) {
     }
     if (header_.day_count != had) {
         header_.last_ymd = header_.day_count && read_day((header_.day_head + N_DAYS - 1) % N_DAYS, d) ? ymd_of(d.ymd) : 0;
-        eh_log().warning("Energy history: %u days dated after %u dropped, the clock was ahead", had - header_.day_count, yesterday);
+        eh_log().warning("Energy history: %u days dated after %u dropped, the clock was ahead", had - header_.day_count, static_cast<unsigned int>(yesterday));
         save_header();
     }
     return header_.last_ymd == yesterday;

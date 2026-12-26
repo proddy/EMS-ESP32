@@ -259,7 +259,7 @@ void Mqtt::on_message(const char * topic, const uint8_t * payload, size_t len, c
 
 #if defined(EMSESP_DEBUG)
     if (len) {
-        LOG_DEBUG("Received topic %s => payload '%s' (length %d)", topic, message, len);
+        LOG_DEBUG("Received topic %s => payload '%s' (length %d)", topic, message, static_cast<int>(len));
     } else {
         LOG_DEBUG("Received topic %s", topic);
     }

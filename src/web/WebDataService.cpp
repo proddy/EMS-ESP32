@@ -194,7 +194,7 @@ void WebDataService::device_data(AsyncWebServerRequest * request) {
 
 #if defined(EMSESP_DEBUG)
                 size_t length = response->setLength();
-                EMSESP::logger().debug("Dashboard buffer used: %d", length);
+                EMSESP::logger().debug("Dashboard buffer used: %d", static_cast<int>(length));
 #else
                 response->setLength();
 #endif

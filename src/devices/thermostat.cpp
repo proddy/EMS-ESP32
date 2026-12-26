@@ -2763,7 +2763,7 @@ void Thermostat::process_RCErrorMessage2(const std::shared_ptr<const Telegram> &
 
     if (year == 2000) { // no clock
         uint32_t min2 = 65536UL * telegram->message_data[11] + 256UL * telegram->message_data[12] + telegram->message_data[13];
-        snprintf(buf, sizeof(buf), "%s(%d) %d min", code, codeNo, min2);
+        snprintf(buf, sizeof(buf), "%s(%d) %u min", code, codeNo, static_cast<unsigned int>(min2));
         date = min2;
     } else if (year1 == 2000) {
         // no end date - error still persists (BC400 0xC0 does not set 0x80 on year bytes) - #3475

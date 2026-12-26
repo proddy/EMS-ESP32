@@ -880,6 +880,37 @@ void security_test_backup_url_headers() {
     TEST_ASSERT_NULL(strstr(other["schedule"][0]["time"] | "", "Bearer"));
 }
 
+// level names match the enum, and a cut off message doesn't end in half a UTF-8 character
+void security_test_log_library() {
+    using namespace uuid::log;
+    Level level = Level::OFF;
+    TEST_ASSERT_TRUE(parse_level_lowercase("crit", level));
+    TEST_ASSERT_EQUAL(Level::CRIT, level);
+    TEST_ASSERT_TRUE(parse_level_lowercase("alert", level));
+    TEST_ASSERT_EQUAL(Level::ALERT, level);
+    TEST_ASSERT_EQUAL_STRING("CRIT", format_level_uppercase(Level::CRIT));
+    TEST_ASSERT_EQUAL_STRING("ALERT", format_level_uppercase(Level::ALERT));
+
+    struct LastText : public Handler {
+        std::string text;
+        void        operator<<(std::shared_ptr<Message> message) override {
+            text = message->text.c_str();
+        }
+    } last;
+    Logger::register_handler(&last, Level::INFO);
+    const Logger logger("test");
+
+    const std::string fits(Logger::MAX_LOG_LENGTH - 2, 'a');
+    logger.info("%s", (fits + "\u00e9").c_str()); // exactly the maximum: kept
+    TEST_ASSERT_EQUAL_STRING((fits + "\u00e9").c_str(), last.text.c_str());
+    logger.info("%s", (fits + "a\u00e9").c_str()); // the cut is inside the character
+    TEST_ASSERT_EQUAL_STRING((fits + "a").c_str(), last.text.c_str());
+    logger.info("%s", (fits + "abc").c_str()); // plain text is cut at the maximum
+    TEST_ASSERT_EQUAL_STRING((fits + "ab").c_str(), last.text.c_str());
+
+    Logger::unregister_handler(&last);
+}
+
 // text isn't a number, and an option can be given by an index of 10 or more
 void security_test_value_parsing() {
     int v = 5;
@@ -1277,6 +1308,7 @@ void run_security_tests() {
     RUN_TEST(security_test_backup_profile_headers);
     RUN_TEST(security_test_backup_url_headers);
     RUN_TEST(security_test_value_parsing);
+    RUN_TEST(security_test_log_library);
     RUN_TEST(security_test_string2minutes);
     RUN_TEST(security_test_calc_dew);
     RUN_TEST(security_test_password_confirm);

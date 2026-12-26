@@ -838,7 +838,10 @@ class Shell : public std::enable_shared_from_this<Shell>, public uuid::log::Hand
 	 */
     Shell(Stream & stream, std::shared_ptr<Commands> commands, unsigned int context = 0, unsigned int flags = 0);
 
-    ~Shell() = default;
+    // unregister before the log queue and its mutex are destroyed: another task may be logging
+    ~Shell() {
+        uuid::log::Logger::unregister_handler(this);
+    }
 
     /**
 	 * Loop through all registered shell objects.

@@ -120,7 +120,7 @@ void Shower::loop() {
 
                         // duration in seconds
                         doc["duration"] = duration_; // seconds
-                        LOG_INFO("Shower finished (duration %lus)", duration_);
+                        LOG_INFO("Shower finished (duration %lus)", static_cast<unsigned long>(duration_));
                         Mqtt::queue_publish("shower_data", doc.as<JsonObject>());
                     }
                 }
