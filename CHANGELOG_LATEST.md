@@ -355,6 +355,11 @@ A full list of breaking changes can be found in this [discussion](https://github
 - Changing the admin password in the console during a Web UI or API request could crash EMS-ESP
 - A command value that refers to an entity with a long name, like `boiler/auxelecheatnrgconsheating/value`, was cut off
 - Spot Price downloads the prices once a day instead of every hour
+- On ESP32-C3 and C6 boards a negative temperature was sent to the thermostat as 0, for example `offsettemp` -2, or `tempautotemp` -1 to go back to the schedule
+- With Fahrenheit, a temperature or temperature sensor offset could be saved one step too low, and the sensor offset got smaller with every save
+- A `coldshot` asked for while the shower was paused could start at the next hot water use
+- Opening the Web UI no longer checks for a new version online every time, at most once an hour, as it holds up the gateway
+- Console: analog sensors show their real type, and counters above 65535 their real value
 
 ## Changed
 

@@ -3035,7 +3035,7 @@ bool Thermostat::set_calinttemp(const char * value, const int8_t id) {
         return false;
     }
 
-    auto t = (int8_t)(ct * 10);
+    auto t = (int8_t)lround(ct * 10);
     LOG_DEBUG("Calibrating internal temperature to %d.%d C", t / 10, t < 0 ? -t % 10 : t % 10);
 
     if (device_id() >= 0x38 && device_id() <= 0x3F) { // remote thermostats RC100H, CR10, ...
@@ -3128,7 +3128,7 @@ bool Thermostat::set_remotetemp(const char * value, const int8_t id) {
         hc->remotetemp = HeatingCircuit::REMOTETEMP_OFF;
         bus_temp       = EMS_VALUE_INT16_NOTSET;
     } else {
-        hc->remotetemp = (int16_t)(f * 10);
+        hc->remotetemp = (int16_t)lround(f * 10);
         bus_temp       = hc->remotetemp;
     }
 
@@ -4133,7 +4133,7 @@ bool Thermostat::set_redthreshold(const char * value, const int8_t id) {
 
     float t;
     if (Helpers::value2temperature(value, t)) {
-        write_command(set_typeids[hc->hc()], 20, (int8_t)(t * 2), set_typeids[hc->hc()]);
+        write_command(set_typeids[hc->hc()], 20, (int8_t)lround(t * 2), set_typeids[hc->hc()]);
         return true;
     }
 
@@ -4148,7 +4148,7 @@ bool Thermostat::set_solarinfl(const char * value, const int8_t id) {
 
     float t;
     if (Helpers::value2temperature(value, t)) {
-        write_command(summer_typeids[hc->hc()], 3, (int8_t)t, summer_typeids[hc->hc()]);
+        write_command(summer_typeids[hc->hc()], 3, (int8_t)lround(t), summer_typeids[hc->hc()]);
         return true;
     }
 
@@ -5547,7 +5547,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
         switch (mode) {
         case HeatingCircuit::Mode::SUMMER:
             if (has_summer3()) {
-                write_command(0x470, 1, temperature, 0x470);
+                write_command(0x470, 1, (uint8_t)lround(temperature), 0x470);
                 return true;
             }
 
@@ -5564,7 +5564,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
             break;
         case HeatingCircuit::Mode::COOLSTART:
             if (has_summer3()) {
-                write_command(0x470, 5, temperature, 0x470);
+                write_command(0x470, 5, (uint8_t)lround(temperature), 0x470);
                 return true;
             }
 
@@ -5582,9 +5582,9 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
 
             break;
         case HeatingCircuit::Mode::TEMPAUTO:
-            offset = 0x08; // auto offset
-            if (temperature == -1) {
-                factor = 1; // to write 0xFF
+            offset = 0x08;                   // auto offset
+            if (lround(temperature) == -1) { // not exact when converted from °F
+                factor = 1;                  // to write 0xFF
             }
 
             break;
@@ -5665,7 +5665,7 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
             } else {
                 offset = 8; // auto offset
                 // special case to reactivate auto temperature, see #737, #746
-                if (temperature == -1) {
+                if (lround(temperature) == -1) { // not exact when converted from °F
                     factor = 1;
                 }
             }
@@ -5901,15 +5901,16 @@ bool Thermostat::set_temperature(const float temperature, const uint8_t mode, co
     // if we know what to send and to where, go and do it
     if (offset != -1) {
         // add the write command to the Tx queue. value is *2
+        // rounded, a value converted from °F is rarely exact. And signed first, the C3 and C6 cast a negative float to 0
         // post validate is the corresponding monitor or set type IDs as they can differ per model
-        write_command(set_typeid, offset, (uint8_t)(temperature * (float)factor), validate_typeid);
+        write_command(set_typeid, offset, (uint8_t)lround(temperature * factor), validate_typeid);
 
         // update selTemp now, readback from monitor telegram takes a while
         if (mode == HeatingCircuit::Mode::AUTO) {
             if (model == EMSdevice::EMS_DEVICE_FLAG_JUNKERS) {
-                has_update(hc->selTemp, (int16_t)(temperature * 10));
+                has_update(hc->selTemp, (int16_t)lround(temperature * 10));
             } else {
-                has_update(hc->selTemp, (int16_t)(temperature * factor));
+                has_update(hc->selTemp, (int16_t)lround(temperature * factor));
             }
             // read_command(0x08, 0x18); // UBAMonitorFast
         }

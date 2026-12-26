@@ -1540,6 +1540,40 @@ void fanspd_test() {
     check_fanspd(172, EMSdevice::EMS_DEVICE_FLAG_HEATPUMP, "null"); // null = unset
 }
 
+// a write with this type, offset and first byte is queued
+static bool write_queued(uint16_t type_id, uint8_t offset, uint8_t value) {
+    const auto queue = EMSESP::txservice_.queue();
+    return std::any_of(queue.begin(), queue.end(), [&](const auto & item) {
+        const auto & t = *item.telegram_;
+        return t.operation == Telegram::Operation::TX_WRITE && t.type_id == type_id && t.offset == offset && t.message_data[0] == value;
+    });
+}
+
+// uses the UI800 of designtemp_order_test. A negative value keeps its sign, and a value converted from °F is rounded to the step it was read as
+void set_temperature_rounding_test() {
+    auto write = [](const char * cmd, const char * value) {
+        JsonDocument doc;
+        const auto   ret = Command::call(EMSdevice::DeviceType::THERMOSTAT, cmd, value, true, DeviceValueTAG::TAG_HC2, doc.to<JsonObject>());
+        TEST_ASSERT_EQUAL_MESSAGE(CommandRet::OK, ret, doc["message"] | cmd);
+    };
+    // a write goes to the device that has a value for it, here hc2 of the UI800
+    uart_telegram("11 00 FF 02 01 B0 00"); // offsettemp
+    uart_telegram("11 00 FF 08 01 BA 2A"); // tempautotemp
+    EMSESP::rxservice_.loop();
+    write("offsettemp", "-2");
+    TEST_ASSERT_TRUE(write_queued(0x2B0, 2, 0xFE));
+    write("tempautotemp", "-1");
+    TEST_ASSERT_TRUE(write_queued(0x2BA, 8, 0xFF)); // back to the schedule
+
+    EMSESP::system_.fahrenheit(true);
+    write("tempautotemp", "66.2"); // 19 °C
+    write("tempautotemp", "30");   // the lowest value offered, -1 °C
+    EMSESP::system_.fahrenheit(false);
+    TEST_ASSERT_TRUE(write_queued(0x2BA, 8, 38));
+    TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 37));
+    TEST_ASSERT_FALSE(write_queued(0x2BA, 8, 0xFE));
+}
+
 // heat pump 0x0484: the reply can start at the low byte of hphystpool (bytes 33 and 34)
 void hphystpool_test() {
     auto boiler =
@@ -1673,6 +1707,7 @@ int main() {
     RUN_TEST(switchprog_test); // before the security tests, which change authentication
     RUN_TEST(cr50_switchprog_test);
     RUN_TEST(designtemp_order_test);
+    RUN_TEST(set_temperature_rounding_test);
     run_security_tests();      // execute the permission tests, last as they change settings
     RUN_TEST(poll_trust_test);
     RUN_TEST(rx_trust_test);

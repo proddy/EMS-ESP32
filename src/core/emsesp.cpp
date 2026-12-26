@@ -658,14 +658,12 @@ void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
                                sensor.is_system() ? "Yes" : "No");
                 break;
             default:
-                // case AnalogSensor::AnalogType::DIGITAL_IN:
-                // case AnalogSensor::AnalogType::COUNTER:
-                shell.printfln("  %s: %s%d%s (Type: %s)",
+                shell.printfln("  %s: %s%s%s (Type: %s)",
                                sensor.name(),
                                COLOR_BRIGHT_GREEN,
-                               (uint16_t)sensor.value(), // as int
+                               Helpers::render_value(s, sensor.value(), 2),
                                COLOR_RESET,
-                               sensor.type() == AnalogSensor::AnalogType::COUNTER ? "Counter" : "Digital In");
+                               FL_(list_sensortype)[sensor.type()]);
                 break;
             }
         }

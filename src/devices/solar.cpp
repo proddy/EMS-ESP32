@@ -893,9 +893,9 @@ bool Solar::set_TurnoffDiff(const char * value, const int8_t id) {
     }
 
     if (flags() == EMSdevice::EMS_DEVICE_FLAG_SM10) {
-        write_command(0x96, 8, (uint8_t)temperature, 0x96);
+        write_command(0x96, 8, (uint8_t)lround(temperature), 0x96);
     } else {
-        write_command(0x35A, 7, (uint8_t)(temperature * 10), 0x35A);
+        write_command(0x35A, 7, (uint8_t)lround(temperature * 10), 0x35A);
     }
 
     return true;
@@ -909,9 +909,9 @@ bool Solar::set_TurnonDiff(const char * value, const int8_t id) {
     }
 
     if (flags() == EMSdevice::EMS_DEVICE_FLAG_SM10) {
-        write_command(0x96, 7, (uint8_t)temperature, 0x96);
+        write_command(0x96, 7, (uint8_t)lround(temperature), 0x96);
     } else {
-        write_command(0x35A, 8, (uint8_t)(temperature * 10), 0x35A);
+        write_command(0x35A, 8, (uint8_t)lround(temperature * 10), 0x35A);
     }
 
     return true;
@@ -924,7 +924,7 @@ bool Solar::set_TurnoffDiff2(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x361, 3, (uint8_t)(temperature * 10), 0x361);
+    write_command(0x361, 3, (uint8_t)lround(temperature * 10), 0x361);
     return true;
 }
 
@@ -935,7 +935,7 @@ bool Solar::set_TurnonDiff2(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x361, 4, (uint8_t)(temperature * 10), 0x361);
+    write_command(0x361, 4, (uint8_t)lround(temperature * 10), 0x361);
     return true;
 }
 
@@ -1156,7 +1156,7 @@ bool Solar::set_heatAssist(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x35C, 0, (uint8_t)(temperature * 10), 0x35C);
+    write_command(0x35C, 0, (uint8_t)lround(temperature * 10), 0x35C);
     return true;
 }
 
@@ -1166,7 +1166,7 @@ bool Solar::set_diffControl(const char * value, const int8_t id) {
         return false;
     }
 
-    write_command(0x361, 4, (uint8_t)(temperature * 10), 0x361);
+    write_command(0x361, 4, (uint8_t)lround(temperature * 10), 0x361);
     return true;
 }
 

@@ -56,6 +56,7 @@ void Shower::start() {
 void Shower::loop() {
     if (!shower_timer_) {
         shower_alert_stop(); // a cold shot running when the timer was turned off must still restore hot water
+        force_coldshot = false;
         if (timer_start_) {
             // a shower running when the timer was turned off must not stay active, or be timed from then when turned on again
             timer_start_ = timer_pause_ = 0;
@@ -130,6 +131,7 @@ void Shower::loop() {
                 timer_pause_       = 0;
                 doing_cold_shot_   = false;
                 alert_timer_start_ = 0;
+                force_coldshot     = false; // asked for during the last pause, not for the next hot water use
 
                 set_shower_state(false);
             }

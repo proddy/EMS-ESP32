@@ -341,9 +341,9 @@ void WebDataService::write_temperature_sensor(AsyncWebServerRequest * request, J
 
         // calculate offset. We'll convert it to an int and * 10
         float   offset   = sensor["offset"];
-        int16_t offset10 = offset * 10;
+        int16_t offset10 = lround(offset * 10);
         if (EMSESP::system_.fahrenheit()) {
-            offset10 = offset / 0.18;
+            offset10 = lround(offset / 0.18);
         }
 
         bool is_system = sensor["is_system"] | false;

@@ -415,7 +415,7 @@ bool Water::set_wwRequiredTemp(const char * value, const int8_t id) {
     }
 
     if (flags() == EMSdevice::EMS_DEVICE_FLAG_MMPLUS) {
-        write_command(0x313 + dhw_, 4, (uint8_t)v, 0x313 + dhw_);
+        write_command(0x313 + dhw_, 4, (uint8_t)lround(v), 0x313 + dhw_);
         return true;
     }
 
