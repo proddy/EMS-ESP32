@@ -33,24 +33,7 @@
 
 #include <esp32-psram.h>
 #include <uuid/common.h>
-
-#ifndef UUID_COMMON_THREAD_SAFE
-#define UUID_COMMON_THREAD_SAFE 0
-#endif
-
-#ifndef UUID_COMMON_STD_MUTEX_AVAILABLE
-#define UUID_COMMON_STD_MUTEX_AVAILABLE 0
-#endif
-
-#if UUID_COMMON_STD_MUTEX_AVAILABLE
-#define UUID_LOG_THREAD_SAFE 1
-#else
-#define UUID_LOG_THREAD_SAFE 0
-#endif
-
-#if UUID_LOG_THREAD_SAFE
 #include <mutex>
-#endif
 
 namespace uuid {
 
@@ -90,17 +73,6 @@ namespace uuid {
 #define COLOR_BRIGHT_RED_BACKGROUND "\x1B[41;1m"
 
 namespace log {
-
-/**
- * Thread-safe status of the library.
- *
- * @since 2.3.0
- */
-#if UUID_COMMON_THREAD_SAFE && UUID_LOG_THREAD_SAFE
-static constexpr bool thread_safe = true;
-#else
-static constexpr bool thread_safe = false;
-#endif
 
 /**
  * Severity level of log messages.
@@ -649,9 +621,7 @@ class Logger {
     void dispatch(Level level, Facility facility, std::vector<char, AllocatorPSRAM<char>> & text) const;
 
     static std::atomic<Level> global_level_; /*!< Minimum global log level across all handlers. @since 3.0.0 */
-#if UUID_LOG_THREAD_SAFE
-    static std::mutex mutex_; /*!< Mutex for handlers. @since 2.3.0 */
-#endif
+    static std::mutex         mutex_;        /*!< Mutex for handlers. @since 2.3.0 */
 
     const char *   name_;                    /*!< Logger name */
     const Facility facility_;                /*!< Default logging facility for messages. @since 1.0.0 */
@@ -719,11 +689,9 @@ class PrintHandler : public uuid::log::Handler {
     virtual void operator<<(std::shared_ptr<Message> message);
 
   private:
-    Print & print_; /*!< Destination for output of log messages. @since 2.2.0 */
-#if UUID_LOG_THREAD_SAFE
-    mutable std::mutex mutex_; /*!< Mutex for configuration, state and queued log messages. @since 2.3.0 */
-#endif
-    size_t maximum_log_messages_ = MAX_LOG_MESSAGES; /*!< Maximum number of log messages to buffer before they are output. @since 2.2.0 */
+    Print &            print_;                                   /*!< Destination for output of log messages. @since 2.2.0 */
+    mutable std::mutex mutex_;                                   /*!< Mutex for configuration, state and queued log messages. @since 2.3.0 */
+    size_t             maximum_log_messages_ = MAX_LOG_MESSAGES; /*!< Maximum number of log messages to buffer before they are output. @since 2.2.0 */
     std::list<std::shared_ptr<Message>, AllocatorPSRAM<std::shared_ptr<Message>>> log_messages_; /*!< Queued log messages, in the order they were received. @since 2.2.0 */
 };
 

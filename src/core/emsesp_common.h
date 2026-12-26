@@ -41,7 +41,6 @@ using uuid::log::Level;
 
 // flash strings
 using uuid::string_vector;
-using string_vector = std::vector<const char *>;
 
 #ifdef FPSTR
 #undef FPSTR

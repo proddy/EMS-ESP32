@@ -26,9 +26,7 @@
 #include <list>
 #include <map>
 #include <memory>
-#if UUID_LOG_THREAD_SAFE
 #include <mutex>
-#endif
 #include <string>
 #include <utility>
 #include <vector>
@@ -38,9 +36,7 @@ namespace uuid {
 namespace log {
 
 std::atomic<Level> Logger::global_level_{Level::OFF};
-#if UUID_LOG_THREAD_SAFE
-std::mutex Logger::mutex_;
-#endif
+std::mutex         Logger::mutex_;
 
 //! @cond false
 static Level constrain_level(Level level) {
@@ -74,10 +70,8 @@ std::shared_ptr<std::map<Handler *, Level>> & Logger::registered_handlers() {
 }
 
 void Logger::register_handler(Handler * handler, Level level) {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    auto & handlers = registered_handlers();
+    auto &                      handlers = registered_handlers();
 
     handler->handlers_   = handlers;
     (*handlers)[handler] = level;
@@ -88,9 +82,7 @@ void Logger::unregister_handler(Handler * handler) {
     auto handlers = handler->handlers_.lock();
 
     if (handlers) {
-#if UUID_LOG_THREAD_SAFE
         std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
         if (handlers->erase(handler)) {
             refresh_log_level();
@@ -99,10 +91,8 @@ void Logger::unregister_handler(Handler * handler) {
 };
 
 Level Logger::get_log_level(const Handler * handler) {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    auto & handlers = registered_handlers();
+    auto &                      handlers = registered_handlers();
 
     const auto level = handlers->find(const_cast<Handler *>(handler));
 
@@ -245,9 +235,7 @@ void Logger::dispatch(Level level, Facility facility, std::vector<char, Allocato
     std::shared_ptr<Message> message = std::allocate_shared<Message>(AllocatorPSRAM<Message>(), get_uptime_ms(), level, facility, name_, text.data());
     text.resize(0);
 
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     for (auto & handler : *registered_handlers()) {
         if (level <= handler.second) {

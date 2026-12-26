@@ -721,6 +721,33 @@ void security_test_login_limiter() {
         stale.failed("10.0.0.1", now);
     }
     TEST_ASSERT_EQUAL_UINT32(0, stale.retry_after("10.0.0.1", now + (1ULL << 31) + 1000));
+
+    // the web and the console each read the clock, a slightly older time must not reset the failures
+    LoginLimiter two_tasks;
+    for (uint8_t i = 0; i < LoginLimiter::FREE_ATTEMPTS; i++) {
+        two_tasks.failed("10.0.0.1", now - i);
+    }
+    TEST_ASSERT_GREATER_THAN_UINT32(0, two_tasks.retry_after("10.0.0.1", now));
+
+    LoginLimiter two_tasks_global;
+    char         source[16];
+    for (uint8_t i = 0; i < LoginLimiter::GLOBAL_FAILURES; i++) {
+        snprintf(source, sizeof(source), "10.0.1.%u", i);
+        two_tasks_global.failed(source, now - i);
+    }
+    TEST_ASSERT_GREATER_THAN_UINT32(0, two_tasks_global.retry_after("10.0.2.1", now));
+}
+
+// the 64-bit uptime keeps moving while the main loop is blocked, for log times and sign-in lockouts
+void uptime_live_test() {
+    uuid::loop();
+    const uint64_t before = uuid::get_uptime_ms();
+    const uint32_t cached = uuid::get_uptime();
+    delay(2000 * 1000UL); // standalone uptime is esp_timer_get_time() in us
+    TEST_ASSERT_EQUAL_UINT64(before + 2000, uuid::get_uptime_ms());
+    TEST_ASSERT_EQUAL_UINT32(cached, uuid::get_uptime()); // only moves with the loop
+    uuid::loop();
+    TEST_ASSERT_EQUAL_UINT32(cached + 2000, uuid::get_uptime());
 }
 
 // many failures from different sources lock out everyone for a while
@@ -1241,6 +1268,7 @@ void run_security_tests() {
     RUN_TEST(security_test_jwt);
     RUN_TEST(security_test_login_limiter);
     RUN_TEST(security_test_login_limiter_global);
+    RUN_TEST(uptime_live_test);
     RUN_TEST(security_test_console_login);
     RUN_TEST(security_test_console_login_lockout);
     RUN_TEST(security_test_api_key);

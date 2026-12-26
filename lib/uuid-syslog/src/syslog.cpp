@@ -69,9 +69,7 @@
 #include <algorithm>
 #include <list>
 #include <memory>
-#if UUID_SYSLOG_THREAD_SAFE
 #include <mutex>
-#endif
 #include <string>
 
 #include <uuid/common.h>
@@ -107,10 +105,8 @@ uuid::log::Level SyslogService::log_level() const {
 }
 
 void SyslogService::remove_queued_messages(uuid::log::Level level) {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
-    unsigned long offset = 0;
+    unsigned long               offset = 0;
 
     for (auto it = log_messages_.begin(); it != log_messages_.end();) {
         if (it->content_->level > level) {
@@ -146,16 +142,12 @@ void SyslogService::log_level(uuid::log::Level level) {
 }
 
 size_t SyslogService::maximum_log_messages() const {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
     return maximum_log_messages_;
 }
 
 void SyslogService::maximum_log_messages(size_t count) {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
     maximum_log_messages_ = std::max((size_t)1, count);
 
     while (log_messages_.size() > maximum_log_messages_) {
@@ -164,9 +156,7 @@ void SyslogService::maximum_log_messages(size_t count) {
 }
 
 size_t SyslogService::current_log_messages() const {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     return log_messages_.size();
 }
@@ -263,63 +253,47 @@ void SyslogService::add_message(std::shared_ptr<uuid::log::Message> & message) {
 }
 
 void SyslogService::operator<<(std::shared_ptr<uuid::log::Message> message) {
-#if UUID_SYSLOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     add_message(message);
 }
 
 void SyslogService::loop() {
-#if UUID_SYSLOG_THREAD_SAFE
     std::unique_lock<std::mutex> lock{mutex_};
-#endif
-    size_t count = std::max((size_t)1, MAX_LOG_MESSAGES);
+    size_t                       count = std::max((size_t)1, MAX_LOG_MESSAGES);
 
     while (!log_messages_.empty()) {
-#if UUID_SYSLOG_THREAD_SAFE
         lock.unlock();
-#endif
 
         if (!can_transmit())
             return;
 
-#if UUID_SYSLOG_THREAD_SAFE
         lock.lock();
 
         if (log_messages_.empty())
             break;
-#endif
 
         auto message = log_messages_.front();
 
         started_ = true;
 
-#if UUID_SYSLOG_THREAD_SAFE
         lock.unlock();
-#endif
 
         auto ok = transmit(message);
         if (ok) {
-#if UUID_SYSLOG_THREAD_SAFE
             lock.lock();
-#endif
 
             last_message_ = last_transmit_;
             if (!log_messages_.empty() && log_messages_.front().content_ == message.content_) {
                 log_messages_.pop_front();
             }
 
-#if UUID_SYSLOG_THREAD_SAFE
             lock.unlock();
-#endif
         }
 
         ::yield();
 
-#if UUID_SYSLOG_THREAD_SAFE
         lock.lock();
-#endif
 
         if (!ok) {
             break;

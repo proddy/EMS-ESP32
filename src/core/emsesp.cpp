@@ -28,10 +28,6 @@
 #include "littlefs_compat.h"
 #endif
 
-static_assert(uuid::thread_safe, "uuid-common must be thread-safe");
-static_assert(uuid::log::thread_safe, "uuid-log must be thread-safe");
-static_assert(uuid::console::thread_safe, "uuid-console must be thread-safe");
-
 namespace emsesp {
 
 // Static member definitions
@@ -1958,8 +1954,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         // if we ask ourself at roomcontrol for version e.g. 0B 98 02 00 20
         Roomctrl::check(data[1], data, length);
 #ifdef EMSESP_UART_DEBUG
-        // get_uptime is only updated once per loop, does not give the right time
-        LOG_TRACE("[UART_DEBUG] Echo after %d ms: %s", uuid::get_uptime_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
+        LOG_TRACE("[UART_DEBUG] Echo after %d ms: %s", EMSbus::now_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
 #endif
         // add to RxQueue for log/watch
         rxservice_.add(data, length);
@@ -2073,11 +2068,11 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
 #ifdef EMSESP_UART_DEBUG
         char s[4];
         if (first_value & 0x80) {
-            LOG_TRACE("[UART_DEBUG] next Poll %s after %d ms", Helpers::hextoa(s, first_value), uuid::get_uptime_ms() - rx_time_);
-            // time measurement starts here, use millis because get_uptime is only updated once per loop
-            rx_time_ = uuid::get_uptime_ms();
+            LOG_TRACE("[UART_DEBUG] next Poll %s after %d ms", Helpers::hextoa(s, first_value), EMSbus::now_ms() - rx_time_);
+            // time measurement starts here, use the live clock because get_uptime is only updated once per loop
+            rx_time_ = EMSbus::now_ms();
         } else {
-            LOG_TRACE("[UART_DEBUG] Poll ack %s after %d ms", Helpers::hextoa(s, first_value), uuid::get_uptime_ms() - rx_time_);
+            LOG_TRACE("[UART_DEBUG] Poll ack %s after %d ms", Helpers::hextoa(s, first_value), EMSbus::now_ms() - rx_time_);
         }
 #endif
         // check for poll to us, if so send top message from Tx queue immediately and quit
@@ -2091,7 +2086,7 @@ void EMSESP::incoming_telegram(uint8_t * data, const uint8_t length) {
         return;
     } else {
 #ifdef EMSESP_UART_DEBUG
-        LOG_TRACE("[UART_DEBUG] Reply after %d ms: %s", uuid::get_uptime_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
+        LOG_TRACE("[UART_DEBUG] Reply after %d ms: %s", EMSbus::now_ms() - rx_time_, Helpers::data_to_hex(data, length).c_str());
 #endif
         Roomctrl::check(data[1], data, length); // check if there is a message for the roomcontroller
         reply_own_request(data, length, tx_state);

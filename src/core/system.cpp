@@ -715,7 +715,7 @@ void System::set_partition_install_date() {
     time_t d = EMSESP::nvs_.getULong(c, 0);
     if (d < 1500000000L) {
         LOG_DEBUG("Setting the NTP install date in partition %s", current_partition);
-        auto t = time(nullptr) - uuid::get_uptime_sec();
+        time_t t = uuid::get_wall_offset_ms() / 1000;
         EMSESP::nvs_.putULong(c, t);
     }
 #endif
@@ -1216,7 +1216,7 @@ void System::send_info_mqtt() {
     // https://github.com/emsesp/EMS-ESP32/issues/751
     if (time(nullptr) > 1500000000L) {
         char   time_string[25];
-        time_t now = time(nullptr) - uuid::get_uptime_sec();
+        time_t now = uuid::get_wall_offset_ms() / 1000;
         tm     tm_buf;
         strftime(time_string, 25, "%FT%T%z", localtime_r(&now, &tm_buf));
         doc["bootTime"] = time_string;

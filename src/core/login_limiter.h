@@ -72,7 +72,8 @@ class LoginLimiter {
             entry  = oldest();
             *entry = Entry{k, 0, now, now, true};
         }
-        if (now - entry->last >= FORGET_MS) {
+        // added, not subtracted: another task may have saved a slightly later time than now
+        if (now >= entry->last + FORGET_MS) {
             entry->failures = 0;
         }
         if (entry->failures < UINT8_MAX) {
@@ -85,7 +86,7 @@ class LoginLimiter {
             entry->locked_until     = now + (lockout < MAX_LOCKOUT_MS ? lockout : MAX_LOCKOUT_MS);
         }
 
-        if (global_count_ == 0 || now - global_start_ >= GLOBAL_WINDOW_MS) {
+        if (global_count_ == 0 || now >= global_start_ + GLOBAL_WINDOW_MS) {
             global_start_ = now;
             global_count_ = 0;
         }

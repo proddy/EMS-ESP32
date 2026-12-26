@@ -21,9 +21,7 @@
 #include <Arduino.h>
 
 #include <memory>
-#if UUID_LOG_THREAD_SAFE
 #include <mutex>
-#endif
 
 namespace uuid {
 
@@ -34,17 +32,13 @@ PrintHandler::PrintHandler(::Print & print)
 }
 
 size_t PrintHandler::maximum_log_messages() const {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     return maximum_log_messages_;
 }
 
 void PrintHandler::maximum_log_messages(size_t count) {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     maximum_log_messages_ = std::max((size_t)1, count);
 
@@ -54,9 +48,7 @@ void PrintHandler::maximum_log_messages(size_t count) {
 }
 
 void PrintHandler::loop(size_t count) {
-#if UUID_LOG_THREAD_SAFE
     std::unique_lock<std::mutex> lock{mutex_};
-#endif
 
     count = std::max((size_t)1, count);
 
@@ -64,9 +56,7 @@ void PrintHandler::loop(size_t count) {
         auto message = log_messages_.front();
 
         log_messages_.pop_front();
-#if UUID_LOG_THREAD_SAFE
         lock.unlock();
-#endif
 
         print_.print(uuid::log::format_timestamp_ms(message->uptime_ms, 3).c_str());
         print_.print(' ');
@@ -83,16 +73,12 @@ void PrintHandler::loop(size_t count) {
 
         ::yield();
 
-#if UUID_LOG_THREAD_SAFE
         lock.lock();
-#endif
     }
 }
 
 void PrintHandler::operator<<(std::shared_ptr<Message> message) {
-#if UUID_LOG_THREAD_SAFE
     std::lock_guard<std::mutex> lock{mutex_};
-#endif
 
     if (log_messages_.size() >= maximum_log_messages_) {
         log_messages_.pop_front();
