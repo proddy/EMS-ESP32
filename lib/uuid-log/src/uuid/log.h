@@ -377,16 +377,6 @@ class Logger {
     static Level get_log_level(const Handler * handler);
 
     /**
-	 * Get the current global log level.
-	 *
-	 * @return The minimum log level across all handlers.
-	 * @since 3.0.0
-	 */
-    static Level global_level() {
-        return global_level_;
-    };
-
-    /**
 	 * Determine if the specified log level is enabled by the effective
 	 * log level.
 	 *
@@ -395,41 +385,7 @@ class Logger {
 	 * @since 3.0.0
 	 */
     inline bool enabled(Level level) const {
-        return level <= global_level_ && level <= local_level_;
-    }
-
-    /**
-	 * Get the default logging facility for new messages of this logger.
-	 *
-	 * @return The default logging facility for messages.
-	 * @since 2.3.0
-	 */
-    inline Facility facility() const {
-        return facility_;
-    }
-
-    /**
-	 * Get the log level.
-	 *
-	 * The effective log level will be depend on handlers.
-	 *
-	 * @return The log level of this logger.
-	 * @since 3.0.0
-	 */
-    inline Level level() const {
-        return local_level_;
-    }
-
-    /**
-	 * Set the log level.
-	 *
-	 * The effective log level will be depend on handlers.
-	 *
-	 * @param[in] level Log level for this logger.
-	 * @since 3.0.0
-	 */
-    inline void level(Level level) {
-        local_level_ = level;
+        return level <= global_level_;
     }
 
     /**
@@ -485,16 +441,6 @@ class Logger {
 	 * @since 1.0.0
 	 */
     void trace(const char * format, ...) const __attribute__((format (printf, 2, 3)));
-
-    /**
-	 * Log a message with default facility.
-	 *
-	 * @param[in] level Severity level of the message.
-	 * @param[in] format Format string.
-	 * @param[in] ... Format string arguments.
-	 * @since 3.0.0
-	 */
-    void log(Level level, const char * format, ...) const __attribute__((format (printf, 3, 4)));
 
     /**
 	 * Log a message with a custom facility.
@@ -562,7 +508,6 @@ class Logger {
 
     const char *   name_;                    /*!< Logger name */
     const Facility facility_;                /*!< Default logging facility for messages. @since 1.0.0 */
-    Level          local_level_{Level::ALL}; /*!< Logger level. @since 3.0.0 */
 };
 
 } // namespace log

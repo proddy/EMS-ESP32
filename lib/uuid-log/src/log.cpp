@@ -163,18 +163,6 @@ void Logger::trace(const char * format, ...) const {
     }
 };
 
-void Logger::log(Level level, const char * format, ...) const {
-    level = constrain_level(level);
-
-    if (enabled(level)) {
-        va_list ap;
-
-        va_start(ap, format);
-        vlog(level, format, ap);
-        va_end(ap);
-    }
-};
-
 void Logger::log(Level level, Facility facility, const char * format, ...) const {
     level = constrain_level(level);
 
