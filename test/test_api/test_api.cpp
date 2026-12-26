@@ -1446,6 +1446,7 @@ void collectorarea_test() {
 #include "test_temp_history.h"
 #include "test_web_services.h"
 #include "test_button.h"
+#include "test_telnet.h"
 
 #if defined(EMSESP_FUZZ)
 #include "test_fuzz.h"
@@ -1498,6 +1499,7 @@ int main() {
     run_temp_history_tests();
     run_web_services_tests();
     run_button_tests();
+    run_telnet_tests();
     RUN_TEST(ventilation_test);
     RUN_TEST(eebus_test);
     RUN_TEST(switchprog_test); // before the security tests, which change authentication

@@ -2405,7 +2405,7 @@ void EMSESP::start() {
              system_.languages_string().c_str());
 
     // start telnet service if it's enabled
-    // default idle is 10 minutes, default write timeout is 0 (automatic)
+    // a client that takes no output for the write timeout is disconnected
     // note, this must be started after the network/wifi for ESP32 otherwise it'll crash
     if (system_.telnet_enabled()) {
 #ifndef EMSESP_STANDALONE
