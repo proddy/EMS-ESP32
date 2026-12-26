@@ -785,19 +785,6 @@ void Thermostat::process_RC10Set(const std::shared_ptr<const Telegram> & telegra
     has_update(telegram, heatingpid_, 6);
 }
 
-// type 0xB2, mode setting Data: 04 00
-// not used, we read mode from monitor 0xB1
-void Thermostat::process_RC10Set_2(const std::shared_ptr<const Telegram> & telegram) {
-    auto hc = heating_circuit(telegram);
-    if (hc == nullptr) {
-        return;
-    }
-
-    // uint8_t mode = 1 << hc->mode;
-    // telegram->read_value(mode, 0);           // 1: nofrost, 2: night, 4: day
-    // has_update(hc->mode, mode >> 1);          // store as enum 0, 1, 2
-}
-
 // 0xA8 - for reading the mode from the RC20 thermostat (0x17)
 // RC20Set(0xA8), data: 01 00 FF F6 01 06 00 01 0D 01 00 FF FF 01 02 02 02 00 00 05 1E 05 1E 02 1C 00 FF 00 00 26 02
 void Thermostat::process_RC20Set(const std::shared_ptr<const Telegram> & telegram) {

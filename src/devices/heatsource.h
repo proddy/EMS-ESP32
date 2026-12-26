@@ -97,9 +97,6 @@ class Heatsource : public EMSdevice {
     bool set_blockTerm(const char * value, const int8_t id);     // pos 17: Config of block terminal: NO(00), NC(01)
     bool set_blockHyst(const char * value, const int8_t id);     // pos 14?: Hyst. for bolier block (K)
     bool set_releaseWait(const char * value, const int8_t id);   // pos 15: Boiler release wait time (min)
-
-    bool set_valveBuffer(const char * value, const int8_t id);
-    bool set_valveReturn(const char * value, const int8_t id);
 };
 
 } // namespace emsesp

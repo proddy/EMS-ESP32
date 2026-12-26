@@ -1150,26 +1150,6 @@ bool Solar::set_cylPriority(const char * value, const int8_t id) {
     return true;
 }
 
-bool Solar::set_heatAssist(const char * value, const int8_t id) {
-    float temperature;
-    if (!Helpers::value2temperature(value, temperature)) {
-        return false;
-    }
-
-    write_command(0x35C, 0, (uint8_t)lround(temperature * 10), 0x35C);
-    return true;
-}
-
-bool Solar::set_diffControl(const char * value, const int8_t id) {
-    float temperature;
-    if (!Helpers::value2temperature(value, temperature)) {
-        return false;
-    }
-
-    write_command(0x361, 4, (uint8_t)lround(temperature * 10), 0x361);
-    return true;
-}
-
 bool Solar::set_solarHeatAssistOn(const char * value, const int8_t) {
     float t;
     if (!Helpers::value2float(value, t)) {

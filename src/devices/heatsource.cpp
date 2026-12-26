@@ -359,24 +359,4 @@ bool Heatsource::set_releaseWait(const char * value, const int8_t id) {
     return true;
 }
 
-/*
-bool Heatsource::set_valveBuffer(const char * value, const int8_t id) {
-    uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_am200valve))) {
-        return false;
-    }
-    write_command(0x54F, 3, v, 0x54F);
-    return true;
-}
-
-bool Heatsource::set_valveReturn(const char * value, const int8_t id) {
-    uint8_t v;
-    if (!Helpers::value2enum(value, v, FL_(enum_am200valve))) {
-        return false;
-    }
-    write_command(0x54F, 2, v, 0x54F);
-    return true;
-}
-*/
-
 } // namespace emsesp
