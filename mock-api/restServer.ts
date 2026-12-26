@@ -7493,6 +7493,12 @@ router
   // Custom Entities
   .post(EMSESP_CUSTOMENTITIES_ENDPOINT, async (request: any) => {
     const content = await request.json();
+    // like the gateway: an entity sent without a value keeps the one it has
+    for (const ei of content.entities) {
+      ei.value ??= emsesp_customentities.entities.find(
+        (e: any) => e.name === ei.name
+      )?.value;
+    }
     emsesp_customentities = content;
     console.log('custom entities saved', emsesp_customentities);
     return status(200);

@@ -52,25 +52,26 @@ export interface PlantCircuit {
 export const plantCircuits = (items: readonly SysItem[]): PlantCircuit[] =>
   heatingCircuits(items).map((tag) => {
     const get = (key: string) => findItem(items, key, tag);
-    const target = numVal(get('thermostat:hc/seltemp'));
+    const seltemp = get('thermostat:hc/seltemp');
+    const setback = tempOf(seltemp) === 0; // in °C, 0 is shown as 32 °F
     const pump = get('mixer:hc/pumpstatus');
     const position = get('mixer:hc/valvestatus');
     const mixed = hasMixingValve(get('mixer:hc/activated'));
     // the MM10 reports -100..100, that is not how far the valve is open
     const valve = !mixed || position?.prod === MM10 ? undefined : numVal(position);
-    const demand = numVal(get('thermostat:hc/targetflowtemp'));
+    const demand = tempOf(get('thermostat:hc/targetflowtemp'));
     return {
       tag,
       room: numVal(get('thermostat:hc/currtemp')),
-      target: target ? target : undefined,
-      setback: target === 0,
+      target: setback ? undefined : numVal(seltemp),
+      setback,
       // without a mixer module only the demand tells; some thermostats (RC10, RC20, ...) send
       // none, then the boiler has to tell
       on: pump
         ? isOn(pump)
         : demand !== undefined
           ? demand > 0
-          : target !== 0 && isOn(findItem(items, 'boiler:heatingactive')),
+          : !setback && isOn(findItem(items, 'boiler:heatingactive')),
       flow: mixed ? numVal(get('mixer:hc/flowtemphc')) : undefined,
       valve,
       hasPump: !!pump,

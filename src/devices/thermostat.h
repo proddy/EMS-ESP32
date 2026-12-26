@@ -679,7 +679,7 @@ class Thermostat : public EMSdevice {
     }
 
     inline bool set_offsettemp(const char * value, const int8_t id) {
-        return set_temperature_value(value, id, HeatingCircuit::Mode::OFFSET);
+        return set_temperature_value(value, id, HeatingCircuit::Mode::OFFSET, true);
     }
 
     inline bool set_holidaytemp(const char * value, const int8_t id) {

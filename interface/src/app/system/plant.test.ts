@@ -576,6 +576,20 @@ describe('plant data', () => {
   it('calls a set temperature of 0 set back', () => {
     const [c] = plantCircuits([item('thermostat:hc/seltemp', 0, 'hc1')]);
     expect(c).toMatchObject({ setback: true, target: undefined });
+    const f = (key: string, v: number) =>
+      item(key, v, 'hc1', DeviceValueUOM.FAHRENHEIT);
+    expect(
+      plantCircuits([
+        f('thermostat:hc/seltemp', 32),
+        f('thermostat:hc/targetflowtemp', 32)
+      ])[0]
+    ).toMatchObject({ setback: true, target: undefined, on: false });
+    expect(
+      plantCircuits([
+        f('thermostat:hc/seltemp', 70),
+        f('thermostat:hc/targetflowtemp', 95)
+      ])[0]
+    ).toMatchObject({ setback: false, target: 70, on: true });
   });
 
   it('counts dhw as the first hot water circuit and sorts by number', () => {

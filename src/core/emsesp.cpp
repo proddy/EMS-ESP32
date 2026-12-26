@@ -614,7 +614,7 @@ void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
         shell.printfln("Temperature sensors:");
         char    s[10];
         char    s2[10];
-        uint8_t fahrenheit = EMSESP::system_.fahrenheit() ? 2 : 0;
+        uint8_t fahrenheit = EMSESP::system_.fahrenheit() ? 2 : 0; // 2 is absolute, half of it (1) is for a difference like the offset
 
         for (const auto & sensor : temperaturesensor_.sensors()) {
             if (Helpers::hasValue(sensor.temperature_c)) {
@@ -624,13 +624,13 @@ void EMSESP::show_sensor_values(uuid::console::Shell & shell) {
                                Helpers::render_value(s, sensor.temperature_c, 10, fahrenheit),
                                (fahrenheit == 0) ? 'C' : 'F',
                                COLOR_RESET,
-                               Helpers::render_value(s2, sensor.offset(), 10, fahrenheit),
+                               Helpers::render_value(s2, sensor.offset(), 10, fahrenheit / 2),
                                sensor.id(),
                                sensor.is_system() ? "Yes" : "No");
             } else {
                 shell.printfln("  %s (Offset: %s, ID: %s, System: %s)",
                                sensor.name(),
-                               Helpers::render_value(s, sensor.offset(), 10, fahrenheit),
+                               Helpers::render_value(s, sensor.offset(), 10, fahrenheit / 2),
                                sensor.id(),
                                sensor.is_system() ? "Yes" : "No");
             }
