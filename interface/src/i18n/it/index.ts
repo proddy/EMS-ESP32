@@ -1115,6 +1115,7 @@ const it: Translation = {
   SYS_FLOW: 'Mandata', 
   SYS_RETURN: 'Ritorno', 
   SYS_PLANT_VIEW: 'Schema impianto',
+  SYS_PLANT_FULLSCREEN: 'Schermo intero',
   SYS_PLANT_SENSORS: 'Assegna sensori',
   SYS_PLANT_SENSOR_NONE: 'Non mostrato',
   SYS_PLANT_SENSOR_TOP: 'In alto',

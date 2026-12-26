@@ -1099,6 +1099,7 @@ const en: BaseTranslation = {
   SYS_FLOW: 'Flow', 
   SYS_RETURN: 'Return', 
   SYS_PLANT_VIEW: 'Schematic',
+  SYS_PLANT_FULLSCREEN: 'Full Screen',
   SYS_PLANT_SENSORS: 'Assign Sensors',
   SYS_PLANT_SENSOR_NONE: 'Not Shown',
   SYS_PLANT_SENSOR_TOP: 'At the Top',

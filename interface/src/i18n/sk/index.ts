@@ -1112,6 +1112,7 @@ const sk: Translation = {
   SYS_FLOW: 'Prívod', 
   SYS_RETURN: 'Spiatočka', 
   SYS_PLANT_VIEW: 'Schéma systému',
+  SYS_PLANT_FULLSCREEN: 'Celá obrazovka',
   SYS_PLANT_SENSORS: 'Priradiť snímače',
   SYS_PLANT_SENSOR_NONE: 'Nezobrazovať',
   SYS_PLANT_SENSOR_TOP: 'Hore',

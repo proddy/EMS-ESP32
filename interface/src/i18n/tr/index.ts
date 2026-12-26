@@ -1113,6 +1113,7 @@ const tr: Translation = {
   SYS_FLOW: 'Gidiş', 
   SYS_RETURN: 'Dönüş', 
   SYS_PLANT_VIEW: 'Sistem görünümü',
+  SYS_PLANT_FULLSCREEN: 'Tam ekran',
   SYS_PLANT_SENSORS: 'Sensörleri yerleştir',
   SYS_PLANT_SENSOR_NONE: 'Gösterilmez',
   SYS_PLANT_SENSOR_TOP: 'En üstte',

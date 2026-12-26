@@ -1121,6 +1121,7 @@ const pl: Translation = {
   SYS_FLOW: 'Zasilanie', 
   SYS_RETURN: 'Powrót', 
   SYS_PLANT_VIEW: 'Schemat instalacji',
+  SYS_PLANT_FULLSCREEN: 'Pełny ekran',
   SYS_PLANT_SENSORS: 'Przypisz czujniki',
   SYS_PLANT_SENSOR_NONE: 'Nie pokazuj',
   SYS_PLANT_SENSOR_TOP: 'Na górze',

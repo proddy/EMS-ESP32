@@ -1120,6 +1120,7 @@ const hu: Translation = {
   SYS_FLOW: 'Előremenő', 
   SYS_RETURN: 'Visszatérő', 
   SYS_PLANT_VIEW: 'Rendszerkép',
+  SYS_PLANT_FULLSCREEN: 'Teljes képernyő',
   SYS_PLANT_SENSORS: 'Érzékelők elhelyezése',
   SYS_PLANT_SENSOR_NONE: 'Nem látható',
   SYS_PLANT_SENSOR_TOP: 'Felül',

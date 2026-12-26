@@ -1107,6 +1107,7 @@ const cs: Translation = {
   SYS_FLOW: 'Přívod', 
   SYS_RETURN: 'Zpátečka', 
   SYS_PLANT_VIEW: 'Schéma systému',
+  SYS_PLANT_FULLSCREEN: 'Celá obrazovka',
   SYS_PLANT_SENSORS: 'Přiřadit čidla',
   SYS_PLANT_SENSOR_NONE: 'Nezobrazovat',
   SYS_PLANT_SENSOR_TOP: 'Nahoře',

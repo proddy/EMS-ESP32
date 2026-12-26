@@ -1106,6 +1106,7 @@ const sv: Translation = {
   SYS_FLOW: 'Framledning', 
   SYS_RETURN: 'Retur', 
   SYS_PLANT_VIEW: 'Anläggningsbild',
+  SYS_PLANT_FULLSCREEN: 'Helskärm',
   SYS_PLANT_SENSORS: 'Placera givare',
   SYS_PLANT_SENSOR_NONE: 'Visas inte',
   SYS_PLANT_SENSOR_TOP: 'Överst',

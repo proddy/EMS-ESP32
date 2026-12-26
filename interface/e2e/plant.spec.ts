@@ -15,6 +15,19 @@ test('the Schematic page shows the plant and opens the pages of its parts', asyn
   await expect(page).toHaveURL(/\/dashboard\/hc1$/);
 });
 
+test('Full Screen shows only the picture', async ({ page }) => {
+  await open(page, '/dashboard/plant');
+  const full = page.locator('.sys-plant:fullscreen');
+  await page.getByRole('button', { name: 'Full Screen' }).click();
+  await expect(full).toBeVisible();
+  // the whole picture fits, without scrolling
+  await expect(full.locator('svg.sys-plant-svg')).toBeInViewport({ ratio: 1 });
+  // Escape is handled by the browser itself, keys sent by a test don't reach it
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(full).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Schematic' })).toBeVisible();
+});
+
 test('the Schematic page stacks its parts on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await open(page, '/dashboard/plant');

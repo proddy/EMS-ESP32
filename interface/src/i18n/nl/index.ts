@@ -1117,6 +1117,7 @@ const nl: Translation = {
   SYS_FLOW: 'Aanvoer', 
   SYS_RETURN: 'Retour', 
   SYS_PLANT_VIEW: 'Installatiebeeld',
+  SYS_PLANT_FULLSCREEN: 'Volledig scherm',
   SYS_PLANT_SENSORS: 'Sensoren plaatsen',
   SYS_PLANT_SENSOR_NONE: 'Niet tonen',
   SYS_PLANT_SENSOR_TOP: 'Bovenaan',

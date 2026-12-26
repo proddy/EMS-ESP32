@@ -1096,6 +1096,7 @@ const bg: Translation = {
   SYS_FLOW: 'Температура на подаване',
   SYS_RETURN: 'Температура на връщане',
   SYS_PLANT_VIEW: 'Схема на системата',
+  SYS_PLANT_FULLSCREEN: 'Цял екран',
   SYS_PLANT_SENSORS: 'Разполагане на сензорите',
   SYS_PLANT_SENSOR_NONE: 'Не се показва',
   SYS_PLANT_SENSOR_TOP: 'Най-отгоре',

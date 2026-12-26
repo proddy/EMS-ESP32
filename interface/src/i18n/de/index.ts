@@ -1128,6 +1128,7 @@ const de: Translation = {
   SYS_FLOW: 'Vorlauf', 
   SYS_RETURN: 'Rücklauf', 
   SYS_PLANT_VIEW: 'Anlagenbild',
+  SYS_PLANT_FULLSCREEN: 'Vollbild',
   SYS_PLANT_SENSORS: 'Sensoren zuordnen',
   SYS_PLANT_SENSOR_NONE: 'Nicht anzeigen',
   SYS_PLANT_SENSOR_TOP: 'Obere Zeile',

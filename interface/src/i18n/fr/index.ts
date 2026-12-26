@@ -1128,6 +1128,7 @@ const fr: Translation = {
   SYS_FLOW: 'Départ', 
   SYS_RETURN: 'Retour', 
   SYS_PLANT_VIEW: 'Vue de l’installation',
+  SYS_PLANT_FULLSCREEN: 'Plein écran',
   SYS_PLANT_SENSORS: 'Placer les capteurs',
   SYS_PLANT_SENSOR_NONE: 'Non affiché',
   SYS_PLANT_SENSOR_TOP: 'En haut',
