@@ -2477,16 +2477,16 @@ void EMSESP::loop() {
     // if (EMSESP::system_.systemStatus() == SYSTEM_STATUS::SYSTEM_STATUS_NORMAL || EMSESP::system_.systemStatus() == SYSTEM_STATUS::SYSTEM_STATUS_INVALID_GPIO) {
     if (EMSESP::system_.systemStatus() != SYSTEM_STATUS::SYSTEM_STATUS_PENDING_UPLOAD
         && EMSESP::system_.systemStatus() < SYSTEM_STATUS::SYSTEM_STATUS_UPLOADING) { // the upload percentage is added to it
-        esp32React.loop();          // MQTT and NTP
-        webSettingsService.loop();  // apply saved application settings
-        webStatusService.loop();    // periodic refresh of cached versions.json
-        rxservice_.loop();          // process any incoming Rx telegrams
-        shower_.loop();             // check for shower on/off
-        temperaturesensor_.loop();  // read sensor temperatures
-        analogsensor_.loop();       // read analog sensor values
-        publish_all_loop();         // with HA messages in parts to avoid flooding the MQTT queue
-        mqtt_.loop();               // sends out anything in the MQTT queue
-        webModulesService.loop();   // loop through the external library modules
+        esp32React.loop();                                                            // MQTT and NTP
+        webSettingsService.loop();                                                    // apply saved application settings
+        webStatusService.loop();                                                      // periodic refresh of cached versions.json
+        rxservice_.loop();                                                            // process any incoming Rx telegrams
+        shower_.loop();                                                               // check for shower on/off
+        temperaturesensor_.loop();                                                    // read sensor temperatures
+        analogsensor_.loop();                                                         // read analog sensor values
+        publish_all_loop();                                                           // with HA messages in parts to avoid flooding the MQTT queue
+        mqtt_.loop();                                                                 // sends out anything in the MQTT queue
+        webModulesService.loop();                                                     // loop through the external library modules
         webSchedulerService.loop(); // scheduler timing logic; command execution is offloaded to WebCommandService's worker task
         webAlertService.loop();     // threshold alerts (onChange queue + periodic sweep)
 #ifndef NO_EMSESP_FEATURE_PRICE
